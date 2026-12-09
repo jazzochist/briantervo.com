@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "improvisation-as-inference",
+    "title": "Improvisation as Inference: What Jazz Soloing Teaches Us About LLM Decoding & Temperature",
+    "date": "2026-12-01",
+    "category": "Music × Tech",
+    "tags": [
+      "improvisation",
+      "llm-decoding",
+      "harmony",
+      "sampling",
+      "deep-research"
+    ],
+    "summary": "A musician-engineer's mental model for token sampling: how chord-scale gravity, guide-tone resolution, and rhythmic phrasing mirror logits, temperature, and top-p decoding.",
+    "readTime": "7 min read",
+    "featured": true,
+    "author": "Brian Tervo",
+    "file": "content/posts/improvisation-as-inference.md"
+  },
+  {
+    "slug": "multimodal-document-pipelines-for-handwritten-archives",
+    "title": "From Handwritten Notebooks to Structured Knowledge: Designing Multimodal Document Pipelines",
+    "date": "2026-11-18",
+    "category": "AI Engineering",
+    "tags": [
+      "multimodal-ai",
+      "document-intelligence",
+      "ocr",
+      "knowledge-systems",
+      "deep-research"
+    ],
+    "summary": "Practical architectural lessons from turning dense, multi-hundred-page handwritten study notebooks, diagrams, and charts into verifiable, searchable knowledge bases.",
+    "readTime": "8 min read",
+    "featured": true,
+    "author": "Brian Tervo",
+    "file": "content/posts/multimodal-document-pipelines-for-handwritten-archives.md"
+  },
+  {
+    "slug": "active-listening-guide-jazz-rhythm-and-harmony",
+    "title": "How to Hear a Jazz Performance: Rhythm Section Roles, Voice Leading & Form",
+    "date": "2026-10-29",
+    "category": "Music & Jazz",
+    "tags": [
+      "jazz-history",
+      "ear-training",
+      "listening-guide",
+      "harmony",
+      "education"
+    ],
+    "summary": "An accessible musician's guide for listeners and students on what to listen for during a live jazz set, from ride cymbal phrasing and walking bass lines to guide-tone voice leading.",
+    "readTime": "6 min read",
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/active-listening-guide-jazz-rhythm-and-harmony.md"
+  },
+  {
+    "slug": "evaluation-harnesses-before-prompt-tuning",
+    "title": "Build the Evaluation Harness First: A Practical Playbook for Reliable LLM Systems",
+    "date": "2026-10-12",
+    "category": "Tutorials",
+    "tags": [
+      "evals",
+      "ai-engineering",
+      "testing",
+      "production-ai",
+      "tutorials"
+    ],
+    "summary": "Why prompt tweaking without automated evals is like practicing without a metronome, plus a lightweight blueprint for measuring accuracy, latency, and regressions from day one.",
+    "readTime": "9 min read",
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/evaluation-harnesses-before-prompt-tuning.md"
+  }
+]

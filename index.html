@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Brian Tervo | Musician, Saxophonist &amp; AI Engineer</title>
+  <script>
+    (function () {
+      var mode = "auto";
+      try {
+        var saved = localStorage.getItem("bt_theme_mode_v2");
+        if (saved === "auto" || saved === "light" || saved === "dark") mode = saved;
+      } catch (_) {}
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var resolved = mode === "auto" ? (prefersDark ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme-mode", mode);
+      document.documentElement.setAttribute("data-theme", resolved);
+    })();
+  </script>
+  <meta
+    name="description"
+    content="Official website of Brian Tervo: Rochester, NY saxophonist, keyboardist, composer, educator, and AI Engineer. Listen to recordings, view upcoming shows, explore AI engineering capabilities, and read Music &amp; Tech research notes."
+  />
+  <meta property="og:title" content="Brian Tervo | Musician &amp; AI Engineer" />
+  <meta
+    property="og:description"
+    content="Award-winning saxophonist, keyboardist, composer, and AI Engineer based in Rochester, New York. Recordings, live calendar, AI consulting, and Music &amp; Tech research."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.briantervo.com/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- ======================================================================
+       Sticky Editorial Masthead
+       ====================================================================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Brian Tervo home">
+        <span class="brand-name">Brian Tervo</span>
+        <span class="brand-sub">Music &amp; AI</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="#music">Music</a>
+        <a class="nav-link" href="#tervotunes">TervoTunes</a>
+        <a class="nav-link" href="#ai-engineering">AI Engineering</a>
+        <a class="nav-link" href="#research">Research</a>
+        <a class="nav-link" href="#photos">Photos</a>
+        <a class="nav-link" href="#about">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <div
+          class="theme-switcher"
+          id="theme-switcher"
+          role="radiogroup"
+          aria-label="Color theme"
+        >
+          <button
+            type="button"
+            class="theme-opt is-active"
+            data-theme-opt="auto"
+            role="radio"
+            aria-checked="true"
+            title="Auto (follows system preference)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />
+            </svg>
+            <span class="theme-opt-text">Auto</span>
+          </button>
+          <button
+            type="button"
+            class="theme-opt"
+            data-theme-opt="light"
+            role="radio"
+            aria-checked="false"
+            title="Editorial Daylight (Light)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" />
+              <line x1="12" y1="2" x2="12" y2="4" />
+              <line x1="12" y1="20" x2="12" y2="22" />
+              <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+              <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+              <line x1="2" y1="12" x2="4" y2="12" />
+              <line x1="20" y1="12" x2="22" y2="12" />
+              <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+              <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+            </svg>
+            <span class="theme-opt-text">Light</span>
+          </button>
+          <button
+            type="button"
+            class="theme-opt"
+            data-theme-opt="dark"
+            role="radio"
+            aria-checked="false"
+            title="Studio Dark (Dark)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span class="theme-opt-text">Dark</span>
+          </button>
+        </div>
+
+        <a class="btn btn-primary btn-sm header-cta" href="#contact" data-open-contact="booking">
+          Book / Contact
+        </a>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Open menu"
+          aria-expanded="false"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+    <a href="#music">Music &amp; Shows</a>
+    <a href="#tervotunes">TervoTunes Repertoire</a>
+    <a href="#ai-engineering">AI Engineering</a>
+    <a href="#research">Research Notes</a>
+    <a href="#photos">Photos</a>
+    <a href="#about">About</a>
+    <a href="#contact" data-open-contact="booking">Book / Contact</a>
+  </nav>
+
+  <!-- ======================================================================
+       Main Content
+       ====================================================================== -->
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <p class="kicker">Rochester, New York · Stage &amp; Systems</p>
+            <h1 class="hero-title">
+              Saxophonist, Composer, <em>&amp;</em> AI Engineer.
+            </h1>
+            <p class="hero-copy">
+              I work at the intersection of live musical craft and applied artificial intelligence, bringing the same discipline of deep listening, harmonic structure, and calm execution from the bandstand to modern LLM and data engineering.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#music">Listen &amp; Upcoming Shows</a>
+              <a class="btn btn-secondary" href="#research">Read Research Notes</a>
+              <a class="btn btn-ghost" href="#ai-engineering">AI Capabilities →</a>
+            </div>
+
+            <div class="hero-pillars">
+              <div>
+                <p class="pillar-label">Performance &amp; Composition</p>
+                <p class="pillar-text">
+                  Tenor saxophone, keyboards, arranging, and jazz education across local and international stages.
+                </p>
+              </div>
+              <div>
+                <p class="pillar-label">Applied AI Engineering</p>
+                <p class="pillar-text">
+                  Reliable LLM workflows, enterprise automation, multimodal archives, and practical AI advisory.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <figure class="hero-figure">
+            <div class="hero-photo-stack">
+              <div class="hero-photo-primary">
+                <img
+                  src="assets/images/brian-pausa-live.jpg"
+                  alt="Brian Tervo performing live on tenor saxophone at PAUSA Art House"
+                  style="object-position: center 6%;"
+                />
+              </div>
+              <div class="hero-photo-duo">
+                <div class="hero-photo-duo-cell">
+                  <img
+                    src="assets/images/brian-keys-bw.jpg"
+                    alt="Black-and-white live shot of Brian Tervo playing Korg Kross keyboard with saxophone on stand"
+                    style="object-position: center 4%;"
+                  />
+                </div>
+                <div class="hero-photo-duo-cell">
+                  <img
+                    src="assets/images/studio-workspace.jpg"
+                    alt="Walnut studio workspace blending microphone, chord charts, monitors, and laptop"
+                  />
+                </div>
+              </div>
+            </div>
+            <figcaption class="hero-caption">
+              <span>Live at PAUSA Art House · Keys &amp; Sax · Applied AI</span>
+              <span>Rochester, NY</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="credentials-band" aria-label="Selected credentials">
+          <div class="credential-item">
+            <span class="credential-title">Frost School of Music</span>
+            <span class="credential-sub">Master of Music · Univ. of Miami</span>
+          </div>
+          <div class="credential-item">
+            <span class="credential-title">3× Jazz Buffalo Nominee</span>
+            <span class="credential-sub">Jazz Tenor Saxophone of the Year</span>
+          </div>
+          <div class="credential-item">
+            <span class="credential-title">International Bandleader</span>
+            <span class="credential-sub">Former Music Director · Celebrity Cruises</span>
+          </div>
+          <div class="credential-item">
+            <span class="credential-title">AI &amp; Enterprise Systems</span>
+            <span class="credential-sub">LLM Pipelines · Data · Certified RPA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Music Section (Recordings + Upcoming Shows + Venmo)
+         ==================================================================== -->
+    <section class="section" id="music">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-heading-group">
+            <p class="kicker">Music · Recordings &amp; Live Dates</p>
+            <h2 class="section-title">Listen &amp; Catch a Live Set</h2>
+            <p class="section-lead">
+              Original compositions from my Master's Recital and freelance sessions, studio arrangements, and my live performance schedule around Rochester and Western New York.
+            </p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="#contact" data-open-contact="booking">
+            Book Brian for an Event →
+          </a>
+        </div>
+
+        <div class="music-layout">
+          <!-- Custom Studio Audio Deck -->
+          <div class="studio-deck" id="studio-deck">
+            <div class="deck-now-playing">
+              <div class="deck-top-row">
+                <div>
+                  <p class="deck-eyebrow">Recordings · Now Selected</p>
+                  <h3 class="deck-track-title" id="deck-track-title">Second Life</h3>
+                  <p class="deck-track-meta" id="deck-track-meta">Brian Tervo · Master's Recital (2006)</p>
+                </div>
+                <div class="waveform-bars" id="waveform-bars" aria-hidden="true"></div>
+              </div>
+
+              <div class="deck-controls">
+                <button type="button" class="deck-btn-icon" id="deck-prev-btn" aria-label="Previous recording">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+                  </svg>
+                </button>
+                <button type="button" class="deck-btn-play" id="deck-play-btn" aria-label="Play recording">
+                  <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none" aria-hidden="true">
+                    <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                  </svg>
+                </button>
+                <button type="button" class="deck-btn-icon" id="deck-next-btn" aria-label="Next recording">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+                  </svg>
+                </button>
+
+                <div class="deck-progress-wrap">
+                  <div class="deck-scrubber" id="deck-scrubber" role="slider" aria-label="Audio playback progress">
+                    <div class="deck-scrubber-fill" id="deck-scrubber-fill"></div>
+                  </div>
+                  <div class="deck-time-row">
+                    <span id="deck-time-current">0:00</span>
+                    <a id="deck-drive-link" href="https://drive.google.com/file/d/1m_09XD5Rj6d21jkIpaVyhVE_ct7Sfdfh/view" target="_blank" rel="noopener noreferrer">Open source on Drive ↗</a>
+                    <span id="deck-time-total">9:35</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ol class="tracklist" id="tracklist" aria-label="Recordings playlist"></ol>
+
+            <div class="deck-footer">
+              <span class="listening-note">Thanks for listening!</span>
+              <a
+                class="btn btn-secondary btn-sm"
+                href="https://venmo.com/code?user_id=2739397510299648396&created=1776197606"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Tip Jar · Venmo ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Upcoming Shows Panel -->
+          <aside class="shows-panel" aria-label="Upcoming Shows">
+            <div class="shows-header">
+              <h3 class="shows-title">Upcoming Shows</h3>
+              <div class="segmented" role="tablist" aria-label="Shows view">
+                <button type="button" class="is-active" data-shows-tab="upcoming" role="tab">Upcoming</button>
+                <button type="button" data-shows-tab="recent" role="tab">2026 Archive</button>
+              </div>
+            </div>
+
+            <div class="shows-list" id="shows-list"></div>
+
+            <div class="shows-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-gcal-btn">
+                View Full Google Calendar
+              </button>
+              <a
+                class="btn btn-ghost btn-sm"
+                href="https://calendar.google.com/calendar/u/0/r?cid=2ilohnrfris575e2bklakl5lns@group.calendar.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Subscribe in Google Calendar ↗
+              </a>
+            </div>
+
+            <div class="calendar-embed-wrap" id="calendar-embed-wrap">
+              <iframe
+                id="gcal-iframe"
+                title="Brian Tervo Live Upcoming Shows Calendar"
+                loading="lazy"
+              ></iframe>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TervoTunes Repertoire Bubbles (Know · Recent · Shedding · Rehearsal)
+         ==================================================================== -->
+    <section class="section" id="tervotunes">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-heading-group">
+            <p class="kicker">TervoTunes · Live Repertoire</p>
+            <h2 class="section-title">What I'm Playing &amp; Shedding</h2>
+            <p class="section-lead">
+              A live glimpse at tunes from my TervoTunes sheet, gently cycling across what's stage-ready, in rotation, in the practice room, and on the rehearsal stand.
+            </p>
+          </div>
+
+          <div class="tt-header-controls">
+            <span class="tt-sync-badge" id="tt-sync-badge">
+              <span class="tt-sync-dot"></span> TervoTunes Sheet
+            </span>
+            <button type="button" class="btn btn-secondary btn-sm" id="tt-pause-btn">
+              Pause
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tt-connect-btn">
+              Sync Sheet
+            </button>
+          </div>
+        </div>
+
+        <div class="tt-bubbles-grid" id="tt-bubbles-grid" aria-label="TervoTunes repertoire wordcloud bubbles"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         AI Engineering Section (Capabilities, Consulting & Research)
+         ==================================================================== -->
+    <section class="section" id="ai-engineering">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-heading-group">
+            <p class="kicker kicker--slate">AI Engineering · Capabilities &amp; Advisory</p>
+            <h2 class="section-title">Practical AI Systems Built for Real Constraints</h2>
+            <p class="section-lead">
+              Combining enterprise systems reliability, data fluency, and modern generative AI engineering to help teams build tools that are measurable, auditable, and genuinely useful.
+            </p>
+          </div>
+        </div>
+
+        <div class="ai-intro-grid">
+          <div>
+            <p class="ai-statement">
+              Great engineering, like a locked-in rhythm section, stays calm under pressure, listens carefully to real signals, and never confuses flashiness with craft.
+            </p>
+            <p class="ai-body">
+              Before focusing on AI engineering, I spent a decade deep inside enterprise production support, SQL/Splunk observability, Power BI analytics, and certified RPA automation. That operational grounding shapes how I design AI today: starting with clear evaluation metrics, strict source provenance, clean human-in-the-loop workflows, and pragmatic architectures that solve real bottlenecks rather than chasing demos.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a class="btn btn-primary" href="#contact" data-open-contact="ai">
+                Discuss an AI Project or Advisory
+              </a>
+              <a class="btn btn-secondary" href="#research">
+                Explore Technical Writing
+              </a>
+            </div>
+          </div>
+
+          <figure class="ai-studio-photo">
+            <img
+              src="assets/images/studio-workspace.jpg"
+              alt="Minimalist walnut studio desk with condenser microphone, jazz charts, monitors, MIDI controller, and laptop"
+              loading="lazy"
+            />
+            <figcaption>Systems engineering &amp; music research desk · Rochester, NY</figcaption>
+          </figure>
+        </div>
+
+        <div class="capabilities-grid" id="capabilities-grid"></div>
+
+        <div class="engagements-strip">
+          <div class="engagements-copy">
+            <h3>Consulting, Architecture Reviews &amp; Applied Research</h3>
+            <p>
+              Available for select AI engineering advisory, workflow automation design, document intelligence architecture, and interactive team workshops bridging practical engineering with real-world domain workflows.
+            </p>
+          </div>
+          <a class="btn btn-accent" href="#contact" data-open-contact="ai">
+            Start a Conversation →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Research & Field Notes (Music & Tech Educational Blog)
+         ==================================================================== -->
+    <section class="section" id="research">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-heading-group">
+            <p class="kicker">Research &amp; Field Notes · Music × Tech Blog</p>
+            <h2 class="section-title">Deep Research, Guides &amp; Essays</h2>
+            <p class="section-lead">
+              Helpful, educational deep dives exploring jazz history, improvisation, applied AI engineering, and the surprising architecture shared by music and intelligent systems.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="open-studio-btn">
+            + Add / Preview Research Note
+          </button>
+        </div>
+
+        <div class="blog-controls" aria-label="Filter and search research notes">
+          <div class="blog-controls-top">
+            <div class="category-tabs" role="tablist" aria-label="Article categories">
+              <button type="button" class="cat-tab is-active" data-blog-cat="All" role="tab">All</button>
+              <button type="button" class="cat-tab" data-blog-cat="Music × Tech" role="tab">Music × Tech</button>
+              <button type="button" class="cat-tab" data-blog-cat="AI Engineering" role="tab">AI Engineering</button>
+              <button type="button" class="cat-tab" data-blog-cat="Music & Jazz" role="tab">Music &amp; Jazz</button>
+              <button type="button" class="cat-tab" data-blog-cat="Tutorials" role="tab">Tutorials</button>
+            </div>
+
+            <div class="blog-search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                id="blog-search"
+                class="blog-search"
+                placeholder="Search articles, topics, or terms…"
+                aria-label="Search research articles"
+              />
+              <button type="button" class="blog-search-clear" id="blog-search-clear" aria-label="Clear search">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div class="blog-tags-row">
+            <div class="tag-pills" id="tag-pills"></div>
+            <span class="blog-count" id="blog-count"></span>
+          </div>
+        </div>
+
+        <div class="posts-grid" id="posts-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Photos Gallery
+         ==================================================================== -->
+    <section class="section" id="photos">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-heading-group">
+            <p class="kicker">Photos · Stage, Studio &amp; Archive</p>
+            <h2 class="section-title">Selected Imagery</h2>
+            <p class="section-lead">
+              Moments across instruments, studio work, and visual motifs. Click any frame to inspect full size or navigate with keyboard arrows.
+            </p>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Photo gallery categories">
+            <button type="button" class="is-active" data-gallery-cat="All" role="tab">All</button>
+            <button type="button" data-gallery-cat="Live Shows" role="tab">Live Shows</button>
+            <button type="button" data-gallery-cat="Instruments & Keys" role="tab">Keys &amp; Horn</button>
+            <button type="button" data-gallery-cat="Stage & Archive" role="tab">Stage &amp; Charts</button>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         About & Booking / Contact
+         ==================================================================== -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-heading-group">
+            <p class="kicker">About · Biography &amp; Credentials</p>
+            <h2 class="section-title">Two Crafts, One Discipline</h2>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-bio">
+            <!-- Verbatim existing bio from briantervo.com/about -->
+            <p>
+              Brian Tervo is an award-winning saxophonist, keyboardist, composer, and educator based in Rochester, New York. Renowned for his versatility and dynamic performance style, Brian has established himself as a highly sought-after freelance artist on both local and international stages.
+            </p>
+            <p>
+              He holds a Master's degree in Music from the prestigious Frost School of Music at the University of Miami (2006). Throughout his development, Brian studied under the mentorship of saxophone luminaries including Dave Schiavone, Greg Banaszak, Gary Keller, and Troy Roberts.
+            </p>
+            <p>
+              Brian's global performance experience includes several years serving as a Music Director for Celebrity Cruises. Since returning to the Western New York area, he has been asked to share the stage with an impressive roster of legendary artists and premier ensembles, including Aretha Franklin, Roy Hargrove, Don Menza, Bobby Militello, Vanessa Williams, The New World Symphony, and the Western New York Jazz Orchestra.
+            </p>
+            <p>
+              A celebrated figure in the regional jazz scene, Brian has been nominated for "Jazz Tenor Saxophone of the Year" for three consecutive years in the Jazz Buffalo Reader's and Fan Poll. Whether performing, composing, or educating, he brings a unique blend of technical mastery and deep musicality to every project.
+            </p>
+            <p>
+              Alongside his musical career, Brian is an AI Engineer and enterprise technology specialist, drawing on extensive experience in systems analysis, SQL/Splunk observability, Power BI analytics, and certified automation to design dependable AI workflows, research tools, and educational content bridging music and technology.
+            </p>
+
+            <div class="credits-list">
+              <div class="credits-block">
+                <h3>Artists &amp; Ensembles Shared Stage With</h3>
+                <ul>
+                  <li>Aretha Franklin</li>
+                  <li>Roy Hargrove</li>
+                  <li>Don Menza &amp; Bobby Militello</li>
+                  <li>Vanessa Williams</li>
+                  <li>The New World Symphony</li>
+                  <li>Western New York Jazz Orchestra</li>
+                </ul>
+              </div>
+              <div class="credits-block">
+                <h3>Mentors &amp; Musical Lineage</h3>
+                <ul>
+                  <li>Dave Schiavone</li>
+                  <li>Greg Banaszak</li>
+                  <li>Gary Keller</li>
+                  <li>Troy Roberts</li>
+                  <li>Music Director, Celebrity Cruises</li>
+                  <li>3× Jazz Buffalo Poll Nominee (Tenor Sax)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <aside class="about-sidebar">
+            <div class="profile-card">
+              <img
+                src="assets/images/brian-holding-sax.jpg"
+                alt="Brian Tervo smiling in dark blazer holding his brass tenor saxophone on stage"
+                loading="lazy"
+              />
+              <div class="profile-card-body">
+                <h3>Education &amp; Background</h3>
+                <dl class="fact-list">
+                  <div class="fact-row">
+                    <dt>Master of Music (MM)</dt>
+                    <dd>Frost School of Music, University of Miami (2006) · Studio Music &amp; Jazz</dd>
+                  </div>
+                  <div class="fact-row">
+                    <dt>Bachelor of Music (BM)</dt>
+                    <dd>Baldwin-Wallace University (2004) · Saxophone &amp; Piano</dd>
+                  </div>
+                  <div class="fact-row">
+                    <dt>AI &amp; Enterprise Engineering</dt>
+                    <dd>LLM Workflows · Multimodal Pipelines · SQL / Splunk / Power BI · UiPath Certified RPA Associate</dd>
+                  </div>
+                  <div class="fact-row">
+                    <dt>Based In</dt>
+                    <dd>Rochester, New York (available locally &amp; remotely)</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Dual Booking & Contact Panel -->
+        <div class="contact-panel" id="contact">
+          <div class="contact-panel-head">
+            <div>
+              <h3>Book a Performance or Start a Conversation</h3>
+              <p>Reach out for live jazz &amp; event bookings, studio sessions, private lessons, or AI engineering consulting.</p>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Inquiry mode">
+              <button type="button" class="is-active" data-contact-tab="booking" role="tab">Book Me!</button>
+              <button type="button" data-contact-tab="contact" role="tab">Contact / AI Inquiry</button>
+            </div>
+          </div>
+
+          <!-- Booking Form (preserves every field from Brian's Booking Google Form) -->
+          <form id="booking-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="book-name">Name *</label>
+                <input id="book-name" name="name" type="text" required placeholder="Your full name" />
+              </div>
+              <div class="field">
+                <label for="book-email">Email Address *</label>
+                <input id="book-email" name="email" type="email" required placeholder="you@example.com" />
+              </div>
+              <div class="field">
+                <label for="book-phone">Phone Number</label>
+                <input id="book-phone" name="phone" type="tel" placeholder="(555) 123-4567" />
+              </div>
+              <div class="field">
+                <label for="book-venue">Venue / Location *</label>
+                <input id="book-venue" name="venue" type="text" required placeholder="Venue name &amp; city" />
+              </div>
+              <div class="field">
+                <label for="book-date">Preferred Booking Date *</label>
+                <input id="book-date" name="date" type="date" required />
+              </div>
+              <div class="field">
+                <label for="book-duration">Duration</label>
+                <input id="book-duration" name="duration" type="text" placeholder="e.g., 2 hours, 3 sets" />
+              </div>
+              <div class="field field--full">
+                <label for="book-service">Type of Service *</label>
+                <select id="book-service" name="service" required>
+                  <option value="Live Performance (Saxophone / Keyboard)">Live Performance (Saxophone / Keyboard)</option>
+                  <option value="Jazz Ensemble (Duo / Trio / Quartet)">Jazz Ensemble (Duo / Trio / Quartet)</option>
+                  <option value="Wedding / Corporate / Private Event">Wedding / Corporate / Private Event</option>
+                  <option value="Studio Session / Arranging / Composition">Studio Session / Arranging / Composition</option>
+                  <option value="Private Lessons / Clinic / Masterclass">Private Lessons / Clinic / Masterclass</option>
+                </select>
+              </div>
+              <div class="field field--full">
+                <label for="book-description">Event Description &amp; Notes *</label>
+                <textarea id="book-description" name="description" required placeholder="Tell me about the event, musical style, sound setup, or schedule…"></textarea>
+              </div>
+            </div>
+            <div class="form-footer">
+              <p class="form-alt-link">
+                Prefer the original form?
+                <a href="https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform" target="_blank" rel="noopener noreferrer">Open Google Booking Form ↗</a>
+              </p>
+              <button type="submit" class="btn btn-primary">Prepare Booking Request</button>
+            </div>
+          </form>
+
+          <!-- General Contact & AI Consulting Form -->
+          <form id="contact-form" style="display:none">
+            <div class="form-grid">
+              <div class="field">
+                <label for="contact-name">Name *</label>
+                <input id="contact-name" name="name" type="text" required placeholder="Your name" />
+              </div>
+              <div class="field">
+                <label for="contact-email">Email Address *</label>
+                <input id="contact-email" name="email" type="email" required placeholder="you@example.com" />
+              </div>
+              <div class="field field--full">
+                <label for="contact-topic">Topic</label>
+                <select id="contact-topic" name="topic">
+                  <option value="General Message">General Message / Music Question</option>
+                  <option value="AI Engineering & Consulting">AI Engineering &amp; Consulting</option>
+                  <option value="Research Collaboration / Speaking">Research Collaboration / Workshop</option>
+                  <option value="Music Education / Lessons">Music Education / Lessons</option>
+                </select>
+              </div>
+              <div class="field field--full">
+                <label for="contact-comments">Message *</label>
+                <textarea id="contact-comments" name="comments" required placeholder="How can I help?"></textarea>
+              </div>
+            </div>
+            <div class="form-footer">
+              <p class="form-alt-link">
+                Or use the
+                <a href="https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform" target="_blank" rel="noopener noreferrer">Google Contact Form ↗</a>
+                · Direct: <a href="mailto:briantervo@gmail.com">briantervo@gmail.com</a>
+              </p>
+              <button type="submit" class="btn btn-primary">Prepare Message</button>
+            </div>
+          </form>
+
+          <div class="form-status" id="contact-status" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ink-motif" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       Footer
+       ====================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <span class="brand-name">Brian Tervo</span>
+            <span class="brand-sub">Music &amp; AI</span>
+          </a>
+          <p>
+            Saxophonist, keyboardist, composer, educator, and AI Engineer based in Rochester, New York.
+          </p>
+        </div>
+
+        <div class="footer-links" aria-label="Footer navigation">
+          <a href="#music">Music</a>
+          <a href="#tervotunes">TervoTunes</a>
+          <a href="#ai-engineering">AI Engineering</a>
+          <a href="#research">Research</a>
+          <a href="#photos">Photos</a>
+          <a href="#about">About</a>
+          <a href="#contact" data-open-contact="booking">Book Me</a>
+          <a href="https://venmo.com/code?user_id=2739397510299648396&created=1776197606" target="_blank" rel="noopener noreferrer">Venmo ↗</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Brian Tervo · briantervo.com</span>
+        <span>Rochester, NY · Auto · Editorial Daylight &amp; Studio Dark</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       Article Reader Modal
+       ====================================================================== -->
+  <div class="modal-backdrop" id="article-modal" role="dialog" aria-modal="true" aria-labelledby="article-title">
+    <div class="modal-dialog">
+      <div class="modal-topbar">
+        <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);" id="article-cat">Research Note</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="article-delete-draft" style="display:none;color:#b84038;">
+            Remove Local Draft
+          </button>
+          <button type="button" class="modal-close" id="article-close-btn" aria-label="Close article">✕</button>
+        </div>
+      </div>
+
+      <div class="article-layout">
+        <article>
+          <header class="article-header">
+            <h1 id="article-title"></h1>
+            <div class="article-byline" id="article-byline"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;" id="article-tags"></div>
+          </header>
+          <div class="prose" id="article-prose"></div>
+        </article>
+
+        <aside class="article-toc" id="article-toc" aria-label="Table of contents">
+          <h4>On This Page</h4>
+          <ul id="article-toc-list"></ul>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Deep Research Draft Publisher / Markdown Studio Modal
+       ====================================================================== -->
+  <div class="modal-backdrop" id="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studio-heading">
+    <div class="modal-dialog modal-dialog--narrow">
+      <div class="modal-topbar">
+        <span class="mono" style="font-size:0.75rem;color:var(--slate);" id="studio-heading">DEEP RESEARCH PUBLISHER · MARKDOWN STUDIO</span>
+        <button type="button" class="modal-close" id="studio-close-btn" aria-label="Close studio">✕</button>
+      </div>
+
+      <div class="studio-body">
+        <div class="studio-note">
+          Paste any Deep Research Markdown report below to preview it live in your blog (saved locally in this browser) or click <strong>Download .md File</strong> to drop it into <code>content/posts/</code> and run <code>node scripts/build-posts.mjs</code>.
+        </div>
+
+        <form id="studio-form">
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="draft-title">Article Title *</label>
+              <input id="draft-title" type="text" required placeholder="e.g., Spectral Audio Analysis Meets Jazz Voicing Theory" />
+            </div>
+            <div class="field">
+              <label for="draft-category">Category</label>
+              <select id="draft-category">
+                <option value="Music × Tech">Music × Tech</option>
+                <option value="AI Engineering">AI Engineering</option>
+                <option value="Music & Jazz">Music &amp; Jazz</option>
+                <option value="Tutorials">Tutorials</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="draft-tags">Tags (comma-separated)</label>
+              <input id="draft-tags" type="text" placeholder="deep-research, audio-ai, harmony" />
+            </div>
+            <div class="field field--full">
+              <label for="draft-summary">Short Summary</label>
+              <input id="draft-summary" type="text" placeholder="One or two sentences shown on the blog card…" />
+            </div>
+            <div class="field field--full">
+              <label for="draft-body">Markdown Body *</label>
+              <textarea
+                id="draft-body"
+                required
+                style="min-height:200px;font-family:var(--font-mono);font-size:0.84rem;"
+                placeholder="## Key Findings&#10;&#10;Paste your generated research markdown here (headings, tables, blockquotes, and code blocks are supported)…"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button type="button" class="btn btn-secondary" id="studio-export-md">
+              Download .md File ↓
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Publish Local Preview →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Photo Lightbox Modal
+       ====================================================================== -->
+  <div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo lightbox">
+    <div class="lightbox-content">
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous photo">‹</button>
+        <img id="lightbox-img" src="" alt="" />
+        <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next photo">›</button>
+      </div>
+      <div class="lightbox-bar">
+        <div>
+          <div style="font-weight:600;font-size:0.96rem;" id="lightbox-title"></div>
+          <div class="mono" style="font-size:0.75rem;color:var(--ink-muted);" id="lightbox-sub"></div>
+        </div>
+        <button type="button" class="modal-close" id="lightbox-close" aria-label="Close lightbox">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       TervoTunes Live Sync Setup Modal
+       ====================================================================== -->
+  <div class="modal-backdrop" id="tt-sync-modal" role="dialog" aria-modal="true" aria-labelledby="tt-sync-heading">
+    <div class="modal-dialog modal-dialog--narrow">
+      <div class="modal-topbar">
+        <span class="mono" style="font-size:0.75rem;color:var(--accent);" id="tt-sync-heading">TERVOTUNES · LIVE GOOGLE SHEETS SYNC</span>
+        <button type="button" class="modal-close" id="tt-sync-close" aria-label="Close live sync setup">✕</button>
+      </div>
+
+      <div class="studio-body">
+        <div class="studio-note">
+          These four bubbles display <strong>only Title and Status</strong> (<code>Know</code>, <code>Recent</code>, <code>Shedding</code>, and <code>Rehearsal</code>) from your <code>Tunes</code> tab. Right now they load instantly from the bundled snapshot; connect a live endpoint below so every edit in Google Sheets updates them automatically.
+        </div>
+
+        <div style="font-size:0.88rem;color:var(--ink-secondary);margin-bottom:20px;display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <strong style="color:var(--ink);">Option 1 (Recommended, keeps your spreadsheet private):</strong>
+            Open <em>TervoTunes</em> -> <strong>Extensions -> Apps Script</strong>, paste <code>scripts/tervotunes-apps-script.gs</code>, and click <strong>Deploy -> New deployment -> Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>).
+          </div>
+          <div>
+            <strong style="color:var(--ink);">Option 2 (Zero-script CSV):</strong>
+            In Google Sheets choose <strong>File -> Share -> Publish to web</strong>, pick only the <code>Tunes</code> tab as <strong>CSV</strong>, and paste that link below.
+          </div>
+        </div>
+
+        <form id="tt-sync-form">
+          <div class="field field--full">
+            <label for="tt-live-url-input">Apps Script Web App URL or Published Tunes CSV URL</label>
+            <input
+              id="tt-live-url-input"
+              type="url"
+              required
+              placeholder="https://script.google.com/macros/s/.../exec"
+            />
+          </div>
+
+          <div
+            id="tt-sync-test-msg"
+            role="status"
+            aria-live="polite"
+            style="display:none;margin-top:14px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--accent-soft);border:1px solid var(--accent);font-size:0.85rem;color:var(--ink);"
+          ></div>
+
+          <div class="form-footer" style="margin-top:18px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="tt-clear-live-url">
+              Revert to Snapshot
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Test &amp; Connect Live Feed
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Zero External JS Dependencies) -->
+  <script src="js/data.js"></script>
+  <script src="js/markdown.js"></script>
+  <script src="js/posts-bundle.js"></script>
+  <script src="js/tervotunes-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/tervotunes.js"></script>
+</body>
+</html>
