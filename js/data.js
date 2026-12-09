@@ -5,11 +5,12 @@
 
 window.BT_SITE_DATA = {
   contact: {
-    email: "briantervo@gmail.com",
     location: "Rochester, New York",
     venmoUrl: "https://venmo.com/code?user_id=2739397510299648396&created=1776197606",
     bookingFormUrl: "https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform",
+    bookingFormEmbedUrl: "https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform?embedded=true",
     commentsFormUrl: "https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform",
+    commentsFormEmbedUrl: "https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform?embedded=true",
     calendarEmbedUrl: "https://calendar.google.com/calendar/embed?src=2ilohnrfris575e2bklakl5lns%40group.calendar.google.com&ctz=America%2FNew_York&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0",
     calendarPublicUrl: "https://calendar.google.com/calendar/u/0/r?cid=2ilohnrfris575e2bklakl5lns@group.calendar.google.com",
   },
@@ -23,7 +24,6 @@ window.BT_SITE_DATA = {
       category: "Original Composition",
       duration: "9:35",
       src: "assets/audio/Second_Life.mp3",
-      driveUrl: "https://drive.google.com/file/d/1m_09XD5Rj6d21jkIpaVyhVE_ct7Sfdfh/view",
     },
     {
       id: "esprit",
@@ -33,7 +33,6 @@ window.BT_SITE_DATA = {
       category: "Original Composition",
       duration: "4:36",
       src: "assets/audio/Esprit.mp3",
-      driveUrl: "https://drive.google.com/file/d/1E6PAHc5Kzc7wNih54uwPQT7W4MaM5pZ0/view",
     },
     {
       id: "remembering-cindy",
@@ -43,7 +42,6 @@ window.BT_SITE_DATA = {
       category: "Original Composition",
       duration: "3:41",
       src: "assets/audio/Remembering_Cindy.mp3",
-      driveUrl: "https://drive.google.com/file/d/1wu9DLiKeIc6AxvzLF56JeBX315Q1pkKO/view",
     },
     {
       id: "teen-town",
@@ -53,7 +51,6 @@ window.BT_SITE_DATA = {
       category: "Arrangement",
       duration: "2:14",
       src: "assets/audio/Teen_Town.mp3",
-      driveUrl: "https://drive.google.com/file/d/1-_iVYaZih-mHTM60hCx1qSGsXnvdjkXi/view",
     },
     {
       id: "i-want-it-that-way",
@@ -63,7 +60,6 @@ window.BT_SITE_DATA = {
       category: "Arrangement",
       duration: "2:52",
       src: "assets/audio/I_Want_It_That_Way.mp3",
-      driveUrl: "https://drive.google.com/file/d/1FepjYPV0mwsTUl7oSYixDkwlcD-49i1v/view",
     },
     {
       id: "tale-of-the-taut-torus",
@@ -73,7 +69,6 @@ window.BT_SITE_DATA = {
       category: "Original Composition",
       duration: "0:56",
       src: "assets/audio/Tale_of_the_Taut_Torus.mp3",
-      driveUrl: "https://drive.google.com/file/d/18gss7IMquex-bTDwRIxH0X78C-lKS8pk/view",
     },
   ],
 
@@ -273,24 +268,4 @@ window.BT_SITE_DATA = {
       focal: "center center",
     },
   ],
-};
-
-/**
- * TervoTunes dynamic live-sync configuration.
- * Exposes ONLY Title and Status from the "Tunes" tab of your TervoTunes sheet.
- *
- * Option 1 (Recommended, keeps spreadsheet private):
- *   Deploy scripts/tervotunes-apps-script.gs as a Web App and paste its URL into appsScriptUrl.
- * Option 2 (Zero-script):
- *   In Google Sheets choose File -> Share -> Publish to web -> select "Tunes" -> CSV,
- *   and paste the link into publishedCsvUrl.
- */
-window.BT_TERVOTUNES_CONFIG = {
-  spreadsheetId: "1f8S5FF5Ik32IXWx2DMFh5_O-to54vEghUoPgqPvc-As",
-  sheetName: "Tunes",
-  sheetGid: "386206569",
-  appsScriptUrl: "",
-  publishedCsvUrl: "",
-  usePublicGviz: false,
-  cacheMinutes: 5,
 };

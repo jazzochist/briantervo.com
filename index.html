@@ -205,14 +205,15 @@
                 </div>
                 <div class="hero-photo-duo-cell">
                   <img
-                    src="assets/images/studio-workspace.jpg"
-                    alt="Walnut studio workspace blending microphone, chord charts, monitors, and laptop"
+                    src="assets/images/brian-stand-charts.jpg"
+                    alt="Stage view from behind Brian's music stand showing Star People tenor folder and jazz charts"
+                    style="object-position: center 55%;"
                   />
                 </div>
               </div>
             </div>
             <figcaption class="hero-caption">
-              <span>Live at PAUSA Art House · Keys &amp; Sax · Applied AI</span>
+              <span>Live at PAUSA Art House · Keys &amp; Horn · Bandstand Charts</span>
               <span>Rochester, NY</span>
             </figcaption>
           </figure>
@@ -296,7 +297,6 @@
                   </div>
                   <div class="deck-time-row">
                     <span id="deck-time-current">0:00</span>
-                    <a id="deck-drive-link" href="https://drive.google.com/file/d/1m_09XD5Rj6d21jkIpaVyhVE_ct7Sfdfh/view" target="_blank" rel="noopener noreferrer">Open source on Drive ↗</a>
                     <span id="deck-time-total">9:35</span>
                   </div>
                 </div>
@@ -363,22 +363,16 @@
       <div class="container">
         <div class="section-header">
           <div class="section-heading-group">
-            <p class="kicker">TervoTunes · Live Repertoire</p>
+            <p class="kicker">TervoTunes · Repertoire</p>
             <h2 class="section-title">What I'm Playing &amp; Shedding</h2>
             <p class="section-lead">
-              A live glimpse at tunes from my TervoTunes sheet, gently cycling across what's stage-ready, in rotation, in the practice room, and on the rehearsal stand.
+              A glimpse at tunes across my book, gently cycling through what's stage-ready, in recent rotation, in the practice room, and on the rehearsal stand.
             </p>
           </div>
 
           <div class="tt-header-controls">
-            <span class="tt-sync-badge" id="tt-sync-badge">
-              <span class="tt-sync-dot"></span> TervoTunes Sheet
-            </span>
             <button type="button" class="btn btn-secondary btn-sm" id="tt-pause-btn">
               Pause
-            </button>
-            <button type="button" class="btn btn-ghost btn-sm" id="tt-connect-btn">
-              Sync Sheet
             </button>
           </div>
         </div>
@@ -422,11 +416,11 @@
 
           <figure class="ai-studio-photo">
             <img
-              src="assets/images/studio-workspace.jpg"
-              alt="Minimalist walnut studio desk with condenser microphone, jazz charts, monitors, MIDI controller, and laptop"
+              src="assets/images/saxpiano.jpg"
+              alt="Monochrome archive study of a saxophone resting across piano keys"
               loading="lazy"
             />
-            <figcaption>Systems engineering &amp; music research desk · Rochester, NY</figcaption>
+            <figcaption>Structure, listening &amp; craft · Rochester, NY</figcaption>
           </figure>
         </div>
 
@@ -459,12 +453,9 @@
               Helpful, educational deep dives exploring jazz history, improvisation, applied AI engineering, and the surprising architecture shared by music and intelligent systems.
             </p>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="open-studio-btn">
-            + Add / Preview Research Note
-          </button>
         </div>
 
-        <div class="blog-controls" aria-label="Filter and search research notes">
+        <div class="blog-controls" id="blog-controls" aria-label="Filter and search research notes">
           <div class="blog-controls-top">
             <div class="category-tabs" role="tablist" aria-label="Article categories">
               <button type="button" class="cat-tab is-active" data-blog-cat="All" role="tab">All</button>
@@ -630,93 +621,59 @@
             </div>
           </div>
 
-          <!-- Booking Form (preserves every field from Brian's Booking Google Form) -->
-          <form id="booking-form">
-            <div class="form-grid">
-              <div class="field">
-                <label for="book-name">Name *</label>
-                <input id="book-name" name="name" type="text" required placeholder="Your full name" />
-              </div>
-              <div class="field">
-                <label for="book-email">Email Address *</label>
-                <input id="book-email" name="email" type="email" required placeholder="you@example.com" />
-              </div>
-              <div class="field">
-                <label for="book-phone">Phone Number</label>
-                <input id="book-phone" name="phone" type="tel" placeholder="(555) 123-4567" />
-              </div>
-              <div class="field">
-                <label for="book-venue">Venue / Location *</label>
-                <input id="book-venue" name="venue" type="text" required placeholder="Venue name &amp; city" />
-              </div>
-              <div class="field">
-                <label for="book-date">Preferred Booking Date *</label>
-                <input id="book-date" name="date" type="date" required />
-              </div>
-              <div class="field">
-                <label for="book-duration">Duration</label>
-                <input id="book-duration" name="duration" type="text" placeholder="e.g., 2 hours, 3 sets" />
-              </div>
-              <div class="field field--full">
-                <label for="book-service">Type of Service *</label>
-                <select id="book-service" name="service" required>
-                  <option value="Live Performance (Saxophone / Keyboard)">Live Performance (Saxophone / Keyboard)</option>
-                  <option value="Jazz Ensemble (Duo / Trio / Quartet)">Jazz Ensemble (Duo / Trio / Quartet)</option>
-                  <option value="Wedding / Corporate / Private Event">Wedding / Corporate / Private Event</option>
-                  <option value="Studio Session / Arranging / Composition">Studio Session / Arranging / Composition</option>
-                  <option value="Private Lessons / Clinic / Masterclass">Private Lessons / Clinic / Masterclass</option>
-                </select>
-              </div>
-              <div class="field field--full">
-                <label for="book-description">Event Description &amp; Notes *</label>
-                <textarea id="book-description" name="description" required placeholder="Tell me about the event, musical style, sound setup, or schedule…"></textarea>
-              </div>
+          <!-- Booking Google Form Pane -->
+          <div id="booking-pane" class="gform-pane">
+            <p class="gform-desc">
+              Available for live saxophone and keyboard performances, jazz ensembles (duo through quartet), weddings, corporate and private events, studio sessions, arranging, and private lessons across Rochester, Western New York, and beyond.
+            </p>
+            <div class="gform-actions">
+              <a
+                class="btn btn-primary"
+                href="https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open Booking Form ↗
+              </a>
+              <button type="button" class="btn btn-secondary" id="toggle-booking-embed">
+                Fill Out Form Here
+              </button>
             </div>
-            <div class="form-footer">
-              <p class="form-alt-link">
-                Prefer the original form?
-                <a href="https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform" target="_blank" rel="noopener noreferrer">Open Google Booking Form ↗</a>
-              </p>
-              <button type="submit" class="btn btn-primary">Prepare Booking Request</button>
+            <div class="calendar-embed-wrap gform-embed-wrap" id="booking-embed-wrap">
+              <iframe
+                id="booking-embed-iframe"
+                title="Brian Tervo Booking Inquiry Form"
+                loading="lazy"
+              ></iframe>
             </div>
-          </form>
+          </div>
 
-          <!-- General Contact & AI Consulting Form -->
-          <form id="contact-form" style="display:none">
-            <div class="form-grid">
-              <div class="field">
-                <label for="contact-name">Name *</label>
-                <input id="contact-name" name="name" type="text" required placeholder="Your name" />
-              </div>
-              <div class="field">
-                <label for="contact-email">Email Address *</label>
-                <input id="contact-email" name="email" type="email" required placeholder="you@example.com" />
-              </div>
-              <div class="field field--full">
-                <label for="contact-topic">Topic</label>
-                <select id="contact-topic" name="topic">
-                  <option value="General Message">General Message / Music Question</option>
-                  <option value="AI Engineering & Consulting">AI Engineering &amp; Consulting</option>
-                  <option value="Research Collaboration / Speaking">Research Collaboration / Workshop</option>
-                  <option value="Music Education / Lessons">Music Education / Lessons</option>
-                </select>
-              </div>
-              <div class="field field--full">
-                <label for="contact-comments">Message *</label>
-                <textarea id="contact-comments" name="comments" required placeholder="How can I help?"></textarea>
-              </div>
+          <!-- Contact / AI Consulting Google Form Pane -->
+          <div id="contact-pane" class="gform-pane" style="display:none">
+            <p class="gform-desc">
+              Have a question about AI engineering consulting, workflow automation, research collaborations, speaking, or music education? Send a note directly through the contact form below.
+            </p>
+            <div class="gform-actions">
+              <a
+                class="btn btn-primary"
+                href="https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open Contact Form ↗
+              </a>
+              <button type="button" class="btn btn-secondary" id="toggle-contact-embed">
+                Fill Out Form Here
+              </button>
             </div>
-            <div class="form-footer">
-              <p class="form-alt-link">
-                Or use the
-                <a href="https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform" target="_blank" rel="noopener noreferrer">Google Contact Form ↗</a>
-                · Direct: <a href="mailto:briantervo@gmail.com">briantervo@gmail.com</a>
-              </p>
-              <button type="submit" class="btn btn-primary">Prepare Message</button>
+            <div class="calendar-embed-wrap gform-embed-wrap" id="contact-embed-wrap">
+              <iframe
+                id="contact-embed-iframe"
+                title="Brian Tervo General Contact and AI Inquiry Form"
+                loading="lazy"
+              ></iframe>
             </div>
-          </form>
-
-          <div class="form-status" id="contact-status" role="status" aria-live="polite"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -766,12 +723,7 @@
     <div class="modal-dialog">
       <div class="modal-topbar">
         <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);" id="article-cat">Research Note</span>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="btn btn-ghost btn-sm" id="article-delete-draft" style="display:none;color:#b84038;">
-            Remove Local Draft
-          </button>
-          <button type="button" class="modal-close" id="article-close-btn" aria-label="Close article">✕</button>
-        </div>
+        <button type="button" class="modal-close" id="article-close-btn" aria-label="Close article">✕</button>
       </div>
 
       <div class="article-layout">
@@ -793,68 +745,6 @@
   </div>
 
   <!-- ======================================================================
-       Deep Research Draft Publisher / Markdown Studio Modal
-       ====================================================================== -->
-  <div class="modal-backdrop" id="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studio-heading">
-    <div class="modal-dialog modal-dialog--narrow">
-      <div class="modal-topbar">
-        <span class="mono" style="font-size:0.75rem;color:var(--slate);" id="studio-heading">DEEP RESEARCH PUBLISHER · MARKDOWN STUDIO</span>
-        <button type="button" class="modal-close" id="studio-close-btn" aria-label="Close studio">✕</button>
-      </div>
-
-      <div class="studio-body">
-        <div class="studio-note">
-          Paste any Deep Research Markdown report below to preview it live in your blog (saved locally in this browser) or click <strong>Download .md File</strong> to drop it into <code>content/posts/</code> and run <code>node scripts/build-posts.mjs</code>.
-        </div>
-
-        <form id="studio-form">
-          <div class="form-grid">
-            <div class="field field--full">
-              <label for="draft-title">Article Title *</label>
-              <input id="draft-title" type="text" required placeholder="e.g., Spectral Audio Analysis Meets Jazz Voicing Theory" />
-            </div>
-            <div class="field">
-              <label for="draft-category">Category</label>
-              <select id="draft-category">
-                <option value="Music × Tech">Music × Tech</option>
-                <option value="AI Engineering">AI Engineering</option>
-                <option value="Music & Jazz">Music &amp; Jazz</option>
-                <option value="Tutorials">Tutorials</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="draft-tags">Tags (comma-separated)</label>
-              <input id="draft-tags" type="text" placeholder="deep-research, audio-ai, harmony" />
-            </div>
-            <div class="field field--full">
-              <label for="draft-summary">Short Summary</label>
-              <input id="draft-summary" type="text" placeholder="One or two sentences shown on the blog card…" />
-            </div>
-            <div class="field field--full">
-              <label for="draft-body">Markdown Body *</label>
-              <textarea
-                id="draft-body"
-                required
-                style="min-height:200px;font-family:var(--font-mono);font-size:0.84rem;"
-                placeholder="## Key Findings&#10;&#10;Paste your generated research markdown here (headings, tables, blockquotes, and code blocks are supported)…"
-              ></textarea>
-            </div>
-          </div>
-
-          <div class="form-footer">
-            <button type="button" class="btn btn-secondary" id="studio-export-md">
-              Download .md File ↓
-            </button>
-            <button type="submit" class="btn btn-primary">
-              Publish Local Preview →
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================
        Photo Lightbox Modal
        ====================================================================== -->
   <div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo lightbox">
@@ -870,63 +760,6 @@
           <div class="mono" style="font-size:0.75rem;color:var(--ink-muted);" id="lightbox-sub"></div>
         </div>
         <button type="button" class="modal-close" id="lightbox-close" aria-label="Close lightbox">✕</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================
-       TervoTunes Live Sync Setup Modal
-       ====================================================================== -->
-  <div class="modal-backdrop" id="tt-sync-modal" role="dialog" aria-modal="true" aria-labelledby="tt-sync-heading">
-    <div class="modal-dialog modal-dialog--narrow">
-      <div class="modal-topbar">
-        <span class="mono" style="font-size:0.75rem;color:var(--accent);" id="tt-sync-heading">TERVOTUNES · LIVE GOOGLE SHEETS SYNC</span>
-        <button type="button" class="modal-close" id="tt-sync-close" aria-label="Close live sync setup">✕</button>
-      </div>
-
-      <div class="studio-body">
-        <div class="studio-note">
-          These four bubbles display <strong>only Title and Status</strong> (<code>Know</code>, <code>Recent</code>, <code>Shedding</code>, and <code>Rehearsal</code>) from your <code>Tunes</code> tab. Right now they load instantly from the bundled snapshot; connect a live endpoint below so every edit in Google Sheets updates them automatically.
-        </div>
-
-        <div style="font-size:0.88rem;color:var(--ink-secondary);margin-bottom:20px;display:flex;flex-direction:column;gap:10px;">
-          <div>
-            <strong style="color:var(--ink);">Option 1 (Recommended, keeps your spreadsheet private):</strong>
-            Open <em>TervoTunes</em> -> <strong>Extensions -> Apps Script</strong>, paste <code>scripts/tervotunes-apps-script.gs</code>, and click <strong>Deploy -> New deployment -> Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>).
-          </div>
-          <div>
-            <strong style="color:var(--ink);">Option 2 (Zero-script CSV):</strong>
-            In Google Sheets choose <strong>File -> Share -> Publish to web</strong>, pick only the <code>Tunes</code> tab as <strong>CSV</strong>, and paste that link below.
-          </div>
-        </div>
-
-        <form id="tt-sync-form">
-          <div class="field field--full">
-            <label for="tt-live-url-input">Apps Script Web App URL or Published Tunes CSV URL</label>
-            <input
-              id="tt-live-url-input"
-              type="url"
-              required
-              placeholder="https://script.google.com/macros/s/.../exec"
-            />
-          </div>
-
-          <div
-            id="tt-sync-test-msg"
-            role="status"
-            aria-live="polite"
-            style="display:none;margin-top:14px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--accent-soft);border:1px solid var(--accent);font-size:0.85rem;color:var(--ink);"
-          ></div>
-
-          <div class="form-footer" style="margin-top:18px;">
-            <button type="button" class="btn btn-ghost btn-sm" id="tt-clear-live-url">
-              Revert to Snapshot
-            </button>
-            <button type="submit" class="btn btn-primary">
-              Test &amp; Connect Live Feed
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   </div>

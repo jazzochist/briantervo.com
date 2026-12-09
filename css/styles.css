@@ -834,7 +834,7 @@ button {
 
 .track-row {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 13px 24px;
@@ -2520,5 +2520,32 @@ button {
     border-radius: 34px;
   }
 }
+
+/* Google Forms Contact / Booking Hub */
+.gform-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.gform-desc {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.68;
+  color: var(--ink-secondary);
+  max-width: 64ch;
+}
+
+.gform-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.gform-embed-wrap iframe {
+  height: 680px;
+}
+
 
 

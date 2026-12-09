@@ -11,7 +11,6 @@
 
   const STORAGE_KEYS = {
     theme: "bt_theme_mode_v2",
-    drafts: "bt_research_drafts_v1",
   };
 
   const state = {
@@ -214,7 +213,6 @@
     $("#deck-time-current").textContent = "0:00";
     $("#deck-time-total").textContent = track.duration;
     $("#deck-scrubber-fill").style.width = "0%";
-    $("#deck-drive-link").href = track.driveUrl;
 
     renderTracklist();
 
@@ -256,7 +254,6 @@
               <div class="track-sub">${MD.escapeHtml(t.composer)} · ${MD.escapeHtml(t.category)}</div>
             </div>
             <span class="track-dur">${MD.escapeHtml(t.duration)}</span>
-            <a class="track-ext" href="${t.driveUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open in Google Drive">Drive ↗</a>
           </li>
         `;
       })
@@ -447,27 +444,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     Research & Field Notes (Blog: Search, Categories, Tags, Reader, Studio)
+     Research & Field Notes (Blog: Search, Categories, Tags & Reader)
      ------------------------------------------------------------------------ */
-  function loadLocalDrafts() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.drafts);
-      return raw ? JSON.parse(raw) : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveLocalDrafts(drafts) {
-    try {
-      localStorage.setItem(STORAGE_KEYS.drafts, JSON.stringify(drafts));
-    } catch (_) {}
-  }
-
   function loadAllPosts() {
     const basePosts = Array.isArray(window.BT_INITIAL_POSTS) ? window.BT_INITIAL_POSTS : [];
-    const drafts = loadLocalDrafts().map((d) => ({ ...d, isLocalDraft: true }));
-    state.posts = [...drafts, ...basePosts].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    state.posts = basePosts.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   }
 
   function getFilteredPosts() {
@@ -484,7 +465,12 @@
   }
 
   function renderBlogControls() {
-    // Tags collected across all posts
+    const controlsEl = $("#blog-controls");
+    if (controlsEl) {
+      controlsEl.style.display = state.posts.length ? "" : "none";
+    }
+    if (!state.posts.length) return;
+
     const tagCounts = new Map();
     state.posts.forEach((p) => {
       (p.tags || []).forEach((t) => tagCounts.set(t, (tagCounts.get(t) || 0) + 1));
@@ -520,6 +506,19 @@
     const grid = $("#posts-grid");
     const countEl = $("#blog-count");
     if (!grid) return;
+
+    if (!state.posts.length) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <p class="mono" style="font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;">Coming Soon</p>
+          <p style="font-family:var(--font-serif);font-size:1.55rem;line-height:1.25;margin:0 0 10px;color:var(--ink);">First Research Notes Are in the Works</p>
+          <p style="color:var(--ink-secondary);max-width:52ch;margin:0 auto;">
+            Deep-dive essays, practical guides, and experiments exploring jazz harmony, improvisation, and applied AI engineering will appear here soon.
+          </p>
+        </div>
+      `;
+      return;
+    }
 
     const filtered = getFilteredPosts();
     if (countEl) {
@@ -558,7 +557,6 @@
             <div class="post-card-top">
               <span class="post-category ${isAi ? "post-category--ai" : ""}">
                 ${MD.escapeHtml(post.category)}
-                ${post.isLocalDraft ? `<span class="post-draft-badge">Local Draft</span>` : ""}
               </span>
               <span class="post-meta-right">${formatDate(post.date)} · ${MD.escapeHtml(post.readTime || "5 min read")}</span>
             </div>
@@ -614,7 +612,6 @@
     const bodyEl = $("#article-prose");
     bodyEl.innerHTML = html;
 
-    // Bind code copy buttons
     $$("[data-copy-code]", bodyEl).forEach((btn) => {
       btn.addEventListener("click", () => {
         const code = btn.closest(".code-block-wrap").querySelector("code").textContent;
@@ -624,7 +621,6 @@
       });
     });
 
-    // Build Table of Contents
     const tocList = $("#article-toc-list");
     if (tocList) {
       if (toc.length) {
@@ -647,20 +643,6 @@
       }
     }
 
-    // Delete draft button only for local browser drafts
-    const deleteDraftBtn = $("#article-delete-draft");
-    if (deleteDraftBtn) {
-      deleteDraftBtn.style.display = post.isLocalDraft ? "inline-flex" : "none";
-      deleteDraftBtn.onclick = () => {
-        const remaining = loadLocalDrafts().filter((d) => d.slug !== post.slug);
-        saveLocalDrafts(remaining);
-        loadAllPosts();
-        renderBlogControls();
-        renderBlogPosts();
-        closeArticleModal();
-      };
-    }
-
     modal.classList.add("is-open");
     modal.scrollTop = 0;
     document.body.style.overflow = "hidden";
@@ -678,115 +660,10 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     Deep Research Draft Publisher / Markdown Export Studio
-     ------------------------------------------------------------------------ */
-  function buildMarkdownFile(draft) {
-    const tagsStr = draft.tags.map((t) => `"${t}"`).join(", ");
-    return [
-      "---",
-      `title: "${draft.title.replace(/"/g, '\\"')}"`,
-      `slug: "${draft.slug}"`,
-      `date: "${draft.date}"`,
-      `category: "${draft.category}"`,
-      `tags: [${tagsStr}]`,
-      `summary: "${draft.summary.replace(/"/g, '\\"')}"`,
-      `featured: false`,
-      `readTime: "${draft.readTime}"`,
-      `author: "Brian Tervo"`,
-      "---",
-      "",
-      draft.body.trim(),
-      "",
-    ].join("\n");
-  }
-
-  function initResearchStudio() {
-    const openBtn = $("#open-studio-btn");
-    const modal = $("#studio-modal");
-    const closeBtn = $("#studio-close-btn");
-    const form = $("#studio-form");
-    const exportBtn = $("#studio-export-md");
-    if (!openBtn || !modal || !form) return;
-
-    const close = () => {
-      modal.classList.remove("is-open");
-      document.body.style.overflow = "";
-    };
-
-    openBtn.addEventListener("click", () => {
-      modal.classList.add("is-open");
-      document.body.style.overflow = "hidden";
-    });
-    closeBtn.addEventListener("click", close);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) close();
-    });
-
-    function collectDraft() {
-      const title = $("#draft-title").value.trim() || "Untitled Research Note";
-      const category = $("#draft-category").value;
-      const tags = $("#draft-tags")
-        .value.split(",")
-        .map((t) => t.trim().toLowerCase().replace(/^#/, ""))
-        .filter(Boolean);
-      const summary =
-        $("#draft-summary").value.trim() ||
-        "Deep research note exploring music, technology, and applied AI.";
-      const body = $("#draft-body").value.trim();
-      const slug = MD.slugify(title) || `note-${Date.now()}`;
-      return {
-        title,
-        slug,
-        date: new Date().toISOString().slice(0, 10),
-        category,
-        tags: tags.length ? tags : ["deep-research"],
-        summary,
-        readTime: MD.estimateReadTime(body),
-        author: "Brian Tervo",
-        body,
-      };
-    }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const draft = collectDraft();
-      if (!draft.body) return;
-      const existing = loadLocalDrafts().filter((d) => d.slug !== draft.slug);
-      existing.unshift(draft);
-      saveLocalDrafts(existing);
-      loadAllPosts();
-      renderBlogControls();
-      renderBlogPosts();
-      form.reset();
-      close();
-      openArticleModal(draft.slug);
-    });
-
-    exportBtn.addEventListener("click", () => {
-      const draft = collectDraft();
-      if (!draft.body) {
-        alert("Paste or write your Markdown research content first.");
-        return;
-      }
-      const mdFile = buildMarkdownFile(draft);
-      const blob = new Blob([mdFile], { type: "text/markdown;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${draft.slug}.md`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
-  }
-
   function initBlog() {
     loadAllPosts();
     renderBlogControls();
     renderBlogPosts();
-    initResearchStudio();
 
     $$("[data-blog-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -819,7 +696,6 @@
       if (e.target === articleModal) closeArticleModal();
     });
 
-    // Open deep-linked post if hash matches #research/<slug>
     if (location.hash.startsWith("#research/")) {
       const slug = decodeURIComponent(location.hash.slice("#research/".length));
       openArticleModal(slug, false);
@@ -932,24 +808,22 @@
         }
       } else if ($("#article-modal").classList.contains("is-open") && e.key === "Escape") {
         closeArticleModal();
-      } else if ($("#studio-modal").classList.contains("is-open") && e.key === "Escape") {
-        $("#studio-modal").classList.remove("is-open");
-        document.body.style.overflow = "";
       }
     });
   }
 
   /* ------------------------------------------------------------------------
-     Dual Booking & Contact Forms
+     Dual Booking & Contact Hub (Google Forms, Zero Plaintext Email)
      ------------------------------------------------------------------------ */
   function setContactMode(mode) {
-    state.contactMode = mode;
+    state.contactMode = mode === "contact" ? "contact" : "booking";
     $$("[data-contact-tab]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.contactTab === mode);
+      btn.classList.toggle("is-active", btn.dataset.contactTab === state.contactMode);
     });
-    $("#booking-form").style.display = mode === "booking" ? "block" : "none";
-    $("#contact-form").style.display = mode === "contact" ? "block" : "none";
-    $("#contact-status").classList.remove("is-visible");
+    const bookingPane = $("#booking-pane");
+    const contactPane = $("#contact-pane");
+    if (bookingPane) bookingPane.style.display = state.contactMode === "booking" ? "block" : "none";
+    if (contactPane) contactPane.style.display = state.contactMode === "contact" ? "block" : "none";
   }
 
   function initContactForms() {
@@ -957,61 +831,46 @@
       btn.addEventListener("click", () => setContactMode(btn.dataset.contactTab));
     });
 
-    // External CTAs that jump directly to Booking or AI Consulting mode
     $$("[data-open-contact]").forEach((trigger) => {
       trigger.addEventListener("click", () => {
         const mode = trigger.dataset.openContact;
         setContactMode(mode === "ai" ? "contact" : mode);
-        if (mode === "ai") {
-          const topic = $("#contact-topic");
-          if (topic) topic.value = "AI Engineering & Consulting";
-        }
       });
     });
 
-    const statusEl = $("#contact-status");
+    const wireEmbed = (btnId, wrapId, iframeId, url, openLabel, closeLabel) => {
+      const btn = $(btnId);
+      const wrap = $(wrapId);
+      const iframe = $(iframeId);
+      if (!btn || !wrap || !iframe) return;
+      btn.addEventListener("click", () => {
+        const opening = !wrap.classList.contains("is-open");
+        if (opening && !iframe.src) {
+          iframe.src = url;
+        }
+        wrap.classList.toggle("is-open", opening);
+        btn.textContent = opening ? closeLabel : openLabel;
+      });
+    };
 
-    $("#booking-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const subject = encodeURIComponent(`Booking Inquiry: ${fd.get("service")} (${fd.get("date") || "TBD"})`);
-      const body = encodeURIComponent(
-        [
-          `Name: ${fd.get("name")}`,
-          `Email: ${fd.get("email")}`,
-          `Phone: ${fd.get("phone") || "Not provided"}`,
-          `Venue: ${fd.get("venue")}`,
-          `Preferred Date: ${fd.get("date")}`,
-          `Duration: ${fd.get("duration")}`,
-          `Service Type: ${fd.get("service")}`,
-          "",
-          `Details:\n${fd.get("description")}`,
-        ].join("\n")
-      );
-      statusEl.innerHTML = `
-        <strong>Booking request prepared.</strong>
-        <a href="mailto:${DATA.contact.email}?subject=${subject}&body=${body}" style="color:var(--accent);text-decoration:underline;margin-left:6px;">Open in your email app →</a>
-        or submit directly via the
-        <a href="${DATA.contact.bookingFormUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">Google Booking Form ↗</a>.
-      `;
-      statusEl.classList.add("is-visible");
-    });
+    wireEmbed(
+      "#toggle-booking-embed",
+      "#booking-embed-wrap",
+      "#booking-embed-iframe",
+      DATA.contact.bookingFormEmbedUrl,
+      "Fill Out Form Here",
+      "Hide Embedded Form"
+    );
+    wireEmbed(
+      "#toggle-contact-embed",
+      "#contact-embed-wrap",
+      "#contact-embed-iframe",
+      DATA.contact.commentsFormEmbedUrl,
+      "Fill Out Form Here",
+      "Hide Embedded Form"
+    );
 
-    $("#contact-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const subject = encodeURIComponent(`[briantervo.com] ${fd.get("topic")} | ${fd.get("name")}`);
-      const body = encodeURIComponent(
-        `Name: ${fd.get("name")}\nEmail: ${fd.get("email")}\nTopic: ${fd.get("topic")}\n\n${fd.get("comments")}`
-      );
-      statusEl.innerHTML = `
-        <strong>Message prepared for Brian Tervo.</strong>
-        <a href="mailto:${DATA.contact.email}?subject=${subject}&body=${body}" style="color:var(--accent);text-decoration:underline;margin-left:6px;">Send via email app →</a>
-        or use the
-        <a href="${DATA.contact.commentsFormUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">Google Contact Form ↗</a>.
-      `;
-      statusEl.classList.add("is-visible");
-    });
+    setContactMode("booking");
   }
 
   /* ------------------------------------------------------------------------
