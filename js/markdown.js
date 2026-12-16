@@ -41,7 +41,7 @@
 
     // Links: [label](url)
     text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (_, label, url) => {
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">${label}</a>`;
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--cobalt);text-decoration:underline;text-underline-offset:3px;">${label}</a>`;
     });
 
     // Bold & Italic
