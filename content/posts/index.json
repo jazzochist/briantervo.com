@@ -1,1 +1,238 @@
-[]
+[
+  {
+    "slug": "archival-and-biographical-study-of-buffalo-saxophonist-jack-lis-jazz-ped",
+    "title": "Archival and Biographical Study of Buffalo Saxophonist Jack Lis: Jazz Pedagogy, Commercial Contracting, and Regional Musical Ecosystems in Western New York",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "jack-lis",
+      "pedagogy",
+      "archival-research"
+    ],
+    "summary": "The career of woodwind virtuoso, ensemble leader, music contractor, and educator John \\\"Jack\\\" Lis (1943/1944–post-2000s) provides a window into the socio-cultural and labor dynamics of Western New York’s...",
+    "readTime": "13 min read",
+    "sourceCount": 15,
+    "order": 1,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/archival-and-biographical-study-of-buffalo-saxophonist-jack-lis-jazz-ped.md"
+  },
+  {
+    "slug": "the-musical-legacy-of-sam-falzone",
+    "title": "The Musical Legacy of Sam Falzone",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "sam-falzone"
+    ],
+    "summary": "Salvatore Joseph \\\"Sam\\\" Falzone (December 20, 1933 – September 22, 2013) stands as one of the most versatile and influential woodwind multi-instrumentalists, composers, and music educators in...",
+    "readTime": "17 min read",
+    "sourceCount": 33,
+    "order": 2,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/the-musical-legacy-of-sam-falzone.md"
+  },
+  {
+    "slug": "archival-and-musicological-synthesis-of-elvin-shep-shepherd",
+    "title": "Archival and Musicological Synthesis of Elvin \\\"Shep\\\" Shepherd",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "shep-shepherd",
+      "archival-research"
+    ],
+    "summary": "Elvin \\\"Shep\\\" Shepherd (1923–1995) remains one of the most musically sophisticated yet historiographically neglected figures in 20th-century American jazz. Operating primarily out of the industrial hub of...",
+    "readTime": "16 min read",
+    "sourceCount": 30,
+    "order": 3,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/archival-and-musicological-synthesis-of-elvin-shep-shepherd.md"
+  },
+  {
+    "slug": "analytical-biography-and-artistic-legacy-of-saxophonist-mike-migliore",
+    "title": "Analytical Biography and Artistic Legacy of Saxophonist Mike Migliore",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "mike-migliore"
+    ],
+    "summary": "Michael David Migliore (October 16, 1954 – May 13, 2019) was an American jazz saxophonist, multi-woodwind specialist, and prolific session musician whose career spanned more than four decades within the...",
+    "readTime": "13 min read",
+    "sourceCount": 32,
+    "order": 4,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/analytical-biography-and-artistic-legacy-of-saxophonist-mike-migliore.md"
+  },
+  {
+    "slug": "the-crossroads-of-swing-and-soul-an-archival-and-socio-musicological-ana",
+    "title": "The Crossroads of Swing and Soul: An Archival and Socio-Musicological Analysis of Jazz in Buffalo, New York",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "archival-research",
+      "jazz-history"
+    ],
+    "summary": "During the mid-twentieth century, Buffalo, New York, functioned as a critical axis in the cartography of American jazz. Positioned geographically along major rail and maritime transport lines connecting New...",
+    "readTime": "18 min read",
+    "sourceCount": 40,
+    "order": 5,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/the-crossroads-of-swing-and-soul-an-archival-and-socio-musicological-ana.md"
+  },
+  {
+    "slug": "the-architectural-pedagogy-and-performance-legacy-of-saxophonist-john-se",
+    "title": "The Architectural Pedagogy and Performance Legacy of Saxophonist John Sedola: Reconstructing Mid-Century Buffalo Jazz and Saxophonic Lineages",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "john-sedola",
+      "pedagogy"
+    ],
+    "summary": "The history of twentieth-century American jazz is frequently documented through the lens of major metropolitan recording capitals such as New York City, Chicago, and Los Angeles. However, the foundational...",
+    "readTime": "11 min read",
+    "sourceCount": 29,
+    "order": 6,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/the-architectural-pedagogy-and-performance-legacy-of-saxophonist-john-se.md"
+  },
+  {
+    "slug": "the-legacy-and-technical-evolution-of-grover-washington-jr",
+    "title": "The Legacy and Technical Evolution of Grover Washington Jr.",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "grover-washington-jr"
+    ],
+    "summary": "Grover Washington Jr. stands as a pivotal architect in twentieth-century American music, whose work established the stylistic, structural, and technological foundation for contemporary jazz, jazz-fusion,...",
+    "readTime": "15 min read",
+    "sourceCount": 27,
+    "order": 7,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/the-legacy-and-technical-evolution-of-grover-washington-jr.md"
+  },
+  {
+    "slug": "virtuosity-improvisational-idiom-and-collaborative-legacy-of-bobby-milit",
+    "title": "Virtuosity, Improvisational Idiom, and Collaborative Legacy of Bobby Militello",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "bobby-militello",
+      "improvisation"
+    ],
+    "summary": "Robert Patrick \\\"Bobby\\\" Militello stands as one of the most versatile, technically formidable, and stylistically adaptable woodwind multi-instrumentalists in post-WWII American jazz. Born on March 25, 1950,...",
+    "readTime": "17 min read",
+    "sourceCount": 26,
+    "order": 8,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/virtuosity-improvisational-idiom-and-collaborative-legacy-of-bobby-milit.md"
+  },
+  {
+    "slug": "the-musicality-and-pedagogical-legacy-of-gary-keller-harmonic-systems-vi",
+    "title": "The Musicality and Pedagogical Legacy of Gary Keller: Harmonic Systems, Virtuosity, and Institutional Impact",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "gary-keller",
+      "pedagogy"
+    ],
+    "summary": "Gary Keller stands as a pivotal figure in contemporary jazz performance and woodwind pedagogy, possessing a career that bridges high-level commercial virtuosity, modern improvisational theory, and...",
+    "readTime": "17 min read",
+    "sourceCount": 34,
+    "order": 9,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/the-musicality-and-pedagogical-legacy-of-gary-keller-harmonic-systems-vi.md"
+  },
+  {
+    "slug": "comprehensive-bio-analytical-profile-of-dave-schiavone-performance-histo",
+    "title": "Comprehensive Bio-Analytical Profile of Dave Schiavone: Performance History, Technical Mastery, and Pedagogical Legacy",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "dave-schiavone",
+      "pedagogy"
+    ],
+    "summary": "Dave Schiavone represents a quintessential paradigm of the modern multi-woodwind specialist, combining top-tier big band touring experience, classical chamber music precision, post-bop improvisational...",
+    "readTime": "14 min read",
+    "sourceCount": 21,
+    "order": 10,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/comprehensive-bio-analytical-profile-of-dave-schiavone-performance-histo.md"
+  },
+  {
+    "slug": "the-evolution-and-cultural-impact-of-the-saxophone-in-buffalo-new-york",
+    "title": "The Evolution and Cultural Impact of the Saxophone in Buffalo, New York",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "jazz-history"
+    ],
+    "summary": "The saxophone occupies a central position in the artistic, civic, and educational history of Buffalo, New York. Situated along the Great Lakes industrial corridor, Buffalo functioned throughout the...",
+    "readTime": "16 min read",
+    "sourceCount": 37,
+    "order": 11,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/the-evolution-and-cultural-impact-of-the-saxophone-in-buffalo-new-york.md"
+  },
+  {
+    "slug": "the-analytical-legacy-and-musical-evolution-of-don-menza-instrumental-vi",
+    "title": "The Analytical Legacy and Musical Evolution of Don Menza: Instrumental Virtuosity, Harmonic Innovation, and Orchestral Architecture",
+    "date": "2026-12-16",
+    "notebook": "Buffalo Saxophone Legends",
+    "category": "Music & Jazz",
+    "tags": [
+      "buffalo-jazz",
+      "saxophone",
+      "don-menza"
+    ],
+    "summary": "Don Menza occupies a pivotal position in late twentieth-century jazz history, embodying a rare synthesis of virtuosic tenor saxophone performance, advanced harmonic vocabulary, and transformative big band...",
+    "readTime": "16 min read",
+    "sourceCount": 27,
+    "order": 12,
+    "featured": false,
+    "author": "Brian Tervo",
+    "file": "content/posts/the-analytical-legacy-and-musical-evolution-of-don-menza-instrumental-vi.md"
+  }
+]

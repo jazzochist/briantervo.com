@@ -22,7 +22,7 @@
     galleryCategory: "All",
     lightboxIdx: 0,
     visiblePhotos: DATA.photos.slice(),
-    blogCategory: "All",
+    blogNotebook: "All",
     blogTag: null,
     blogQuery: "",
     posts: [],
@@ -140,7 +140,7 @@
     }
 
     // Highlight active section on scroll
-    const sections = ["music", "tervotunes", "ai-engineering", "research", "photos", "about"]
+    const sections = ["music", "tervotunes", "ai-research", "photos", "about"]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 
@@ -444,20 +444,29 @@
   }
 
   /* ------------------------------------------------------------------------
-     Research & Field Notes (Blog: Search, Categories, Tags & Reader)
+     Research Notebooks (Blog: Search, Notebooks, Tags & Reader)
      ------------------------------------------------------------------------ */
   function loadAllPosts() {
     const basePosts = Array.isArray(window.BT_INITIAL_POSTS) ? window.BT_INITIAL_POSTS : [];
-    state.posts = basePosts.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    state.posts = basePosts.slice().sort((a, b) => {
+      const dateCmp = (b.date || "").localeCompare(a.date || "");
+      if (dateCmp !== 0) return dateCmp;
+      return (a.order ?? 999) - (b.order ?? 999);
+    });
+  }
+
+  function getPostNotebook(post) {
+    return (post.notebook || "").trim() || "General Notes";
   }
 
   function getFilteredPosts() {
     const q = state.blogQuery.trim().toLowerCase();
     return state.posts.filter((post) => {
-      if (state.blogCategory !== "All" && post.category !== state.blogCategory) return false;
+      const nb = getPostNotebook(post);
+      if (state.blogNotebook !== "All" && nb !== state.blogNotebook) return false;
       if (state.blogTag && !(post.tags || []).includes(state.blogTag)) return false;
       if (q) {
-        const hay = `${post.title} ${post.summary} ${(post.tags || []).join(" ")} ${post.category} ${post.body || ""}`.toLowerCase();
+        const hay = `${post.title} ${post.summary} ${nb} ${(post.tags || []).join(" ")} ${post.category || ""} ${post.body || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -471,13 +480,53 @@
     }
     if (!state.posts.length) return;
 
-    const tagCounts = new Map();
+    // Build Notebook filter tabs dynamically from posts
+    const notebookCounts = new Map();
     state.posts.forEach((p) => {
+      const nb = getPostNotebook(p);
+      notebookCounts.set(nb, (notebookCounts.get(nb) || 0) + 1);
+    });
+
+    const tabsWrap = $("#notebook-tabs");
+    if (tabsWrap) {
+      const tabs = [
+        { key: "All", label: "All Notebooks", count: state.posts.length },
+        ...Array.from(notebookCounts.entries()).map(([nb, count]) => ({
+          key: nb,
+          label: nb,
+          count,
+        })),
+      ];
+      tabsWrap.innerHTML = tabs
+        .map(
+          (t) =>
+            `<button type="button" class="cat-tab ${state.blogNotebook === t.key ? "is-active" : ""}" data-blog-notebook="${MD.escapeHtml(t.key)}" role="tab" aria-selected="${state.blogNotebook === t.key}">${MD.escapeHtml(t.label)} <span class="tab-count">${t.count}</span></button>`
+        )
+        .join("");
+
+      $$("[data-blog-notebook]", tabsWrap).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.blogNotebook = btn.dataset.blogNotebook;
+          state.blogTag = null;
+          renderBlogControls();
+          renderBlogPosts();
+        });
+      });
+    }
+
+    // Build topic tags from currently selected notebook scope
+    const scopedPosts =
+      state.blogNotebook === "All"
+        ? state.posts
+        : state.posts.filter((p) => getPostNotebook(p) === state.blogNotebook);
+
+    const tagCounts = new Map();
+    scopedPosts.forEach((p) => {
       (p.tags || []).forEach((t) => tagCounts.set(t, (tagCounts.get(t) || 0) + 1));
     });
     const topTags = Array.from(tagCounts.entries())
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .slice(0, 12)
+      .slice(0, 14)
       .map(([tag]) => tag);
 
     const pillsWrap = $("#tag-pills");
@@ -511,9 +560,9 @@
       grid.innerHTML = `
         <div class="empty-state">
           <p class="mono" style="font-size:0.74rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;">Coming Soon</p>
-          <p style="font-family:var(--font-serif);font-size:1.55rem;line-height:1.25;margin:0 0 10px;color:var(--ink);">First Research Notes Are in the Works</p>
+          <p style="font-family:var(--font-serif);font-size:1.55rem;line-height:1.25;margin:0 0 10px;color:var(--ink);">First Research Notebooks Are in the Works</p>
           <p style="color:var(--ink-secondary);max-width:52ch;margin:0 auto;">
-            Deep-dive essays, practical guides, and experiments exploring jazz harmony, improvisation, and applied AI engineering will appear here soon.
+            Source-grounded deep dives exploring jazz history, improvisation, and applied AI engineering will appear here soon.
           </p>
         </div>
       `;
@@ -522,26 +571,25 @@
 
     const filtered = getFilteredPosts();
     if (countEl) {
-      countEl.textContent = `${filtered.length} of ${state.posts.length} ${state.posts.length === 1 ? "note" : "notes"}`;
+      countEl.textContent = `${filtered.length} of ${state.posts.length} ${state.posts.length === 1 ? "article" : "articles"}`;
     }
 
     if (!filtered.length) {
       grid.innerHTML = `
         <div class="empty-state">
-          <p style="font-family:var(--font-serif);font-size:1.3rem;margin:0 0 8px;">No matching research notes found.</p>
-          <p style="color:var(--ink-secondary);margin:0 0 18px;">Try clearing a filter or searching another music or AI topic.</p>
+          <p style="font-family:var(--font-serif);font-size:1.3rem;margin:0 0 8px;">No matching research articles found.</p>
+          <p style="color:var(--ink-secondary);margin:0 0 18px;">Try clearing a filter or searching another musician, notebook, or topic.</p>
           <button type="button" class="btn btn-secondary btn-sm" id="reset-blog-filters">Reset Filters</button>
         </div>
       `;
       const resetBtn = $("#reset-blog-filters");
       if (resetBtn) {
         resetBtn.addEventListener("click", () => {
-          state.blogCategory = "All";
+          state.blogNotebook = "All";
           state.blogTag = null;
           state.blogQuery = "";
           $("#blog-search").value = "";
           $("#blog-search-clear").classList.remove("is-visible");
-          $$("[data-blog-cat]").forEach((b) => b.classList.toggle("is-active", b.dataset.blogCat === "All"));
           renderBlogControls();
           renderBlogPosts();
         });
@@ -551,14 +599,16 @@
 
     grid.innerHTML = filtered
       .map((post) => {
+        const nb = getPostNotebook(post);
         const isAi = post.category === "AI Engineering" || post.category === "Tutorials";
+        const sourceBadge = post.sourceCount ? ` · ${post.sourceCount} sources` : "";
         return `
           <article class="post-card" data-post-slug="${MD.escapeHtml(post.slug)}" tabindex="0" role="button" aria-label="Read ${MD.escapeHtml(post.title)}">
             <div class="post-card-top">
-              <span class="post-category ${isAi ? "post-category--ai" : ""}">
-                ${MD.escapeHtml(post.category)}
+              <span class="post-notebook-badge ${isAi ? "post-notebook-badge--ai" : ""}">
+                Notebook · ${MD.escapeHtml(nb)}
               </span>
-              <span class="post-meta-right">${formatDate(post.date)} · ${MD.escapeHtml(post.readTime || "5 min read")}</span>
+              <span class="post-meta-right">${MD.escapeHtml(post.readTime || "5 min read")}${sourceBadge}</span>
             </div>
             <h3 class="post-card-title">${MD.escapeHtml(post.title)}</h3>
             <p class="post-card-summary">${MD.escapeHtml(post.summary)}</p>
@@ -569,7 +619,7 @@
                   .map((t) => `<span class="post-card-tag">#${MD.escapeHtml(t)}</span>`)
                   .join("")}
               </div>
-              <span class="post-read-cta">Read note →</span>
+              <span class="post-read-cta">Read article →</span>
             </div>
           </article>
         `;
@@ -595,8 +645,9 @@
 
     const { html, toc } = MD.renderMarkdown(post.body || "");
     const modal = $("#article-modal");
+    const nb = getPostNotebook(post);
 
-    $("#article-cat").textContent = post.category;
+    $("#article-cat").textContent = post.notebook ? `Notebook · ${nb}` : post.category || "Research Note";
     $("#article-title").textContent = post.title;
     $("#article-byline").innerHTML = `
       <span>By ${MD.escapeHtml(post.author || "Brian Tervo")}</span>
@@ -604,6 +655,7 @@
       <span>${formatDate(post.date)}</span>
       <span>·</span>
       <span>${MD.escapeHtml(post.readTime || MD.estimateReadTime(post.body))}</span>
+      ${post.sourceCount ? `<span>·</span><span>${post.sourceCount} linked sources</span>` : ""}
     `;
     $("#article-tags").innerHTML = (post.tags || [])
       .map((t) => `<span class="tech-tag">#${MD.escapeHtml(t)}</span>`)
@@ -664,14 +716,6 @@
     loadAllPosts();
     renderBlogControls();
     renderBlogPosts();
-
-    $$("[data-blog-cat]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.blogCategory = btn.dataset.blogCat;
-        $$("[data-blog-cat]").forEach((b) => b.classList.toggle("is-active", b === btn));
-        renderBlogPosts();
-      });
-    });
 
     const searchInput = $("#blog-search");
     const clearBtn = $("#blog-search-clear");

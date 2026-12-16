@@ -9,20 +9,35 @@ A zero-bloat, adaptive-theme static website representing **Brian Tervo** as both
   - Native HTML5 Studio Audio Player with all 6 self-hosted MP3 recordings (*Second Life*, *Esprit*, *Remembering Cindy*, *Teen Town*, *I Want It That Way*, *Tale of the Taut Torus*) and Venmo tip jar link.
   - Tour-bill view backed by the public **Brian Tervo Live** Google Calendar, one-click `.ics` calendar export per show, and an expandable live Google Calendar embed.
 - **TervoTunes Repertoire Cloud**: Four smaller category bubbles (`Know`, `Recent`, `Shedding`, `Rehearsal`) and a Pause/Play button above one larger wordcloud bubble that gently cycles through each category from the bundled `Title` + `Status` snapshot (`js/tervotunes-data.js`).
-- **AI Engineering Practice**: Dedicated section focused on capabilities, enterprise data/automation depth, document intelligence, and advisory/consulting.
-- **Music & Tech Research Notes**: Markdown-powered blog architecture (`content/posts/` + `scripts/build-posts.mjs`) with automatic category filters, tag pills, instant search, and long-form reader with Table of Contents.
+- **AI Engineering & Research Notebooks**: Unified section combining practical AI engineering capabilities and consulting with source-grounded research notebooks built with tools like Gemini NotebookLM (`content/posts/` + `scripts/import-notebook.mjs` + `scripts/build-posts.mjs`), featuring dynamic notebook filter tabs, topic tags, instant search, superscript linked citations, and a long-form reader with Table of Contents.
 - **Photos & Google Forms Booking/Contact**: Editorial gallery with keyboard-navigable lightbox, verbatim biography, and direct/embedded Google Booking & Contact Forms (no exposed plaintext email address).
 
-## Publishing New Research Notes
+## Importing a Gemini NotebookLM Export
+
+To publish a new notebook (from a `.zip` export or folder of `.md` files) with all inline `[cite: N]` markers and source lists automatically linked:
+
+```bash
+node scripts/import-notebook.mjs \
+  --input "/path/to/My_Notebook_Export.zip" \
+  --notebook "My Notebook Name" \
+  --category "Music & Jazz" \
+  --tags "tag-one,tag-two" \
+  --date "2026-12-16"
+```
+
+The importer writes frontmatter-equipped Markdown posts into `content/posts/`, links every inline citation and bottom reference, and automatically runs `node scripts/build-posts.mjs` so the new notebook tab appears on the site.
+
+## Publishing Individual Research Notes
 
 1. Save your Markdown article inside `content/posts/` (e.g., `content/posts/my-new-study.md`) with frontmatter at the top:
    ```markdown
    ---
    title: "Your Article Title"
    slug: "my-new-study"
-   date: "2026-12-10"
-   category: "Music × Tech"
-   tags: ["deep-research", "harmony", "ai-engineering"]
+   date: "2026-12-16"
+   notebook: "Buffalo Saxophone Legends"
+   category: "Music & Jazz"
+   tags: ["buffalo-jazz", "saxophone"]
    summary: "One-to-two sentence summary shown on the article card."
    author: "Brian Tervo"
    ---

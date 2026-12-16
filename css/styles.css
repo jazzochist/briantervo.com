@@ -1218,8 +1218,80 @@ button {
 }
 
 /* ==========================================================================
-   Research & Field Notes (Blog)
+   Research Notebooks (Unified inside AI & Research)
    ========================================================================== */
+
+.research-subblock {
+  margin-top: 64px;
+  padding-top: 56px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 90px;
+}
+
+.research-subhead {
+  margin-bottom: 30px;
+}
+
+.research-subtitle {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+
+.tab-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.72;
+  margin-left: 4px;
+}
+
+.post-notebook-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.post-notebook-badge--ai {
+  color: var(--slate);
+  background: var(--slate-soft);
+}
+
+.cite-sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  margin-left: 1px;
+}
+
+.cite-link {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0 2px;
+  border-radius: 3px;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.cite-link:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .cite-link:hover {
+  color: #11100e;
+}
 
 .blog-controls {
   display: flex;

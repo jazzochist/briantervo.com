@@ -48,6 +48,8 @@ function parseFrontmatter(raw) {
       value = true;
     } else if (value === "false") {
       value = false;
+    } else if (/^\d+$/.test(value)) {
+      value = Number(value);
     } else {
       value = value.replace(/^["']|["']$/g, "");
     }
@@ -60,6 +62,8 @@ function parseFrontmatter(raw) {
 function estimateReadTime(markdown) {
   const words = markdown
     .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\[\^\d+\]\([^)]+\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[#>*_`|\-\[\]()]/g, " ")
     .trim()
     .split(/\s+/)
@@ -73,8 +77,13 @@ function extractExcerpt(markdown) {
     .split(/\r?\n\r?\n/)
     .map((p) => p.trim())
     .filter((p) => p && !p.startsWith("#") && !p.startsWith(">") && !p.startsWith("```") && !p.startsWith("|"));
-  const first = (paragraphs[0] || "").replace(/[*_`[\]]/g, "");
-  return first.length > 180 ? `${first.slice(0, 177).trim()}...` : first;
+  const first = (paragraphs[0] || "")
+    .replace(/\[\^\d+\]\([^)]+\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_`[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return first.length > 200 ? `${first.slice(0, 197).trim()}...` : first;
 }
 
 const files = fs
@@ -91,10 +100,13 @@ const posts = files.map((file) => {
     slug,
     title: meta.title || defaultSlug.replace(/-/g, " "),
     date: meta.date || new Date().toISOString().slice(0, 10),
+    notebook: meta.notebook || "",
     category: meta.category || "Music × Tech",
     tags: Array.isArray(meta.tags) ? meta.tags : [],
     summary: meta.summary || extractExcerpt(body),
     readTime: meta.readTime || estimateReadTime(body),
+    sourceCount: Number.isFinite(Number(meta.sourceCount)) ? Number(meta.sourceCount) : 0,
+    order: Number.isFinite(Number(meta.order)) ? Number(meta.order) : 999,
     featured: Boolean(meta.featured),
     author: meta.author || "Brian Tervo",
     file: `content/posts/${file}`,
@@ -102,7 +114,11 @@ const posts = files.map((file) => {
   };
 });
 
-posts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+posts.sort((a, b) => {
+  const dateCmp = (b.date || "").localeCompare(a.date || "");
+  if (dateCmp !== 0) return dateCmp;
+  return (a.order ?? 999) - (b.order ?? 999);
+});
 
 // index.json contains metadata + file reference (lightweight)
 const manifest = posts.map(({ body, ...meta }) => meta);

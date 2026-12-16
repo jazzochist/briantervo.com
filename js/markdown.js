@@ -34,6 +34,11 @@
 
     text = escapeHtml(text);
 
+    // Superscript inline citations: [^11](https://...)
+    text = text.replace(/\[\^(\d+)\]\((https?:\/\/[^\s)]+)\)/g, (_, num, url) => {
+      return `<sup class="cite-sup"><a href="${url}" class="cite-link" target="_blank" rel="noopener noreferrer" title="Open cited source [${num}]">[${num}]</a></sup>`;
+    });
+
     // Links: [label](url)
     text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (_, label, url) => {
       return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">${label}</a>`;
@@ -195,6 +200,8 @@
   function estimateReadTime(md) {
     const words = String(md || "")
       .replace(/```[\s\S]*?```/g, " ")
+      .replace(/\[\^\d+\]\([^)]+\)/g, "")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
       .trim()
       .split(/\s+/)
       .filter(Boolean).length;

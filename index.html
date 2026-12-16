@@ -54,8 +54,7 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a class="nav-link" href="#music">Music</a>
         <a class="nav-link" href="#tervotunes">TervoTunes</a>
-        <a class="nav-link" href="#ai-engineering">AI Eng</a>
-        <a class="nav-link" href="#research">Research</a>
+        <a class="nav-link" href="#ai-research">AI &amp; Research</a>
         <a class="nav-link" href="#photos">Photos</a>
         <a class="nav-link" href="#about">About</a>
       </nav>
@@ -141,8 +140,7 @@
   <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
     <a href="#music">Music &amp; Shows</a>
     <a href="#tervotunes">TervoTunes Repertoire</a>
-    <a href="#ai-engineering">AI Engineering</a>
-    <a href="#research">Research Notes</a>
+    <a href="#ai-research">AI &amp; Research</a>
     <a href="#photos">Photos</a>
     <a href="#about">About</a>
     <a href="#contact" data-open-contact="booking">Book / Contact</a>
@@ -166,8 +164,8 @@
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#music">Listen &amp; Upcoming Shows</a>
-              <a class="btn btn-secondary" href="#research">Read Research Notes</a>
-              <a class="btn btn-ghost" href="#ai-engineering">AI Capabilities →</a>
+              <a class="btn btn-secondary" href="#research">Explore Research Notebooks</a>
+              <a class="btn btn-ghost" href="#ai-research">AI Capabilities →</a>
             </div>
 
             <div class="hero-pillars">
@@ -388,16 +386,16 @@
     </section>
 
     <!-- ====================================================================
-         AI Engineering Section (Capabilities, Consulting & Research)
+         AI Engineering & Deep Research Notebooks (Unified Section)
          ==================================================================== -->
-    <section class="section" id="ai-engineering">
+    <section class="section" id="ai-research">
       <div class="container">
         <div class="section-header">
           <div class="section-heading-group">
-            <p class="kicker kicker--slate">AI Engineering · Capabilities &amp; Advisory</p>
+            <p class="kicker kicker--slate">AI Engineering &amp; Research Notebooks</p>
             <h2 class="section-title">Practical AI Systems Built for Real Constraints</h2>
             <p class="section-lead">
-              Combining enterprise systems reliability, data fluency, and modern generative AI engineering to help teams build tools that are measurable, auditable, and genuinely useful.
+              Combining enterprise systems reliability, data fluency, and modern generative AI engineering to build auditable tools and publish source-grounded research notebooks across music and technology.
             </p>
           </div>
         </div>
@@ -415,7 +413,7 @@
                 Discuss an AI Project or Advisory
               </a>
               <a class="btn btn-secondary" href="#research">
-                Explore Technical Writing
+                Browse Research Notebooks ↓
               </a>
             </div>
           </div>
@@ -443,59 +441,49 @@
             Start a Conversation →
           </a>
         </div>
-      </div>
-    </section>
 
-    <!-- ====================================================================
-         Research & Field Notes (Music & Tech Educational Blog)
-         ==================================================================== -->
-    <section class="section" id="research">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-heading-group">
-            <p class="kicker">Research &amp; Field Notes · Music × Tech Blog</p>
-            <h2 class="section-title">Deep Research, Guides &amp; Essays</h2>
-            <p class="section-lead">
-              Helpful, educational deep dives exploring jazz history, improvisation, applied AI engineering, and the surprising architecture shared by music and intelligent systems.
-            </p>
-          </div>
-        </div>
-
-        <div class="blog-controls" id="blog-controls" aria-label="Filter and search research notes">
-          <div class="blog-controls-top">
-            <div class="category-tabs" role="tablist" aria-label="Article categories">
-              <button type="button" class="cat-tab is-active" data-blog-cat="All" role="tab">All</button>
-              <button type="button" class="cat-tab" data-blog-cat="Music × Tech" role="tab">Music × Tech</button>
-              <button type="button" class="cat-tab" data-blog-cat="AI Engineering" role="tab">AI Engineering</button>
-              <button type="button" class="cat-tab" data-blog-cat="Music & Jazz" role="tab">Music &amp; Jazz</button>
-              <button type="button" class="cat-tab" data-blog-cat="Tutorials" role="tab">Tutorials</button>
-            </div>
-
-            <div class="blog-search-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                type="search"
-                id="blog-search"
-                class="blog-search"
-                placeholder="Search articles, topics, or terms…"
-                aria-label="Search research articles"
-              />
-              <button type="button" class="blog-search-clear" id="blog-search-clear" aria-label="Clear search">
-                ✕
-              </button>
+        <!-- Deep Research Notebooks (Unified inside AI & Research) -->
+        <div class="research-subblock" id="research">
+          <div class="section-header research-subhead">
+            <div class="section-heading-group">
+              <p class="kicker">Deep Research · AI-Assisted Notebooks</p>
+              <h3 class="research-subtitle">Deep Research, Guides &amp; Essays</h3>
+              <p class="section-lead">
+                Source-grounded research notebooks built with AI tools like Gemini NotebookLM, organized by notebook with every inline citation linked directly to its primary source.
+              </p>
             </div>
           </div>
 
-          <div class="blog-tags-row">
-            <div class="tag-pills" id="tag-pills"></div>
-            <span class="blog-count" id="blog-count"></span>
-          </div>
-        </div>
+          <div class="blog-controls" id="blog-controls" aria-label="Filter and search research notebooks">
+            <div class="blog-controls-top">
+              <div class="category-tabs" id="notebook-tabs" role="tablist" aria-label="Filter by notebook"></div>
 
-        <div class="posts-grid" id="posts-grid"></div>
+              <div class="blog-search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="search"
+                  id="blog-search"
+                  class="blog-search"
+                  placeholder="Search articles, musicians, topics, or citations…"
+                  aria-label="Search research articles"
+                />
+                <button type="button" class="blog-search-clear" id="blog-search-clear" aria-label="Clear search">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div class="blog-tags-row">
+              <div class="tag-pills" id="tag-pills"></div>
+              <span class="blog-count" id="blog-count"></span>
+            </div>
+          </div>
+
+          <div class="posts-grid" id="posts-grid"></div>
+        </div>
       </div>
     </section>
 
@@ -706,8 +694,7 @@
         <div class="footer-links" aria-label="Footer navigation">
           <a href="#music">Music</a>
           <a href="#tervotunes">TervoTunes</a>
-          <a href="#ai-engineering">AI Engineering</a>
-          <a href="#research">Research</a>
+          <a href="#ai-research">AI &amp; Research</a>
           <a href="#photos">Photos</a>
           <a href="#about">About</a>
           <a href="#contact" data-open-contact="booking">Book Me</a>
