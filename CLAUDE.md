@@ -10,10 +10,10 @@ There is no bundler, framework, or `npm install` step. Everything runs directly 
 
 ## Repository Map
 
-- `index.html`: Single-page layout with sticky header, Auto/Light/Dark FOUC-prevention `<head>` script, and sections: `#top` (Hero), `#music` (Audio Deck + Shows), `#tervotunes` (Cycling Repertoire Cloud), `#ai-research` (Unified AI Engineering + `#research` Notebooks sub-block), `#photos` (Gallery + Lightbox), `#about` (Bio + `#contact` Google Forms hub), plus Article Reader and Photo Lightbox modals.
+- `index.html`: Single-page layout with sticky header, Auto/Light/Dark FOUC-prevention `<head>` script, and sections: `#top` (Hero), `#music` (Audio Deck + Shows), `#tervotunes` (Cycling Repertoire Cloud), `#research` (Deep Research Notebooks), `#photos` (Gallery + Lightbox), `#about` (Bio + `#contact` Google Forms hub), plus Article Reader and Photo Lightbox modals.
 - `css/styles.css`: Design tokens (`--bg`, `--ink`, `--accent`, `--slate`) for Editorial Daylight (`[data-theme="light"]`) and Studio Dark (`[data-theme="dark"]`), plus component and prose styles.
-- `js/app.js`: Main UI controller (Auto/Light/Dark theme switcher, scrollspy, HTML5 audio player, shows tabs + `.ics` export, AI capabilities, dynamic notebook/tag/search filtering, article reader modal with TOC, gallery + keyboard lightbox, Google Forms tabs/embeds).
-- `js/data.js`: Static site data (recordings, upcoming/recent shows, AI capabilities, photo gallery metadata, Google Forms & Google Calendar URLs).
+- `js/app.js`: Main UI controller (Auto/Light/Dark theme switcher, scrollspy, HTML5 audio player, shows tabs + `.ics` export, dynamic notebook/tag/search filtering, article reader modal with TOC, gallery + keyboard lightbox, Google Forms tabs/embeds).
+- `js/data.js`: Static site data (recordings, upcoming/recent shows, photo gallery metadata, Google Forms & Google Calendar URLs).
 - `js/markdown.js`: Zero-dependency Markdown renderer (`window.BT_MARKDOWN`). Supports headings with TOC extraction, fenced code blocks with copy button, tables, lists, blockquotes, regular links, and inline superscript citation links (`[^N](https://...)`).
 - `js/tervotunes.js` & `js/tervotunes-data.js`: Cycling wordcloud bubble with 4 category pills (`Know`, `Recent`, `Shedding`, `Rehearsal`) and Pause/Play control backed by a static `[title, status]` snapshot.
 - `content/posts/*.md`: Source Markdown articles with YAML frontmatter (`title`, `slug`, `date`, `notebook`, `category`, `tags`, `summary`, `sourceCount`, `order`, `author`).
@@ -28,7 +28,7 @@ There is no bundler, framework, or `npm install` step. Everything runs directly 
 2. **Public privacy**: This is a public repository. Never add personal email addresses, `mailto:` links, Google Drive file URLs, Google Sheet IDs, live Google Sheets sync/Apps Script code, admin/draft editor modals, stock photos, or references to private repositories.
 3. **Contact & Tip Jar**: Keep the `#contact` section as the dual-tab Google Forms hub (Booking Form + Contact Form) and keep the Venmo Tip Jar link in the audio deck and footer.
 4. **Adaptive theme default**: Keep the 3-way theme switcher (`Auto`, `Light`, `Dark`) defaulting to `auto` (`localStorage` key `bt_theme_mode_v2`), synced with the inline `<head>` script in `index.html`.
-5. **Unified AI & Research section**: Keep AI Engineering capabilities and Research Notebooks together inside `#ai-research` (preserving `#research` and `#research/<slug>` sub-anchors for deep links). Do not split them back into separate top-level sections or separate nav items.
+5. **Research Notebooks section**: Keep `#research` as the Deep Research, Guides & Essays section organized by notebook (preserving `#research/<slug>` deep links). Do not re-add the removed "Practical AI Systems Built for Real Constraints" block unless explicitly requested.
 6. **Generated files**: Never edit `js/posts-bundle.js` or `content/posts/index.json` manually. Edit Markdown files in `content/posts/` and run `node scripts/build-posts.mjs`.
 
 ## Common Workflows

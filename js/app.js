@@ -140,7 +140,7 @@
     }
 
     // Highlight active section on scroll
-    const sections = ["music", "tervotunes", "ai-research", "photos", "about"]
+    const sections = ["music", "tervotunes", "research", "photos", "about"]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 

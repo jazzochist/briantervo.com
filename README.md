@@ -9,7 +9,7 @@ A zero-bloat, adaptive-theme static website representing **Brian Tervo** as both
   - Native HTML5 Studio Audio Player with all 6 self-hosted MP3 recordings (*Second Life*, *Esprit*, *Remembering Cindy*, *Teen Town*, *I Want It That Way*, *Tale of the Taut Torus*) and Venmo tip jar link.
   - Tour-bill view backed by the public **Brian Tervo Live** Google Calendar, one-click `.ics` calendar export per show, and an expandable live Google Calendar embed.
 - **TervoTunes Repertoire Cloud**: Four smaller category bubbles (`Know`, `Recent`, `Shedding`, `Rehearsal`) and a Pause/Play button above one larger wordcloud bubble that gently cycles through each category from the bundled `Title` + `Status` snapshot (`js/tervotunes-data.js`).
-- **AI Engineering & Research Notebooks**: Unified section combining practical AI engineering capabilities and consulting with source-grounded research notebooks built with tools like Gemini NotebookLM (`content/posts/` + `scripts/import-notebook.mjs` + `scripts/build-posts.mjs`), featuring dynamic notebook filter tabs, topic tags, instant search, superscript linked citations, and a long-form reader with Table of Contents.
+- **Deep Research Notebooks**: Source-grounded research notebooks built with tools like Gemini NotebookLM (`content/posts/` + `scripts/import-notebook.mjs` + `scripts/build-posts.mjs`), featuring dynamic notebook filter tabs, topic tags, instant search, superscript linked citations, and a long-form reader with Table of Contents.
 - **Photos & Google Forms Booking/Contact**: Editorial gallery with keyboard-navigable lightbox, verbatim biography, and direct/embedded Google Booking & Contact Forms (no exposed plaintext email address).
 
 ## Importing a Gemini NotebookLM Export
