@@ -8,7 +8,7 @@ A zero-bloat, adaptive-theme static website representing **Brian Tervo** as both
 - **Recordings & Live Dates**:
   - Native HTML5 Studio Audio Player with all 6 self-hosted MP3 recordings (*Second Life*, *Esprit*, *Remembering Cindy*, *Teen Town*, *I Want It That Way*, *Tale of the Taut Torus*) and Venmo tip jar link.
   - Tour-bill view backed by the public **Brian Tervo Live** Google Calendar, one-click `.ics` calendar export per show, and an expandable live Google Calendar embed.
-- **TervoTunes Repertoire Bubbles**: Four clean wordcloud bubbles (`Know`, `Recent`, `Shedding`, `Rehearsal`) that gently fade tune titles in and out from the bundled `Title` + `Status` snapshot (`js/tervotunes-data.js`).
+- **TervoTunes Repertoire Cloud**: Four smaller category bubbles (`Know`, `Recent`, `Shedding`, `Rehearsal`) and a Pause/Play button above one larger wordcloud bubble that gently cycles through each category from the bundled `Title` + `Status` snapshot (`js/tervotunes-data.js`).
 - **AI Engineering Practice**: Dedicated section focused on capabilities, enterprise data/automation depth, document intelligence, and advisory/consulting.
 - **Music & Tech Research Notes**: Markdown-powered blog architecture (`content/posts/` + `scripts/build-posts.mjs`) with automatic category filters, tag pills, instant search, and long-form reader with Table of Contents.
 - **Photos & Google Forms Booking/Contact**: Editorial gallery with keyboard-navigable lightbox, verbatim biography, and direct/embedded Google Booking & Contact Forms (no exposed plaintext email address).

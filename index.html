@@ -357,7 +357,7 @@
     </section>
 
     <!-- ====================================================================
-         TervoTunes Repertoire Bubbles (Know · Recent · Shedding · Rehearsal)
+         TervoTunes Repertoire Cloud (Know · Recent · Shedding · Rehearsal)
          ==================================================================== -->
     <section class="section" id="tervotunes">
       <div class="container">
@@ -366,18 +366,24 @@
             <p class="kicker">TervoTunes · Repertoire</p>
             <h2 class="section-title">What I'm Playing &amp; Shedding</h2>
             <p class="section-lead">
-              A glimpse at tunes across my book, gently cycling through what's stage-ready, in recent rotation, in the practice room, and on the rehearsal stand.
+              A glimpse at tunes across my book, cycling through what's stage-ready, in recent rotation, in the practice room, and on the rehearsal stand.
             </p>
-          </div>
-
-          <div class="tt-header-controls">
-            <button type="button" class="btn btn-secondary btn-sm" id="tt-pause-btn">
-              Pause
-            </button>
           </div>
         </div>
 
-        <div class="tt-bubbles-grid" id="tt-bubbles-grid" aria-label="TervoTunes repertoire wordcloud bubbles"></div>
+        <div class="tt-stage" id="tt-stage">
+          <div class="tt-stage-bar">
+            <div class="tt-cat-pills" id="tt-cat-pills" role="tablist" aria-label="Repertoire categories"></div>
+            <button type="button" class="tt-pause-pill" id="tt-pause-btn" aria-pressed="false" title="Pause or resume cycling">
+              <span class="tt-pause-icon" id="tt-pause-icon" aria-hidden="true">❚❚</span>
+              <span id="tt-pause-label">Pause</span>
+            </button>
+          </div>
+
+          <article class="tt-bubble tt-bubble--stage" id="tt-stage-bubble" aria-live="polite">
+            <div class="tt-cloud" id="tt-stage-cloud"></div>
+          </article>
+        </div>
       </div>
     </section>
 
