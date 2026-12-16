@@ -2,6 +2,8 @@
 title: "The Analytical Legacy and Musical Evolution of Don Menza: Instrumental Virtuosity, Harmonic Innovation, and Orchestral Architecture"
 slug: "the-analytical-legacy-and-musical-evolution-of-don-menza-instrumental-vi"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "don-menza"]

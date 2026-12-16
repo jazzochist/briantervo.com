@@ -2,6 +2,8 @@
 title: "The Architectural Pedagogy and Performance Legacy of Saxophonist John Sedola: Reconstructing Mid-Century Buffalo Jazz and Saxophonic Lineages"
 slug: "the-architectural-pedagogy-and-performance-legacy-of-saxophonist-john-se"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "john-sedola", "pedagogy"]

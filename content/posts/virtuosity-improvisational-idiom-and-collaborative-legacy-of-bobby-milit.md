@@ -2,6 +2,8 @@
 title: "Virtuosity, Improvisational Idiom, and Collaborative Legacy of Bobby Militello"
 slug: "virtuosity-improvisational-idiom-and-collaborative-legacy-of-bobby-milit"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "bobby-militello", "improvisation"]

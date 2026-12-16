@@ -2,6 +2,8 @@
 title: "Archival and Musicological Synthesis of Elvin \"Shep\" Shepherd"
 slug: "archival-and-musicological-synthesis-of-elvin-shep-shepherd"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "shep-shepherd", "archival-research"]
@@ -182,7 +184,7 @@ This coastal focus overlooks the essential role played by regional centers like 
 
 ### Long-Term Cultural Preservation and Legacy
 
-Efforts to preserve Shepherd’s legacy continue through institutional preservation, community advocacy, and annual cultural events:
+### Efforts to preserve Shepherd’s legacy continue through institutional preservation, community advocacy, and annual cultural events:
 
 The Historic Colored Musicians Club and Jazz Museum at 145 Broadway maintains active exhibits, union archives, and educational programs celebrating Shepherd and his contemporaries[^4](https://blacknewsandviews.com/iconic-buffalo-nightclub-turns-90-hosted-dizzie-gillespie-miles-davis-billie-holiday/)[^8](https://visitbuffalo.com/a-new-day-for-the-historic-colored-musicians-club/)[^13](https://buffalobiketours.com/east-side-history-tour-buffalo-ny/). The museum preserves the historic space where Shepherd jammed with visiting legends, serving as an educational resource for younger generations[^4](https://blacknewsandviews.com/iconic-buffalo-nightclub-turns-90-hosted-dizzie-gillespie-miles-davis-billie-holiday/)[^8](https://visitbuffalo.com/a-new-day-for-the-historic-colored-musicians-club/)[^19](https://visitbuffalo.com/wp-content/uploads/2026/01/visit-buffalo-guide-2026-food-cover.pdf).
 

@@ -386,49 +386,74 @@
     </section>
 
     <!-- ====================================================================
-         Deep Research Notebooks (AI-Assisted Research & Essays)
+         Deep Research, Guides & Media (Scalable Multi-Domain Library)
          ==================================================================== -->
     <section class="section" id="research">
       <div class="container">
         <div class="section-header">
           <div class="section-heading-group">
-            <p class="kicker">Deep Research · AI-Assisted Notebooks</p>
+            <p class="kicker">Library · Research, Guides &amp; Media</p>
             <h2 class="section-title">Deep Research, Guides &amp; Essays</h2>
             <p class="section-lead">
-              Source-grounded research notebooks built with AI tools like Gemini NotebookLM, organized by notebook with every inline citation linked directly to its primary source.
+              A versatile library of source-grounded research notebooks, technical guides, music gear notes, slide decks, and multimedia across music and technology.
             </p>
           </div>
         </div>
 
-        <div class="blog-controls" id="blog-controls" aria-label="Filter and search research notebooks">
-          <div class="blog-controls-top">
-            <div class="category-tabs" id="notebook-tabs" role="tablist" aria-label="Filter by notebook"></div>
+        <div class="nb-shelf" id="blog-controls" aria-label="Knowledge and media library">
+          <!-- Top-Level Category Tabs (Music, Tech & AI, Music Gear, All) -->
+          <div class="nb-tabbar" id="domain-tabs" role="tablist" aria-label="Library categories"></div>
 
-            <div class="blog-search-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                type="search"
-                id="blog-search"
-                class="blog-search"
-                placeholder="Search articles, musicians, topics, or citations…"
-                aria-label="Search research articles"
-              />
-              <button type="button" class="blog-search-clear" id="blog-search-clear" aria-label="Clear search">
-                ✕
-              </button>
+          <div class="nb-panel" role="tabpanel" aria-live="polite">
+            <!-- Toolbar: Notebook Selector + Search + Grid/List -->
+            <div class="nb-panel-head">
+              <div class="nb-panel-meta">
+                <h3 class="nb-panel-title" id="nb-active-title">Music</h3>
+                <span class="nb-panel-stats" id="nb-active-stats"></span>
+              </div>
+
+              <div class="nb-panel-tools">
+                <select id="nb-select" class="nb-select" aria-label="Filter by notebook or series"></select>
+
+                <div class="blog-search-wrap nb-search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="blog-search"
+                    class="blog-search nb-search"
+                    placeholder="Search titles, notebooks, topics…"
+                    aria-label="Search library"
+                  />
+                  <button type="button" class="blog-search-clear" id="blog-search-clear" aria-label="Clear search">
+                    ✕
+                  </button>
+                </div>
+
+                <div class="segmented nb-view-toggle" role="group" aria-label="Layout view">
+                  <button type="button" class="is-active" data-blog-view="grid" title="Compact card grid">Grid</button>
+                  <button type="button" data-blog-view="list" title="Compact list index">List</button>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div class="blog-tags-row">
-            <div class="tag-pills" id="tag-pills"></div>
-            <span class="blog-count" id="blog-count"></span>
+            <!-- Secondary Bar: Format Pills + Quick Notebook Strip + Count -->
+            <div class="nb-subbar">
+              <div class="nb-formats" id="format-pills" role="group" aria-label="Filter by format"></div>
+              <span class="blog-count" id="blog-count"></span>
+            </div>
+
+            <div class="nb-collections-strip" id="notebook-chips" aria-label="Quick notebook filter"></div>
+
+            <div class="nb-cross-hint" id="nb-cross-hint" hidden></div>
+
+            <div class="posts-grid posts-grid--compact" id="posts-grid"></div>
+
+            <div class="nb-pagination" id="nb-pagination" hidden></div>
           </div>
         </div>
-
-        <div class="posts-grid" id="posts-grid"></div>
       </div>
     </section>
 
@@ -671,6 +696,7 @@
             <div class="article-byline" id="article-byline"></div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;" id="article-tags"></div>
           </header>
+          <div class="article-media-stage" id="article-media-stage" hidden></div>
           <div class="prose" id="article-prose"></div>
         </article>
 

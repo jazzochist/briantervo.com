@@ -16,11 +16,12 @@ There is no bundler, framework, or `npm install` step. Everything runs directly 
 - `js/data.js`: Static site data (recordings, upcoming/recent shows, photo gallery metadata, Google Forms & Google Calendar URLs).
 - `js/markdown.js`: Zero-dependency Markdown renderer (`window.BT_MARKDOWN`). Supports headings with TOC extraction, fenced code blocks with copy button, tables, lists, blockquotes, regular links, and inline superscript citation links (`[^N](https://...)`).
 - `js/tervotunes.js` & `js/tervotunes-data.js`: Cycling wordcloud bubble with 4 category pills (`Know`, `Recent`, `Shedding`, `Rehearsal`) and Pause/Play control backed by a static `[title, status]` snapshot.
-- `content/posts/*.md`: Source Markdown articles with YAML frontmatter (`title`, `slug`, `date`, `notebook`, `category`, `tags`, `summary`, `sourceCount`, `order`, `author`).
-- `content/posts/index.json` & `js/posts-bundle.js`: **Auto-generated** by `scripts/build-posts.mjs`. Do not hand-edit.
-- `scripts/import-notebook.mjs`: Imports a Gemini NotebookLM `.zip` export or folder of `.md` files into `content/posts/`, links all inline citations and bottom source lists, strips em dashes, and runs `build-posts.mjs`.
+- `content/posts/*.md`: Source Markdown entries with YAML frontmatter (`title`, `slug`, `date`, `domain`: `Music` | `Tech & AI` | `Music Gear`, `format`: `article` | `slides` | `audio` | `video`, `notebook`, `tags`, `summary`, `sourceCount`, `slidesDir`, `slideCount`, `slideExt`, `embedUrl`, `mediaUrl`, `duration`, `order`, `author`).
+- `content/posts/index.json` & `js/posts-bundle.js`: **Auto-generated** lightweight metadata manifest (`scripts/build-posts.mjs`). Do not hand-edit. Full Markdown bodies are fetched on demand when opening an item.
+- `scripts/import-notebook.mjs`: Imports a Gemini NotebookLM `.zip`, folder, or single `.md` file into `content/posts/`, links `[cite: N]` and `[N]` citations, converts LaTeX chord/math blocks to Unicode, strips em dashes, and runs `build-posts.mjs`.
+- `scripts/import-slides.py`: Extracts image-based `.pptx` decks into optimized WebP images under `assets/slides/<slug>/`, writes a `format: "slides"` post, and runs `build-posts.mjs`.
 - `scripts/build-posts.mjs`: Scans `content/posts/*.md` and regenerates `content/posts/index.json` and `js/posts-bundle.js`.
-- `assets/audio/` & `assets/images/`: Self-hosted MP3 recordings and real photographs of Brian.
+- `assets/audio/`, `assets/images/`, & `assets/slides/`: Self-hosted MP3 recordings, real photographs of Brian, and self-hosted WebP slide decks (zero Google Drive file links).
 
 ## Standing Rules & Guardrails
 
@@ -28,21 +29,30 @@ There is no bundler, framework, or `npm install` step. Everything runs directly 
 2. **Public privacy**: This is a public repository. Never add personal email addresses, `mailto:` links, Google Drive file URLs, Google Sheet IDs, live Google Sheets sync/Apps Script code, admin/draft editor modals, stock photos, or references to private repositories.
 3. **Contact & Tip Jar**: Keep the `#contact` section as the dual-tab Google Forms hub (Booking Form + Contact Form) and keep the Venmo Tip Jar link in the audio deck and footer.
 4. **Adaptive theme default**: Keep the 3-way theme switcher (`Auto`, `Light`, `Dark`) defaulting to `auto` (`localStorage` key `bt_theme_mode_v2`), synced with the inline `<head>` script in `index.html`.
-5. **Research Notebooks section**: Keep `#research` as the Deep Research, Guides & Essays section organized by notebook (preserving `#research/<slug>` deep links). Do not re-add the removed "Practical AI Systems Built for Real Constraints" block unless explicitly requested.
+5. **Knowledge & Media Library (`#research`)**: Keep broad top-level domain tabs (`Music`, `Tech & AI`, `Music Gear`, `All Library`) with notebook selector, format pills (`Articles`, `Slide Decks`, `Audio`, `Video`), paginated compact cards / list toggle, and the unified modal viewer (preserving `#research/<slug>` deep links). Do not re-add the removed "Practical AI Systems Built for Real Constraints" block unless explicitly requested.
 6. **Generated files**: Never edit `js/posts-bundle.js` or `content/posts/index.json` manually. Edit Markdown files in `content/posts/` and run `node scripts/build-posts.mjs`.
 
 ## Common Workflows
 
-### Import a Gemini NotebookLM Export
+### Import a Gemini NotebookLM Export (Articles)
 ```bash
 node scripts/import-notebook.mjs \
   --input "/path/to/Notebook_Export.zip" \
+  --domain "Music" \
   --notebook "Notebook Display Name" \
-  --category "Music & Jazz" \
   --tags "tag-one,tag-two" \
   --date "YYYY-MM-DD"
 ```
-This writes frontmatter-equipped `.md` posts into `content/posts/`, converts every `[cite: N]` marker into clickable `[^N](url)` superscripts, appends a numbered `## Sources & Citations` list, and rebuilds `content/posts/index.json` and `js/posts-bundle.js`. New notebooks automatically appear as filter tabs on the site.
+
+### Import a PowerPoint Slide Deck (Self-Hosted WebP)
+```bash
+python3 scripts/import-slides.py \
+  --input "/path/to/Deck.pptx" \
+  --title "Slide Deck Title" \
+  --domain "Tech & AI" \
+  --notebook "Vibe Coding in Audio" \
+  --tags "vibe-coding,slides"
+```
 
 ### Rebuild Posts After Editing Markdown
 ```bash

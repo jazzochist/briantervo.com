@@ -2,6 +2,8 @@
 title: "Analytical Biography and Artistic Legacy of Saxophonist Mike Migliore"
 slug: "analytical-biography-and-artistic-legacy-of-saxophonist-mike-migliore"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "mike-migliore"]

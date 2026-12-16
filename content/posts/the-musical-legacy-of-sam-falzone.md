@@ -2,6 +2,8 @@
 title: "The Musical Legacy of Sam Falzone"
 slug: "the-musical-legacy-of-sam-falzone"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "sam-falzone"]

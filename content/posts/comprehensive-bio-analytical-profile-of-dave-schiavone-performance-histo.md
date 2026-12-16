@@ -2,6 +2,8 @@
 title: "Comprehensive Bio-Analytical Profile of Dave Schiavone: Performance History, Technical Mastery, and Pedagogical Legacy"
 slug: "comprehensive-bio-analytical-profile-of-dave-schiavone-performance-histo"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "dave-schiavone", "pedagogy"]
@@ -87,7 +89,7 @@ His soprano saxophone work is distinguished by accurate intonation and pitch sta
 
 Schiavone’s improvisational language is rooted in post-bop, hard-bop, and modern straight-ahead traditions[^5](https://jazzbuffalo.org/event/charlie-bird-parker-centennial-celebration-ft-dave-schiavone-at-hotel-henry-summer-jazz-series/)[^6](https://www.dcssax.com/dsquartet). His solos exhibit clear structural organization, balancing thematic development with chromatic linear movement[^6](https://www.dcssax.com/dsquartet)[^18](https://www.joebrancatomusic.com/gallery).
 
-In fast-tempo bop settings, such as the quartet's rendition of "Bloomdido", Schiavone utilizes standard bebop scales, chromatic passing tones, and target-note voice leading to connect chord tones on downbeats[^10](https://www.pegdrums.com/recordings). Over complex chord changes, he frequently employs tritone substitutions, altered scales over dominant seventh chords ($\text{7}\alt$), and secondary dominant chains to introduce harmonic tension before resolving to extended chord tones[^6](https://www.dcssax.com/dsquartet)[^18](https://www.joebrancatomusic.com/gallery). In modern fusion contexts co-led with Rick Strauss, Schiavone incorporates pentatonic scale choices and modal shifts, demonstrating an ability to improvise outside traditional functional harmony[^4](https://jazzbuffalo.org/event/the-rick-strauss-dave-schiavone-quartet-2/)[^13](https://www.pausaarthouse.com/event-details/theschiavone-strauss-quintet).
+In fast-tempo bop settings, such as the quartet's rendition of "Bloomdido", Schiavone utilizes standard bebop scales, chromatic passing tones, and target-note voice leading to connect chord tones on downbeats[^10](https://www.pegdrums.com/recordings). Over complex chord changes, he frequently employs tritone substitutions, altered scales over dominant seventh chords (7\alt), and secondary dominant chains to introduce harmonic tension before resolving to extended chord tones[^6](https://www.dcssax.com/dsquartet)[^18](https://www.joebrancatomusic.com/gallery). In modern fusion contexts co-led with Rick Strauss, Schiavone incorporates pentatonic scale choices and modal shifts, demonstrating an ability to improvise outside traditional functional harmony[^4](https://jazzbuffalo.org/event/the-rick-strauss-dave-schiavone-quartet-2/)[^13](https://www.pausaarthouse.com/event-details/theschiavone-strauss-quintet).
 
 ## Dynamic Range, Micro-Articulation, and Time-Feel
 

@@ -2,6 +2,8 @@
 title: "The Crossroads of Swing and Soul: An Archival and Socio-Musicological Analysis of Jazz in Buffalo, New York"
 slug: "the-crossroads-of-swing-and-soul-an-archival-and-socio-musicological-ana"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "archival-research", "jazz-history"]
@@ -129,7 +131,7 @@ Complementing the club’s efforts, the Michigan Street African American Heritag
 
 ### Archival Repositories and Academic Memory
 
-Historical scholarship and archival preservation have maintained the documentary record of Western New York’s musical history:
+### Historical scholarship and archival preservation have maintained the documentary record of Western New York’s musical history:
 
 University at Buffalo (UB) Libraries: The Rare Books and Special Collections division houses dedicated archives, including the Little Harlem Club Collection, preserving original photographs, promotional broadsides, financial ledgers, and oral history interviews documenting mid-century venue operations[^1](https://www.allaboutjazz.com/groove-town-buffalo-jazz-and-its-legacy-historical-insights)[^39](https://considerthesourceny.org/activity/little-harlem-hotel-buffalo-ny-juxtaposing-1930s-history-music-and-images).
 

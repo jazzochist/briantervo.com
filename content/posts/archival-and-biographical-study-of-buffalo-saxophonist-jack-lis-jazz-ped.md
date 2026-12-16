@@ -2,6 +2,8 @@
 title: "Archival and Biographical Study of Buffalo Saxophonist Jack Lis: Jazz Pedagogy, Commercial Contracting, and Regional Musical Ecosystems in Western New York"
 slug: "archival-and-biographical-study-of-buffalo-saxophonist-jack-lis-jazz-ped"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "jack-lis", "pedagogy", "archival-research"]

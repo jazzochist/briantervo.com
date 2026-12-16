@@ -9,44 +9,41 @@ A zero-bloat, adaptive-theme static website representing **Brian Tervo** as both
   - Native HTML5 Studio Audio Player with all 6 self-hosted MP3 recordings (*Second Life*, *Esprit*, *Remembering Cindy*, *Teen Town*, *I Want It That Way*, *Tale of the Taut Torus*) and Venmo tip jar link.
   - Tour-bill view backed by the public **Brian Tervo Live** Google Calendar, one-click `.ics` calendar export per show, and an expandable live Google Calendar embed.
 - **TervoTunes Repertoire Cloud**: Four smaller category bubbles (`Know`, `Recent`, `Shedding`, `Rehearsal`) and a Pause/Play button above one larger wordcloud bubble that gently cycles through each category from the bundled `Title` + `Status` snapshot (`js/tervotunes-data.js`).
-- **Deep Research Notebooks**: Source-grounded research notebooks built with tools like Gemini NotebookLM (`content/posts/` + `scripts/import-notebook.mjs` + `scripts/build-posts.mjs`), featuring dynamic notebook filter tabs, topic tags, instant search, superscript linked citations, and a long-form reader with Table of Contents.
+- **Deep Research, Guides & Media Library**: Scalable multi-domain library (**Music**, **Tech & AI**, **Music Gear**, **All Library**) supporting articles, self-hosted slide decks, audio overviews, and video embeds (`content/posts/` + `scripts/import-notebook.mjs` + `scripts/import-slides.py` + `scripts/build-posts.mjs`), featuring notebook dropdown and quick chips, format filters, compact paginated 3×3 cards, List view, clickable superscript citations, and a native slide deck viewer with keyboard and fullscreen navigation.
 - **Photos & Google Forms Booking/Contact**: Editorial gallery with keyboard-navigable lightbox, verbatim biography, and direct/embedded Google Booking & Contact Forms (no exposed plaintext email address).
 
-## Importing a Gemini NotebookLM Export
+## Importing a Gemini NotebookLM Export (Articles)
 
-To publish a new notebook (from a `.zip` export or folder of `.md` files) with all inline `[cite: N]` markers and source lists automatically linked:
+To publish a new notebook (from a `.zip` export, folder of `.md` files, or a single `.md` file) with all inline citations and source lists automatically linked:
 
 ```bash
 node scripts/import-notebook.mjs \
   --input "/path/to/My_Notebook_Export.zip" \
+  --domain "Music" \
   --notebook "My Notebook Name" \
-  --category "Music & Jazz" \
   --tags "tag-one,tag-two" \
   --date "2026-12-16"
 ```
 
-The importer writes frontmatter-equipped Markdown posts into `content/posts/`, links every inline citation and bottom reference, and automatically runs `node scripts/build-posts.mjs` so the new notebook tab appears on the site.
+Supported domains: `"Music"`, `"Tech & AI"`, `"Music Gear"`.
 
-## Publishing Individual Research Notes
+## Importing a PowerPoint Slide Deck (Self-Hosted)
 
-1. Save your Markdown article inside `content/posts/` (e.g., `content/posts/my-new-study.md`) with frontmatter at the top:
-   ```markdown
-   ---
-   title: "Your Article Title"
-   slug: "my-new-study"
-   date: "2026-12-16"
-   notebook: "Buffalo Saxophone Legends"
-   category: "Music & Jazz"
-   tags: ["buffalo-jazz", "saxophone"]
-   summary: "One-to-two sentence summary shown on the article card."
-   author: "Brian Tervo"
-   ---
+To extract a `.pptx` deck (such as a NotebookLM slide export) into optimized self-hosted WebP slides under `assets/slides/<slug>/` with native Prev/Next, slide jump pills, keyboard arrows, and Fullscreen:
 
-   ## Section Heading
+```bash
+python3 scripts/import-slides.py \
+  --input "/path/to/My_Deck.pptx" \
+  --title "My Slide Deck Title" \
+  --domain "Tech & AI" \
+  --notebook "Vibe Coding in Audio" \
+  --tags "vibe-coding,audio-software,slides"
+```
 
-   Write or paste your Markdown report here...
-   ```
-2. Run the zero-dependency index builder:
+## Publishing Individual Entries
+
+1. Save your Markdown file inside `content/posts/` with frontmatter (`domain`, `format`: `article` | `slides` | `audio` | `video`, `notebook`, `tags`, `summary`, plus optional `slidesDir`/`slideCount`, `embedUrl`, `mediaUrl`, `duration`).
+2. Run the zero-dependency manifest builder:
    ```bash
    node scripts/build-posts.mjs
    ```

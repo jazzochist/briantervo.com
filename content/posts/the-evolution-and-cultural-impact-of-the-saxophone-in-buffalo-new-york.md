@@ -2,6 +2,8 @@
 title: "The Evolution and Cultural Impact of the Saxophone in Buffalo, New York"
 slug: "the-evolution-and-cultural-impact-of-the-saxophone-in-buffalo-new-york"
 date: "2026-12-16"
+domain: "Music"
+format: "article"
 notebook: "Buffalo Saxophone Legends"
 category: "Music & Jazz"
 tags: ["buffalo-jazz", "saxophone", "jazz-history"]
