@@ -8,6 +8,9 @@ notebook: "Performance Psychology"
 category: "More Ideas"
 tags: ["stage-fright", "performance-psychology", "public-speaking", "mindset"]
 summary: "A plain-language, evidence-backed guide to why performance anxiety happens, how adrenaline affects mind and body, and practical strategies for before, during, and after stepping on stage."
+mediaUrl: "assets/audio/research/how-stage-fright-hijacks-your-brain.m4a"
+audioTitle: "How Stage Fright Hijacks Your Brain"
+duration: "28:01"
 sourceCount: 0
 order: 1
 author: "Brian Tervo"

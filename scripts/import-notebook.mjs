@@ -36,6 +36,9 @@ function parseArgs(argv) {
     tags: [],
     date: new Date().toISOString().slice(0, 10),
     author: "Brian Tervo",
+    audio: "",
+    audioTitle: "",
+    duration: "",
     build: true,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -52,6 +55,9 @@ function parseArgs(argv) {
         .filter(Boolean);
     } else if (a === "--date" && argv[i + 1]) args.date = argv[++i];
     else if (a === "--author" && argv[i + 1]) args.author = argv[++i];
+    else if (a === "--audio" && argv[i + 1]) args.audio = argv[++i];
+    else if (a === "--audio-title" && argv[i + 1]) args.audioTitle = argv[++i];
+    else if (a === "--duration" && argv[i + 1]) args.duration = argv[++i];
     else if (a === "--no-build") args.build = false;
   }
   return args;
@@ -470,6 +476,9 @@ function convertArticle(rawText, options) {
     `category: ${yamlQuote(options.category)}`,
     `tags: [${tags.map((t) => yamlQuote(t)).join(", ")}]`,
     `summary: ${yamlQuote(summary)}`,
+    ...(options.mediaUrl ? [`mediaUrl: ${yamlQuote(options.mediaUrl)}`] : []),
+    ...(options.audioTitle ? [`audioTitle: ${yamlQuote(options.audioTitle)}`] : []),
+    ...(options.duration ? [`duration: ${yamlQuote(options.duration)}`] : []),
     `sourceCount: ${refs.length}`,
     `order: ${options.order}`,
     `author: ${yamlQuote(options.author)}`,
@@ -485,11 +494,34 @@ function convertArticle(rawText, options) {
   };
 }
 
+function readM4aDuration(filePath) {
+  try {
+    const buf = fs.readFileSync(filePath);
+    const idx = buf.indexOf(Buffer.from("mvhd"));
+    if (idx === -1) return "";
+    const version = buf[idx + 4];
+    let timescale = 0;
+    let duration = 0;
+    if (version === 0) {
+      timescale = buf.readUInt32BE(idx + 16);
+      duration = buf.readUInt32BE(idx + 20);
+    } else {
+      timescale = buf.readUInt32BE(idx + 24);
+      duration = Number(buf.readBigUInt64BE(idx + 28));
+    }
+    if (!timescale || !duration) return "";
+    const secs = Math.round(duration / timescale);
+    return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  } catch (_) {
+    return "";
+  }
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.input || !args.notebook) {
     console.error(
-      'Usage: node scripts/import-notebook.mjs --input <zip-or-dir> --notebook "Notebook Name" [--domain "Music"] [--format "article"] [--category "Music & Jazz"] [--tags "tag1,tag2"] [--date YYYY-MM-DD]'
+      'Usage: node scripts/import-notebook.mjs --input <zip-or-dir-or-md> --notebook "Notebook Name" [--domain "Music"] [--format "article"] [--audio /path/to/clip.m4a] [--audio-title "Title"] [--category "Music & Jazz"] [--tags "tag1,tag2"] [--date YYYY-MM-DD]'
     );
     process.exit(1);
   }
@@ -522,11 +554,29 @@ function main() {
     process.exit(1);
   }
 
+  let mediaUrl = "";
+  let audioTitle = args.audioTitle || "";
+  let duration = args.duration || "";
+  if (args.audio) {
+    const audioSrc = path.resolve(args.audio);
+    const ext = path.extname(audioSrc).toLowerCase() || ".m4a";
+    const baseName = path.basename(audioSrc, ext);
+    const audioSlug = slugify(baseName) || "audio-overview";
+    const audioDir = path.join(rootDir, "assets", "audio", "research");
+    fs.mkdirSync(audioDir, { recursive: true });
+    const audioDest = path.join(audioDir, `${audioSlug}${ext}`);
+    fs.copyFileSync(audioSrc, audioDest);
+    mediaUrl = `assets/audio/research/${audioSlug}${ext}`;
+    if (!audioTitle) audioTitle = baseName.replace(/[_-]+/g, " ").trim();
+    if (!duration && ext === ".m4a") duration = readM4aDuration(audioDest);
+  }
+
   fs.mkdirSync(postsDir, { recursive: true });
 
   let totalSources = 0;
   mdFullPaths.forEach((fullPath, idx) => {
     const raw = fs.readFileSync(fullPath, "utf8");
+    const attachAudio = Boolean(mediaUrl && mdFullPaths.length === 1);
     const result = convertArticle(raw, {
       notebook: args.notebook,
       domain: args.domain,
@@ -535,6 +585,9 @@ function main() {
       tags: args.tags,
       date: args.date,
       author: args.author,
+      mediaUrl: attachAudio ? mediaUrl : "",
+      audioTitle: attachAudio ? audioTitle : "",
+      duration: attachAudio ? duration : "",
       order: idx + 1,
     });
     const outPath = path.join(postsDir, `${result.slug}.md`);

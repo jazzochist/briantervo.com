@@ -532,7 +532,8 @@
   }
 
   function hasCompanionAudio(post) {
-    return Boolean(post.mediaUrl && getPostFormat(post) === "slides");
+    const f = getPostFormat(post);
+    return Boolean(post.mediaUrl && (f === "slides" || f === "article"));
   }
 
   function matchesFormatFilter(post, filterKey) {
@@ -546,6 +547,9 @@
     const f = getPostFormat(post);
     if (f === "slides" && hasCompanionAudio(post)) {
       return { label: "Deck + Audio", cta: "Open Deck →", badgeClass: "post-format-badge--slides" };
+    }
+    if (f === "article" && hasCompanionAudio(post)) {
+      return { label: "Article + Audio", cta: "Read & Listen →", badgeClass: "post-format-badge--audio" };
     }
     return FORMAT_META[f];
   }
@@ -714,6 +718,7 @@
       parts.push(post.duration);
     } else {
       parts.push((post.readTime || "10 min read").replace(" read", ""));
+      if (hasCompanionAudio(post) && post.duration) parts.push(post.duration);
     }
     if (includeSources && post.sourceCount) {
       parts.push(`${post.sourceCount} linked sources`);
@@ -1134,6 +1139,13 @@
       return;
     }
 
+    if (fmt === "article" && post.mediaUrl) {
+      stage.hidden = false;
+      stage.innerHTML = buildAudioPlayerHtml(post, "media-audio-box");
+      wireAudioSpeedButtons(stage);
+      return;
+    }
+
     stage.hidden = true;
     stage.innerHTML = "";
   }
@@ -1247,8 +1259,73 @@
     }
   }
 
+  function pickTickerPosts(maxItems = 12) {
+    const chosen = [];
+    const seen = new Set();
+    const byNbCount = new Map();
+
+    // Pass 1: newest multimedia & diverse notebook leads (max 2 per notebook first)
+    const prioritized = state.posts.slice().sort((a, b) => {
+      const dateCmp = (b.date || "").localeCompare(a.date || "");
+      if (dateCmp !== 0) return dateCmp;
+      const mediaA = a.mediaUrl || getPostFormat(a) !== "article" ? 0 : 1;
+      const mediaB = b.mediaUrl || getPostFormat(b) !== "article" ? 0 : 1;
+      if (mediaA !== mediaB) return mediaA - mediaB;
+      return (a.order ?? 999) - (b.order ?? 999);
+    });
+
+    for (const p of prioritized) {
+      if (chosen.length >= maxItems) break;
+      const nb = getPostNotebook(p) || getPostDomain(p);
+      const count = byNbCount.get(nb) || 0;
+      if (count >= 2) continue;
+      chosen.push(p);
+      seen.add(p.slug);
+      byNbCount.set(nb, count + 1);
+    }
+
+    for (const p of prioritized) {
+      if (chosen.length >= maxItems) break;
+      if (seen.has(p.slug)) continue;
+      chosen.push(p);
+      seen.add(p.slug);
+    }
+
+    return chosen;
+  }
+
+  function renderResearchTicker() {
+    const track = $("#research-ticker-track");
+    if (!track || !state.posts.length) return;
+
+    const items = pickTickerPosts(12);
+    const buildChunk = (isDup) =>
+      items
+        .map((post) => {
+          const fmt = getFormatBadgeInfo(post);
+          const nb = getPostNotebook(post) || getPostDomain(post);
+          const shortTitle = post.title.length > 56 ? `${post.title.slice(0, 53).trim()}…` : post.title;
+          return `
+            <button type="button" class="research-ticker-item" data-ticker-slug="${MD.escapeHtml(post.slug)}" ${isDup ? 'tabindex="-1" aria-hidden="true"' : ""}>
+              <span class="research-ticker-tag">${MD.escapeHtml(fmt.label)}</span>
+              <span class="research-ticker-title">${MD.escapeHtml(shortTitle)}</span>
+              <span class="research-ticker-nb">${MD.escapeHtml(nb)}</span>
+            </button>
+            <span class="research-ticker-sep" aria-hidden="true">·</span>
+          `;
+        })
+        .join("");
+
+    track.innerHTML = `<div class="research-ticker-group">${buildChunk(false)}</div><div class="research-ticker-group" aria-hidden="true">${buildChunk(true)}</div>`;
+
+    $$("[data-ticker-slug]", track).forEach((btn) => {
+      btn.addEventListener("click", () => openArticleModal(btn.dataset.tickerSlug));
+    });
+  }
+
   function initBlog() {
     loadAllPosts();
+    renderResearchTicker();
     renderBlogControls();
     renderBlogPosts();
 
