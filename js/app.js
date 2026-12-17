@@ -1552,10 +1552,11 @@
       detailsOptional: true,
       detailsPlaceholder: "Ensemble size, hours, vibe, or a phone number if you prefer a call.",
       submitLabel: "Send Booking Inquiry",
-      successMsg: "Thanks! Your booking inquiry has been sent. Brian will follow up shortly.",
+      successTitle: "Thanks, your inquiry is in.",
+      successMsg: "I'll look over the details and get back to you soon about availability.",
       nameRequired: true,
       emailRequired: true,
-      focusId: "#cf-service-type",
+      focusId: "#cf-name",
     },
     contact: {
       inquiryType: "Contact",
@@ -1564,10 +1565,11 @@
       detailsOptional: false,
       detailsPlaceholder: "Tell me what you're working on or how I can help.",
       submitLabel: "Send Message",
-      successMsg: "Thanks for reaching out! Your message has been sent.",
+      successTitle: "Thanks for reaching out.",
+      successMsg: "Your message came straight to me, and I'll reply as soon as I can.",
       nameRequired: true,
       emailRequired: true,
-      focusId: "#cf-contact-topic",
+      focusId: "#cf-name",
     },
     song: {
       inquiryType: "Song Request",
@@ -1576,7 +1578,8 @@
       detailsOptional: true,
       detailsPlaceholder: "Optional: an upcoming show, wedding first dance, or why you love this tune.",
       submitLabel: "Submit Song Request",
-      successMsg: "Thanks for the song request! It has been added to Brian's list.",
+      successTitle: "Thanks for the request.",
+      successMsg: "I've got it. Requests help me decide what to learn and play next.",
       nameRequired: false,
       emailRequired: false,
       focusId: "#cf-song-title",
@@ -1591,24 +1594,56 @@
       .trim();
   }
 
+  // Matches only a whole title, or a title that starts with what has been typed
+  // so far. Never matches a shorter title hiding inside a longer request
+  // ("Moon River" must not match "River").
   function findTervoTunesMatch(query) {
     const q = normalizeSongText(query);
     if (q.length < 3) return null;
     const snap = window.BT_TERVOTUNES_SNAPSHOT;
     if (!snap || !Array.isArray(snap.tunes)) return null;
 
+    const stripThe = (t) => t.replace(/^the /, "");
+    const qCore = stripThe(q);
     let partial = null;
     for (let i = 0; i < snap.tunes.length; i++) {
       const [title, status, artist] = snap.tunes[i];
       const normTitle = normalizeSongText(title);
-      if (normTitle === q) {
+      const titleCore = stripThe(normTitle);
+      if (normTitle === q || titleCore === qCore) {
         return { title, status, artist, exact: true };
       }
-      if (!partial && (normTitle.includes(q) || (q.length >= 4 && q.includes(normTitle)))) {
+      if (!partial && qCore.length >= 4 && titleCore.startsWith(qCore)) {
         partial = { title, status, artist, exact: false };
       }
     }
     return partial;
+  }
+
+  function showContactForm() {
+    const form = $("#unified-contact-form");
+    const success = $("#cf-success");
+    const desc = $("#contact-form-desc");
+    if (form) form.hidden = false;
+    if (desc) desc.hidden = false;
+    if (success) success.hidden = true;
+  }
+
+  function showContactSuccess(cfg) {
+    const form = $("#unified-contact-form");
+    const success = $("#cf-success");
+    const desc = $("#contact-form-desc");
+    if (!form || !success) return;
+    $("#cf-success-title").textContent = cfg.successTitle;
+    $("#cf-success-msg").textContent = cfg.successMsg;
+    form.hidden = true;
+    if (desc) desc.hidden = true;
+    success.hidden = false;
+    const panel = $("#contact");
+    if (panel && panel.getBoundingClientRect().top < 0) {
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    success.focus({ preventScroll: true });
   }
 
   function setContactMode(mode, options = {}) {
@@ -1633,6 +1668,16 @@
         input.disabled = !visible;
       });
     });
+
+    // Name and Email lead the form, except for song requests, where they are
+    // optional and the song itself comes first.
+    const grid = $("#unified-contact-form .form-grid");
+    const detailsField = $("#cf-details")?.closest(".field");
+    const songFields = $$('[data-mode-field="song"]');
+    if (grid && detailsField && songFields.length) {
+      if (normalized === "song") grid.prepend(...songFields);
+      else songFields.forEach((f) => grid.insertBefore(f, detailsField));
+    }
 
     const songTitleInput = $("#cf-song-title");
     if (songTitleInput) songTitleInput.required = normalized === "song";
@@ -1666,6 +1711,7 @@
       statusEl.className = "form-status";
       statusEl.textContent = "";
     }
+    showContactForm();
 
     if (options.focus && cfg.focusId) {
       setTimeout(() => {
@@ -1698,13 +1744,16 @@
           return;
         }
         const artistPart = match.artist ? ` by ${match.artist}` : "";
+        const tune = `"${match.title}"${artistPart}`;
+        const lead = match.exact ? "" : `Do you mean ${tune}? `;
+        const subject = match.exact ? tune : "It";
         let note = "";
         if (match.status === "Know" || match.status === "Recent") {
-          note = `Good news: "${match.title}"${artistPart} is already in Brian's repertoire (${match.status}). You can still submit a request if you'd like to hear it at an upcoming show!`;
+          note = `${lead}${subject} is already in my repertoire. Request it anyway and I'll try to work it into a show.`;
         } else if (match.status === "Shedding" || match.status === "Rehearsal") {
-          note = `Already in progress: "${match.title}"${artistPart} is currently in Brian's ${match.status} list. Submitting still counts as a vote!`;
+          note = `${lead}${subject} is one I'm working on right now. Your request counts as a vote.`;
         } else {
-          note = `On the radar: "${match.title}"${artistPart} is already in Brian's backlog. Submitting a request helps bump it up!`;
+          note = `${lead}${subject} is already on my list to learn. Your request helps bump it up.`;
         }
         songMatchHint.textContent = note;
         songMatchHint.hidden = false;
@@ -1714,6 +1763,13 @@
     const form = $("#unified-contact-form");
     const statusEl = $("#cf-status");
     const submitBtn = $("#cf-submit-btn");
+
+    const sendAnother = $("#cf-send-another");
+    if (sendAnother) {
+      sendAnother.addEventListener("click", () => {
+        setContactMode(state.contactMode || "booking", { focus: true });
+      });
+    }
 
     if (form && statusEl && submitBtn) {
       form.addEventListener("submit", async (event) => {
@@ -1783,7 +1839,7 @@
             songMatchHint.textContent = "";
           }
           setContactMode(mode);
-          showStatus(cfg.successMsg, "");
+          showContactSuccess(cfg);
         } catch (err) {
           showStatus(
             "Something went wrong while sending your submission. Please try again in a moment.",
