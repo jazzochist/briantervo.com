@@ -37,7 +37,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b5ea8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='32' font-weight='600' fill='%23faf8f5'%3EBT%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=20261217k" />
+  <link rel="stylesheet" href="css/styles.css?v=20261217l" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -409,6 +409,9 @@
               My whole book as a living web: every tune links to what's stage-ready, in recent rotation, in the practice room, or on the rehearsal stand, and tunes by the same artist link to each other. The faint cloud behind it all is my backlog.
             </p>
           </div>
+          <a class="btn btn-secondary btn-sm" href="#contact" data-open-contact="song">
+            Request a Song →
+          </a>
         </div>
 
         <div class="tt-stage" id="tt-stage">
@@ -614,72 +617,104 @@
           </aside>
         </div>
 
-        <!-- Dual Booking & Contact Panel -->
+        <!-- Unified Booking, Contact & Song Request Panel -->
         <div class="contact-panel" id="contact">
           <div class="contact-panel-head">
             <div>
-              <h3>Book a Performance or Start a Conversation</h3>
-              <p>Reach out for live jazz &amp; event bookings, studio sessions, private lessons, or AI engineering consulting.</p>
+              <h3>Get in Touch</h3>
+              <p>Book a performance, start a conversation, or suggest a song for TervoTunes.</p>
             </div>
-            <div class="segmented" role="tablist" aria-label="Inquiry mode">
-              <button type="button" class="is-active" data-contact-tab="booking" role="tab">Book Me!</button>
-              <button type="button" data-contact-tab="contact" role="tab">Contact / AI Inquiry</button>
-            </div>
-          </div>
-
-          <!-- Booking Google Form Pane -->
-          <div id="booking-pane" class="gform-pane">
-            <p class="gform-desc">
-              Available for live saxophone and keyboard performances, jazz ensembles (duo through quartet), weddings, corporate and private events, studio sessions, arranging, and private lessons across Rochester, Western New York, and beyond.
-            </p>
-            <div class="gform-actions">
-              <a
-                class="btn btn-primary"
-                href="https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open Booking Form ↗
-              </a>
-              <button type="button" class="btn btn-secondary" id="toggle-booking-embed">
-                Fill Out Form Here
-              </button>
-            </div>
-            <div class="calendar-embed-wrap gform-embed-wrap" id="booking-embed-wrap">
-              <iframe
-                id="booking-embed-iframe"
-                title="Brian Tervo Booking Inquiry Form"
-                loading="lazy"
-              ></iframe>
+            <div class="segmented" role="tablist" aria-label="Inquiry type">
+              <button type="button" class="is-active" data-contact-tab="booking" role="tab" aria-selected="true">Book Me</button>
+              <button type="button" data-contact-tab="contact" role="tab" aria-selected="false">Contact</button>
+              <button type="button" data-contact-tab="song" role="tab" aria-selected="false">Request a Song</button>
             </div>
           </div>
 
-          <!-- Contact / AI Consulting Google Form Pane -->
-          <div id="contact-pane" class="gform-pane" style="display:none">
-            <p class="gform-desc">
-              Have a question about AI engineering consulting, workflow automation, research collaborations, speaking, or music education? Send a note directly through the contact form below.
-            </p>
-            <div class="gform-actions">
-              <a
-                class="btn btn-primary"
-                href="https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open Contact Form ↗
-              </a>
-              <button type="button" class="btn btn-secondary" id="toggle-contact-embed">
-                Fill Out Form Here
+          <p class="contact-form-desc" id="contact-form-desc">
+            Available for live saxophone and keyboard performances, jazz ensembles (duo through quartet), weddings, corporate and private events, studio sessions, arranging, and private lessons across Rochester, Western New York, and beyond.
+          </p>
+
+          <form id="unified-contact-form" novalidate>
+            <div class="form-honeypot" aria-hidden="true">
+              <label for="cf-website">Website</label>
+              <input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form-grid">
+              <!-- Booking fields -->
+              <div class="field" data-mode-field="booking">
+                <label for="cf-service-type">Service / Event Type</label>
+                <select id="cf-service-type" name="serviceType">
+                  <option value="Live Performance / Jazz Ensemble">Live Performance / Jazz Ensemble</option>
+                  <option value="Wedding / Private Event">Wedding / Private Event</option>
+                  <option value="Corporate Event">Corporate Event</option>
+                  <option value="Studio Session / Arranging">Studio Session / Arranging</option>
+                  <option value="Private Lessons">Private Lessons</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="field" data-mode-field="booking">
+                <label for="cf-preferred-date">Preferred Date <span class="field-optional">(optional)</span></label>
+                <input type="date" id="cf-preferred-date" name="preferredDate" />
+              </div>
+
+              <div class="field field--full" data-mode-field="booking">
+                <label for="cf-venue">Venue / Location <span class="field-optional">(optional)</span></label>
+                <input type="text" id="cf-venue" name="venue" placeholder="Venue name, city, or remote" />
+              </div>
+
+              <!-- Contact fields -->
+              <div class="field field--full" data-mode-field="contact" hidden>
+                <label for="cf-contact-topic">Topic</label>
+                <select id="cf-contact-topic" name="contactTopic" disabled>
+                  <option value="AI Engineering & Consulting">AI Engineering &amp; Consulting</option>
+                  <option value="Music & Education">Music &amp; Education</option>
+                  <option value="Collaboration / Speaking">Collaboration / Speaking</option>
+                  <option value="General Question">General Question</option>
+                </select>
+              </div>
+
+              <!-- Song Request fields -->
+              <div class="field" data-mode-field="song" hidden>
+                <label for="cf-song-title">Song Title</label>
+                <input type="text" id="cf-song-title" name="songTitle" placeholder="e.g. Autumn Leaves" autocomplete="off" disabled />
+                <div class="song-match-hint" id="cf-song-match" hidden></div>
+              </div>
+
+              <div class="field" data-mode-field="song" hidden>
+                <label for="cf-song-artist">Artist / Composer <span class="field-optional">(optional)</span></label>
+                <input type="text" id="cf-song-artist" name="artist" placeholder="e.g. Bill Evans, Stevie Wonder" disabled />
+              </div>
+
+              <!-- Shared Name & Email -->
+              <div class="field">
+                <label for="cf-name">Name <span class="field-optional" id="cf-name-optional" hidden>(optional)</span></label>
+                <input type="text" id="cf-name" name="name" placeholder="Your name" autocomplete="name" required />
+              </div>
+
+              <div class="field">
+                <label for="cf-email">Email <span class="field-optional" id="cf-email-optional" hidden>(optional)</span></label>
+                <input type="email" id="cf-email" name="email" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+
+              <!-- Shared Message / Details -->
+              <div class="field field--full">
+                <label for="cf-details" id="cf-details-label">Event Details <span class="field-optional">(optional)</span></label>
+                <textarea id="cf-details" name="details" placeholder="Ensemble size, hours, vibe, or a phone number if you prefer a call."></textarea>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn btn-primary" id="cf-submit-btn">
+                Send Booking Inquiry
               </button>
+              <span class="form-alt-link">Submissions go directly to Brian's inbox.</span>
             </div>
-            <div class="calendar-embed-wrap gform-embed-wrap" id="contact-embed-wrap">
-              <iframe
-                id="contact-embed-iframe"
-                title="Brian Tervo General Contact and AI Inquiry Form"
-                loading="lazy"
-              ></iframe>
-            </div>
-          </div>
+
+            <div class="form-status" id="cf-status" role="status" aria-live="polite"></div>
+          </form>
         </div>
       </div>
     </section>
@@ -771,11 +806,11 @@
   </div>
 
   <!-- Scripts (Zero External JS Dependencies) -->
-  <script src="js/data.js?v=20261217i"></script>
+  <script src="js/data.js?v=20261217l"></script>
   <script src="js/markdown.js?v=20261217i"></script>
   <script src="js/posts-bundle.js?v=20261217i"></script>
   <script src="js/tervotunes-data.js?v=20261217i"></script>
-  <script src="js/app.js?v=20261217k"></script>
+  <script src="js/app.js?v=20261217l"></script>
   <script src="js/tervotunes.js?v=20261217i"></script>
 </body>
 </html>
