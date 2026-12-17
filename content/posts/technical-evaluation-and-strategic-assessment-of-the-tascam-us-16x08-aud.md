@@ -2,7 +2,7 @@
 title: "Technical Evaluation and Strategic Assessment of the TASCAM US-16x08 Audio Interface"
 slug: "technical-evaluation-and-strategic-assessment-of-the-tascam-us-16x08-aud"
 date: "2026-12-16"
-domain: "Music Gear"
+domain: "More Ideas"
 format: "article"
 notebook: "Hardware & Live Rigs"
 category: "Music Gear"

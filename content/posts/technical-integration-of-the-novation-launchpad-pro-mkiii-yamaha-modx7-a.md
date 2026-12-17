@@ -2,7 +2,7 @@
 title: "Technical Integration of the Novation Launchpad Pro MKIII, Yamaha MODX7, and Ableton Live 12 Suite: A Comprehensive Systems Analysis"
 slug: "technical-integration-of-the-novation-launchpad-pro-mkiii-yamaha-modx7-a"
 date: "2026-12-16"
-domain: "Music Gear"
+domain: "More Ideas"
 format: "article"
 notebook: "Hardware & Live Rigs"
 category: "Music Gear"

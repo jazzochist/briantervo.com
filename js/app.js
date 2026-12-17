@@ -452,12 +452,15 @@
      Versatile Knowledge & Media Library
      (Domain Tabs · Notebook Selector · Format Filter · Pagination · Media Modal)
      ------------------------------------------------------------------------ */
-  const DOMAIN_PILLARS = ["Music", "Tech & AI", "Music Gear"];
+  const DOMAIN_PILLARS = ["Music", "Tech & AI", "More Ideas"];
   const NOTEBOOK_ORDER = [
     "Buffalo Saxophone Legends",
     "Jazz History",
     "Miles Davis",
     "Led Zeppelin",
+    "Vibe Coding in Audio",
+    "Performance Psychology",
+    "Hardware & Live Rigs",
   ];
   const FORMAT_META = {
     article: { label: "Article", plural: "Articles", cta: "Read →", badgeClass: "" },
@@ -760,8 +763,8 @@
       const comingCopy =
         state.blogDomain === "Tech & AI"
           ? "Deep-research notebooks, LLM engineering guides, slide decks, and workflow walkthroughs will be published here."
-          : state.blogDomain === "Music Gear"
-          ? "Saxophone setups, mouthpiece and reed notes, keyboard rigs, recording chains, and gear demos will be published here."
+          : state.blogDomain === "More Ideas"
+          ? "Hardware and live rigs, performance psychology, mindset, and cross-disciplinary notes will be published here."
           : "Research notebooks, guides, slide decks, and multimedia will appear here soon.";
       grid.innerHTML = `
         <div class="empty-state">

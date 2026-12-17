@@ -2,7 +2,7 @@
 title: "Architectural and Aesthetic Analysis of Visual Performance Systems on the Novation Launchpad Pro MK3"
 slug: "architectural-and-aesthetic-analysis-of-visual-performance-systems-on-th"
 date: "2026-12-16"
-domain: "Music Gear"
+domain: "More Ideas"
 format: "article"
 notebook: "Hardware & Live Rigs"
 category: "Music Gear"

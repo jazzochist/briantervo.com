@@ -2,7 +2,7 @@
 title: "The Digital Synthesis Revolution: A Comprehensive Technical and Market Analysis of the Yamaha MODX7 Series"
 slug: "the-digital-synthesis-revolution-a-comprehensive-technical-and-market-an"
 date: "2026-12-16"
-domain: "Music Gear"
+domain: "More Ideas"
 format: "article"
 notebook: "Hardware & Live Rigs"
 category: "Music Gear"

@@ -66,7 +66,7 @@ def main() -> None:
     parser.add_argument("--input", required=True, help="Path to .pptx file")
     parser.add_argument("--title", required=True, help="Deck title")
     parser.add_argument("--slug", default="", help="Optional custom slug")
-    parser.add_argument("--domain", default="Tech & AI", help="Music | Tech & AI | Music Gear")
+    parser.add_argument("--domain", default="Tech & AI", help="Music | Tech & AI | More Ideas")
     parser.add_argument("--notebook", default="", help="Notebook or series name")
     parser.add_argument("--tags", default="slides", help="Comma-separated tags")
     parser.add_argument("--summary", default="", help="Short card summary")

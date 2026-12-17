@@ -25,7 +25,7 @@ node scripts/import-notebook.mjs \
   --date "2026-12-16"
 ```
 
-Supported domains: `"Music"`, `"Tech & AI"`, `"Music Gear"`.
+Supported domains: `"Music"`, `"Tech & AI"`, `"More Ideas"`.
 
 ## Importing a PowerPoint Slide Deck (Self-Hosted)
 

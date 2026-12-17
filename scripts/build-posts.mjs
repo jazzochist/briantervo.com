@@ -99,7 +99,7 @@ const posts = files.map((file) => {
   const inferDomain = () => {
     if (meta.domain) return meta.domain;
     const cat = String(meta.category || "").toLowerCase();
-    if (cat.includes("gear") || cat.includes("equipment")) return "Music Gear";
+    if (cat.includes("gear") || cat.includes("equipment")) return "More Ideas";
     if (cat.includes("ai") || cat.includes("tech") || cat.includes("tutorial")) return "Tech & AI";
     return "Music";
   };

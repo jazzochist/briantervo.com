@@ -2,7 +2,7 @@
 title: "Advanced Architectural Integration: Orchestrating the Yamaha MODX7 within the Ableton Live 12 Suite Ecosystem"
 slug: "advanced-architectural-integration-orchestrating-the-yamaha-modx7-within"
 date: "2026-12-16"
-domain: "Music Gear"
+domain: "More Ideas"
 format: "article"
 notebook: "Hardware & Live Rigs"
 category: "Music Gear"

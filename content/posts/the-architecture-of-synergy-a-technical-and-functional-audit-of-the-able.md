@@ -2,7 +2,7 @@
 title: "The Architecture of Synergy: A Technical and Functional Audit of the Ableton Live and Novation Launchpad Pro Integration"
 slug: "the-architecture-of-synergy-a-technical-and-functional-audit-of-the-able"
 date: "2026-12-16"
-domain: "Music Gear"
+domain: "More Ideas"
 format: "article"
 notebook: "Hardware & Live Rigs"
 category: "Music Gear"
