@@ -51,7 +51,9 @@ function parseFrontmatter(raw) {
     } else if (/^\d+$/.test(value)) {
       value = Number(value);
     } else {
-      value = value.replace(/^["']|["']$/g, "");
+      const quoted = (value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"));
+      if (quoted) value = value.slice(1, -1);
+      value = value.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
     }
     meta[key] = value;
   }

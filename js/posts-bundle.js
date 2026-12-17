@@ -115,7 +115,7 @@ window.BT_INITIAL_POSTS = [
       "pedagogy",
       "archival-research"
     ],
-    "summary": "The career of woodwind virtuoso, ensemble leader, music contractor, and educator John \\\"Jack\\\" Lis (1943/1944–post-2000s) provides a window into the socio-cultural and labor dynamics of Western New York’s...",
+    "summary": "The career of woodwind virtuoso, ensemble leader, music contractor, and educator John \"Jack\" Lis (1943/1944–post-2000s) provides a window into the socio-cultural and labor dynamics of Western New York’s...",
     "readTime": "13 min read",
     "duration": "",
     "slideCount": 0,
@@ -169,7 +169,7 @@ window.BT_INITIAL_POSTS = [
       "charlie-parker",
       "bebop"
     ],
-    "summary": "Charles \\\"Bird\\\" Parker Jr. (1920–1955) stands as one of the most transformative figures in the history of Western music. Over a career that spanned less than two decades, Parker systematically destabilized...",
+    "summary": "Charles \"Bird\" Parker Jr. (1920–1955) stands as one of the most transformative figures in the history of Western music. Over a career that spanned less than two decades, Parker systematically destabilized...",
     "readTime": "16 min read",
     "duration": "",
     "slideCount": 0,
@@ -486,7 +486,7 @@ window.BT_INITIAL_POSTS = [
       "saxophone",
       "sam-falzone"
     ],
-    "summary": "Salvatore Joseph \\\"Sam\\\" Falzone (December 20, 1933 – September 22, 2013) stands as one of the most versatile and influential woodwind multi-instrumentalists, composers, and music educators in...",
+    "summary": "Salvatore Joseph \"Sam\" Falzone (December 20, 1933 – September 22, 2013) stands as one of the most versatile and influential woodwind multi-instrumentalists, composers, and music educators in...",
     "readTime": "17 min read",
     "duration": "",
     "slideCount": 0,
@@ -502,7 +502,7 @@ window.BT_INITIAL_POSTS = [
   },
   {
     "slug": "archival-and-musicological-synthesis-of-elvin-shep-shepherd",
-    "title": "Archival and Musicological Synthesis of Elvin \\\"Shep\\\" Shepherd",
+    "title": "Archival and Musicological Synthesis of Elvin \"Shep\" Shepherd",
     "date": "2026-12-16",
     "domain": "Music",
     "format": "article",
@@ -514,7 +514,7 @@ window.BT_INITIAL_POSTS = [
       "shep-shepherd",
       "archival-research"
     ],
-    "summary": "Elvin \\\"Shep\\\" Shepherd (1923–1995) remains one of the most musically sophisticated yet historiographically neglected figures in 20th-century American jazz. Operating primarily out of the industrial hub of...",
+    "summary": "Elvin \"Shep\" Shepherd (1923–1995) remains one of the most musically sophisticated yet historiographically neglected figures in 20th-century American jazz. Operating primarily out of the industrial hub of...",
     "readTime": "16 min read",
     "duration": "",
     "slideCount": 0,
@@ -1118,7 +1118,7 @@ window.BT_INITIAL_POSTS = [
       "bobby-militello",
       "improvisation"
     ],
-    "summary": "Robert Patrick \\\"Bobby\\\" Militello stands as one of the most versatile, technically formidable, and stylistically adaptable woodwind multi-instrumentalists in post-WWII American jazz. Born on March 25, 1950,...",
+    "summary": "Robert Patrick \"Bobby\" Militello stands as one of the most versatile, technically formidable, and stylistically adaptable woodwind multi-instrumentalists in post-WWII American jazz. Born on March 25, 1950,...",
     "readTime": "17 min read",
     "duration": "",
     "slideCount": 0,

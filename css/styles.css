@@ -1822,6 +1822,28 @@ button {
   border-bottom-color: var(--bg-elevated);
 }
 
+@media (max-width: 640px) {
+  .nb-tabbar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    margin-bottom: 8px;
+  }
+
+  .nb-tab {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .nb-tab.is-active {
+    border-bottom-color: var(--border);
+  }
+
+  .nb-panel {
+    border-radius: var(--radius-md);
+  }
+}
+
 .nb-tab-count {
   font-family: var(--font-mono);
   font-size: 0.69rem;
