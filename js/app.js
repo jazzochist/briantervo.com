@@ -1457,6 +1457,7 @@
           <figure class="gallery-card" data-photo-idx="${idx}" tabindex="0" role="button" aria-label="View ${MD.escapeHtml(photo.title)}">
             <div class="gallery-img-wrap">
               <img src="${photo.src}" alt="${MD.escapeHtml(photo.alt)}" loading="lazy" style="object-position:${photo.focal || "center center"}" />
+              ${photo.caption ? `<span class="gallery-overlay-caption">${MD.escapeHtml(photo.caption)}</span>` : ""}
             </div>
             <figcaption class="gallery-caption">
               <span class="gallery-caption-title">${MD.escapeHtml(photo.title)}</span>
@@ -1485,6 +1486,9 @@
     $("#lightbox-img").src = photo.src;
     $("#lightbox-img").alt = photo.alt;
     $("#lightbox-title").textContent = photo.title;
+    const caption = $("#lightbox-caption");
+    caption.textContent = photo.caption || "";
+    caption.hidden = !photo.caption;
     $("#lightbox-sub").textContent = `${photo.subtitle} · ${state.lightboxIdx + 1} / ${state.visiblePhotos.length}`;
   }
 
