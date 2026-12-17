@@ -8,8 +8,10 @@
  * pill, can't be hovered or dragged, and only comes forward through search.
  * Zero dependencies: a small force simulation drawn on a <canvas>.
  *
- * Snapshot rows may be [title, status] or [title, status, artist, album]
- * (objects with the same keys also work). Search matches all three text fields.
+ * Snapshot rows may be [title, status] or [title, status, artist, album, year]
+ * (objects with the same keys also work). Search matches title, artist and album.
+ * Clicking a tune (dot or label) opens a song card with its facts, fetched on
+ * demand from content/tervotunes-facts.json; Artist and Album list related tunes.
  */
 
 (function () {
@@ -26,6 +28,8 @@
   const CATEGORY_CYCLE_MS = 14000;
   const SPOT_SWAP_MS = 1700;
   const MAX_MATCH_LABELS = 24;
+  const FACTS_URL = "content/tervotunes-facts.json";
+  const CLICK_SLOP = 5;
   const STOPWORDS = new Set(
     "that this with your from have what when will into them they been dont cant just like more than then there their where about over were wont youre aint gonna wanna also some only very".split(" ")
   );
@@ -46,7 +50,8 @@
       seen.add(key);
       const artist = field(item, 2, "artist");
       const album = field(item, 3, "album");
-      out.push({ title, cat, artist, album, hay: [title, artist, album].join(" \n ").toLowerCase() });
+      const year = field(item, 4, "year");
+      out.push({ title, cat, artist, album, year, hay: [title, artist, album].join(" \n ").toLowerCase() });
     }
     return out;
   }
@@ -80,6 +85,11 @@
     clock: 0,
     raf: 0,
     last: 0,
+    labelBoxes: [],
+    selected: -1,
+    cardOpen: false,
+    group: null,
+    downAt: null,
   };
 
   let canvas, ctx, W = 0, H = 0, dpr = 1;
@@ -284,7 +294,8 @@
     let best = -1;
     let bestD = Infinity;
     graph.nodes.forEach((p, k) => {
-      if (p.bg) return; // Backlog stays in the background: no hover, no drag
+      // Backlog stays in the background: no hover or drag unless a search surfaced it.
+      if (p.bg && !(state.matches && state.matches.has(p.i))) return;
       const d = Math.hypot(sx(p) - mx, sy(p) - my);
       const lim = Math.max(W < 600 ? 14 : 9, p.r * graph.view.s + 5);
       if (d < lim && d < bestD) {
@@ -292,6 +303,13 @@
         best = k;
       }
     });
+    if (best < 0) {
+      // Labels are clickable too: last drawn sits on top.
+      for (let n = state.labelBoxes.length - 1; n >= 0; n--) {
+        const b = state.labelBoxes[n];
+        if (mx >= b.x - 2 && mx <= b.x + b.w + 2 && my >= b.y - 2 && my <= b.y + b.h + 2) return b.i + HUBS;
+      }
+    }
     return best;
   }
 
@@ -319,7 +337,7 @@
     if (pool.length) state.spot.push({ i: pool[(Math.random() * pool.length) | 0], a: 0, on: true });
   }
 
-  function drawLabel(x, y, r, text, sub, alpha, strong) {
+  function drawLabel(x, y, r, text, sub, alpha, strong, tuneIndex) {
     ctx.globalAlpha = alpha;
     ctx.font = `${strong ? 600 : 500} ${strong ? 14.5 : 12.5}px ${fonts.sans}`;
     let w = ctx.measureText(text).width;
@@ -332,6 +350,7 @@
     let tx = x + r + 6;
     if (tx + w > W - 8) tx = x - r - 6 - w;
     tx = Math.max(6, tx);
+    if (tuneIndex >= 0 && alpha > 0.3) state.labelBoxes.push({ i: tuneIndex, x: tx, y: y - 8, w, h: sub ? 30 : 16 });
     ctx.lineJoin = "round";
     ctx.lineWidth = 4;
     ctx.strokeStyle = colors.bg;
@@ -426,6 +445,18 @@
     }
     ctx.globalAlpha = 1;
 
+    // Ring the tune whose card is open.
+    if (state.selected >= 0) {
+      const p = N[state.selected + HUBS];
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = colors.cat[p.cat];
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sx(p), sy(p), Math.max(p.r * rScale, 3) + 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    state.labelBoxes = [];
     // Labels: rotating spotlight, search matches, and the hovered node's neighbors.
     const labels = new Map();
     if (state.matches) {
@@ -437,6 +468,7 @@
     } else {
       for (const sp of state.spot) labels.set(sp.i, sp.a);
     }
+    if (state.selected >= 0) labels.set(state.selected, 1);
     if (hv >= HUBS) {
       labels.set(hv - HUBS, 1);
       for (const k of near) if (k >= HUBS) labels.set(k - HUBS, Math.max(labels.get(k - HUBS) || 0, 0.95));
@@ -446,7 +478,7 @@
       const isHover = i + HUBS === hv;
       const faded = hv >= 0 && !(isHover || near.has(i + HUBS));
       const sub = isHover ? subtitle(tunes[i]) : isBg(tunes[i].cat) ? "Backlog" : "";
-      drawLabel(sx(p), sy(p), p.r * rScale, tunes[i].title, sub, a * (faded ? 0.15 : 1), isHover);
+      drawLabel(sx(p), sy(p), p.r * rScale, tunes[i].title, sub, a * (faded ? 0.15 : 1), isHover || i === state.selected, i);
     }
 
     ctx.textAlign = "center";
@@ -474,7 +506,7 @@
     const dt = Math.min(50, now - (state.last || now));
     state.last = now;
     if (!state.paused) state.clock += dt;
-    if (!state.paused && !state.pointerInside && now - state.lastCycle > CATEGORY_CYCLE_MS) {
+    if (!state.paused && !state.pointerInside && !state.cardOpen && now - state.lastCycle > CATEGORY_CYCLE_MS) {
       setFocus(state.focus >= MAIN_CATS - 1 ? -1 : state.focus + 1);
     }
     tickSpotlight(now);
@@ -549,6 +581,7 @@
   }
 
   function runSearch(value) {
+    state.group = null;
     const q = value.trim().toLowerCase();
     const out = $("#tt-search-count");
     if (q.length < 2) {
@@ -589,6 +622,7 @@
     canvas.addEventListener("pointerdown", (e) => {
       const [x, y] = localPoint(e);
       const k = pick(x, y);
+      state.downAt = { x, y, k };
       state.hover = k;
       state.pinned = e.pointerType !== "mouse" && k >= 0;
       if (k >= 0) {
@@ -601,7 +635,14 @@
     const release = () => {
       graph.drag = -1;
     };
-    canvas.addEventListener("pointerup", release);
+    canvas.addEventListener("pointerup", (e) => {
+      const [x, y] = localPoint(e);
+      const d = state.downAt;
+      state.downAt = null;
+      release();
+      // A press that barely moved is a click: open that tune's card.
+      if (d && d.k >= HUBS && Math.hypot(x - d.x, y - d.y) < CLICK_SLOP) openSong(d.k - HUBS);
+    });
     canvas.addEventListener("pointercancel", release);
     canvas.addEventListener("pointerleave", (e) => {
       if (e.pointerType === "mouse") {
@@ -611,13 +652,154 @@
     });
   }
 
+  /* ---------- Song card ---------- */
+
+  let factsPromise = null;
+  function loadFacts() {
+    if (!factsPromise) {
+      factsPromise = fetch(FACTS_URL)
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
+    }
+    return factsPromise;
+  }
+
+  const esc = (str) =>
+    String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  function factsHtml(t, text) {
+    const paras = String(text || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+    // The sheet opens each entry with a "Title - Artist" heading line; the card already shows that.
+    if (paras.length > 1 && paras[0].length < t.title.length + t.artist.length + 12 && paras[0].toLowerCase().startsWith(t.title.slice(0, 6).toLowerCase())) {
+      paras.shift();
+    }
+    return paras
+      .map((para) => {
+        let html = esc(para).replace(/\*([^*\n]+)\*/g, "<em>$1</em>").replace(/\n/g, "<br>");
+        const milestone = html.match(/^Billboard Milestone:\s*/i);
+        if (milestone) return `<p class="tt-card-milestone"><strong>Billboard milestone</strong> ${html.slice(milestone[0].length)}</p>`;
+        return `<p>${html}</p>`;
+      })
+      .join("");
+  }
+
+  const sameArtist = (a, b) => a.artist && a.artist.toLowerCase() === b.artist.toLowerCase();
+  const sameAlbum = (a, b) => sameArtist(a, b) && a.album && a.album.toLowerCase() === b.album.toLowerCase();
+
+  function relatedSet(i, kind) {
+    const t = tunes[i];
+    const m = new Set();
+    tunes.forEach((u, j) => {
+      if (kind === "artist" ? sameArtist(t, u) : sameAlbum(t, u)) m.add(j);
+    });
+    return m;
+  }
+
+  function catTag(cat) {
+    return `<span class="tt-card-cat" style="--tt-pill-color: var(${CATEGORIES[cat].colorVar});"><span class="tt-dot" style="background: var(${CATEGORIES[cat].colorVar});"></span>${CATEGORIES[cat].key}</span>`;
+  }
+
+  function showCard(html) {
+    const card = $("#tt-card");
+    const body = $("#tt-card-body");
+    if (!card || !body) return;
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    card.hidden = false;
+    state.cardOpen = true;
+  }
+
+  function openSong(i) {
+    const t = tunes[i];
+    if (!t) return;
+    state.selected = i;
+    const artistCount = t.artist ? relatedSet(i, "artist").size : 0;
+    const albumCount = t.album ? relatedSet(i, "album").size : 0;
+    const link = (kind, label, count) =>
+      `<button type="button" class="tt-card-link" data-tt-related="${kind}" data-tt-index="${i}">${esc(label)}</button>` +
+      (count > 1 ? ` <span class="tt-card-count">${count} tunes</span>` : "");
+    const rows = [
+      t.artist ? `<dt>Artist</dt><dd>${link("artist", t.artist, artistCount)}</dd>` : "",
+      t.album ? `<dt>Album</dt><dd>${link("album", t.album, albumCount)}</dd>` : "",
+      t.year ? `<dt>Year</dt><dd>${esc(t.year)}</dd>` : "",
+    ].join("");
+    showCard(`
+      ${catTag(t.cat)}
+      <h3 class="tt-card-title" id="tt-card-title">${esc(t.title)}</h3>
+      ${rows ? `<dl class="tt-card-meta">${rows}</dl>` : ""}
+      <div class="tt-card-facts" id="tt-card-facts"><p class="tt-card-muted">Loading notes…</p></div>
+    `);
+    loadFacts().then((facts) => {
+      if (state.selected !== i) return;
+      const box = $("#tt-card-facts");
+      const text = facts[`${t.title}|${t.artist}`.toLowerCase()];
+      if (box) box.innerHTML = text ? factsHtml(t, text) : `<p class="tt-card-muted">No notes on this one yet.</p>`;
+    });
+  }
+
+  function openGroup(i, kind) {
+    const t = tunes[i];
+    const set = relatedSet(i, kind);
+    state.group = { set, from: i };
+    state.matches = set;
+    const out = $("#tt-search-count");
+    if (out) out.textContent = `${set.size} ${set.size === 1 ? "tune" : "tunes"}`;
+    const list = [...set]
+      .sort((a, b) => (tunes[a].year || "").localeCompare(tunes[b].year || "") || tunes[a].title.localeCompare(tunes[b].title))
+      .map(
+        (j) => `<li><button type="button" class="tt-card-song" data-tt-song="${j}"><span class="tt-dot" style="background: var(${CATEGORIES[tunes[j].cat].colorVar});"></span><span>${esc(tunes[j].title)}</span>${tunes[j].year ? `<small>${esc(tunes[j].year)}</small>` : ""}</button></li>`
+      )
+      .join("");
+    const heading = kind === "artist" ? esc(t.artist) : `<em>${esc(t.album)}</em>`;
+    const sub = kind === "artist" ? "Every tune by this artist in the book" : `${esc(t.artist)}${t.year ? ` · ${esc(t.year)}` : ""}`;
+    showCard(`
+      <button type="button" class="tt-card-back" data-tt-song="${i}">← ${esc(t.title)}</button>
+      <h3 class="tt-card-title" id="tt-card-title">${heading}</h3>
+      <p class="tt-card-sub">${sub}</p>
+      <ul class="tt-card-list">${list}</ul>
+    `);
+  }
+
+  function closeCard() {
+    const card = $("#tt-card");
+    if (card) card.hidden = true;
+    state.cardOpen = false;
+    state.selected = -1;
+    if (state.group) {
+      state.group = null;
+      runSearch($("#tt-search")?.value || "");
+    }
+    canvas.focus?.();
+  }
+
+  function bindCard() {
+    const card = $("#tt-card");
+    if (!card) return;
+    $("#tt-card-close")?.addEventListener("click", closeCard);
+    card.addEventListener("click", (e) => {
+      const rel = e.target.closest("[data-tt-related]");
+      if (rel) return openGroup(Number(rel.dataset.ttIndex), rel.dataset.ttRelated);
+      const song = e.target.closest("[data-tt-song]");
+      if (song) {
+        if (state.group) {
+          state.group = null;
+          runSearch($("#tt-search")?.value || "");
+        }
+        openSong(Number(song.dataset.ttSong));
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.cardOpen) closeCard();
+    });
+  }
+
   function init() {
     canvas = $("#tt-canvas");
     if (!canvas || !tunes.length) return;
     ctx = canvas.getContext("2d");
 
     const hint = $("#tt-hint");
-    if (hint && window.matchMedia?.("(pointer: coarse)").matches) hint.textContent = "Tap or drag a dot to trace its links. Faint dots are the backlog: search to find them.";
+    if (hint && window.matchMedia?.("(pointer: coarse)").matches) hint.textContent = "Tap a song for its story, or drag a dot. Faint dots are the backlog: search to find them.";
 
     const search = $("#tt-search");
     if (search && hasArtists) search.placeholder = "Find a tune, artist or album";
@@ -664,6 +846,7 @@
     io.observe(canvas);
 
     bindPointer();
+    bindCard();
     buildGraph();
     state.lastCycle = performance.now();
     start();

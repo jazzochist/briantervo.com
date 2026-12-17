@@ -3344,6 +3344,178 @@ th[aria-sort="descending"] .lib-sort {
   left: 16px;
 }
 
+.tt-card {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: min(380px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  z-index: 2;
+}
+
+.tt-card[hidden] {
+  display: none;
+}
+
+.tt-card-body {
+  overflow-y: auto;
+  padding: 20px 22px 22px;
+}
+
+.tt-card-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.tt-card-close:hover {
+  background: var(--bg-recessed);
+  color: var(--ink);
+}
+
+.tt-card-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--tt-pill-color, var(--ink-secondary));
+}
+
+.tt-card-title {
+  margin: 6px 36px 12px 0;
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+.tt-card-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.tt-card-meta dt {
+  color: var(--ink-muted);
+}
+
+.tt-card-meta dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.tt-card-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--slate);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tt-card-count {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.tt-card-facts p,
+.tt-card-sub {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.tt-card-milestone {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--ink) !important;
+}
+
+.tt-card-muted {
+  color: var(--ink-muted) !important;
+}
+
+.tt-card-back {
+  padding: 0;
+  margin-bottom: 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.tt-card-back:hover {
+  color: var(--ink);
+}
+
+.tt-card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tt-card-song {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tt-card-song:hover {
+  background: var(--bg-recessed);
+}
+
+.tt-card-song small {
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+
+.tt-card-link:focus-visible,
+.tt-card-song:focus-visible,
+.tt-card-back:focus-visible,
+.tt-card-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .tt-search-count {
   right: 16px;
   font-weight: 600;
@@ -3442,6 +3614,16 @@ th[aria-sort="descending"] .lib-sort {
 
   .tt-canvas {
     height: 68vh;
+  }
+
+  .tt-card {
+    top: auto;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-height: 72%;
+    border-radius: 18px 18px 0 0;
   }
 }
 

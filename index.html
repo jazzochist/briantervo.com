@@ -37,7 +37,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b5ea8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='32' font-weight='600' fill='%23faf8f5'%3EBT%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=20261217h" />
+  <link rel="stylesheet" href="css/styles.css?v=20261217i" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -384,8 +384,12 @@
 
           <div class="tt-graph" id="tt-graph">
             <canvas class="tt-canvas" id="tt-canvas" role="img" aria-label="Repertoire web"></canvas>
-            <p class="tt-graph-hint" id="tt-hint">Drag a dot or hover to trace its links. Faint dots are the backlog: search to find them.</p>
+            <p class="tt-graph-hint" id="tt-hint">Click a song for its story, drag a dot, or hover to trace links. Faint dots are the backlog: search to find them.</p>
             <p class="tt-search-count" id="tt-search-count" aria-live="polite"></p>
+            <aside class="tt-card" id="tt-card" role="dialog" aria-labelledby="tt-card-title" hidden>
+              <button type="button" class="tt-card-close" id="tt-card-close" aria-label="Close song card">✕</button>
+              <div class="tt-card-body" id="tt-card-body"></div>
+            </aside>
           </div>
         </div>
       </div>
@@ -726,11 +730,11 @@
   </div>
 
   <!-- Scripts (Zero External JS Dependencies) -->
-  <script src="js/data.js?v=20261217h"></script>
-  <script src="js/markdown.js?v=20261217h"></script>
-  <script src="js/posts-bundle.js?v=20261217h"></script>
-  <script src="js/tervotunes-data.js?v=20261217h"></script>
-  <script src="js/app.js?v=20261217h"></script>
-  <script src="js/tervotunes.js?v=20261217h"></script>
+  <script src="js/data.js?v=20261217i"></script>
+  <script src="js/markdown.js?v=20261217i"></script>
+  <script src="js/posts-bundle.js?v=20261217i"></script>
+  <script src="js/tervotunes-data.js?v=20261217i"></script>
+  <script src="js/app.js?v=20261217i"></script>
+  <script src="js/tervotunes.js?v=20261217i"></script>
 </body>
 </html>
