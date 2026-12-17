@@ -37,7 +37,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b5ea8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='32' font-weight='600' fill='%23faf8f5'%3EBT%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=20261217i" />
+  <link rel="stylesheet" href="css/styles.css?v=20261217j" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -61,60 +61,89 @@
       </nav>
 
       <div class="header-actions">
-        <div
-          class="theme-switcher"
-          id="theme-switcher"
-          role="radiogroup"
-          aria-label="Color theme"
-        >
+        <div class="theme-menu" id="theme-switcher">
           <button
             type="button"
-            class="theme-opt is-active"
-            data-theme-opt="auto"
-            role="radio"
-            aria-checked="true"
-            title="Auto (follows system preference)"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="theme-menu-list"
+            aria-label="Color theme: Auto"
+            title="Color theme: Auto"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />
-            </svg>
-            <span class="theme-opt-text">Auto</span>
+            <span class="theme-icon" data-theme-icon="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />
+              </svg></span>
+            <span class="theme-icon" data-theme-icon="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.5" />
+                <line x1="12" y1="2" x2="12" y2="4" />
+                <line x1="12" y1="20" x2="12" y2="22" />
+                <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+                <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+                <line x1="2" y1="12" x2="4" y2="12" />
+                <line x1="20" y1="12" x2="22" y2="12" />
+                <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+                <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+              </svg></span>
+            <span class="theme-icon" data-theme-icon="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg></span>
           </button>
-          <button
-            type="button"
-            class="theme-opt"
-            data-theme-opt="light"
-            role="radio"
-            aria-checked="false"
-            title="Editorial Daylight (Light)"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.5" />
-              <line x1="12" y1="2" x2="12" y2="4" />
-              <line x1="12" y1="20" x2="12" y2="22" />
-              <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
-              <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
-              <line x1="2" y1="12" x2="4" y2="12" />
-              <line x1="20" y1="12" x2="22" y2="12" />
-              <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
-              <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
-            </svg>
-            <span class="theme-opt-text">Light</span>
-          </button>
-          <button
-            type="button"
-            class="theme-opt"
-            data-theme-opt="dark"
-            role="radio"
-            aria-checked="false"
-            title="Studio Dark (Dark)"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-            <span class="theme-opt-text">Dark</span>
-          </button>
+          <div class="theme-menu-list" id="theme-menu-list" role="menu" aria-label="Color theme" hidden>
+            <button
+              type="button"
+              class="theme-opt is-active"
+              data-theme-opt="auto"
+              role="menuitemradio"
+              aria-checked="true"
+              tabindex="-1"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />
+              </svg>
+              <span class="theme-opt-text">Auto<small>Follows system</small></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            </button>
+            <button
+              type="button"
+              class="theme-opt"
+              data-theme-opt="light"
+              role="menuitemradio"
+              aria-checked="false"
+              tabindex="-1"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.5" />
+                <line x1="12" y1="2" x2="12" y2="4" />
+                <line x1="12" y1="20" x2="12" y2="22" />
+                <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+                <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+                <line x1="2" y1="12" x2="4" y2="12" />
+                <line x1="20" y1="12" x2="22" y2="12" />
+                <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+                <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+              </svg>
+              <span class="theme-opt-text">Light<small>Editorial Daylight</small></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            </button>
+            <button
+              type="button"
+              class="theme-opt"
+              data-theme-opt="dark"
+              role="menuitemradio"
+              aria-checked="false"
+              tabindex="-1"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span class="theme-opt-text">Dark<small>Studio Dark</small></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            </button>
+          </div>
         </div>
 
         <a class="btn btn-primary btn-sm header-cta" href="#contact" data-open-contact="booking">
@@ -734,7 +763,7 @@
   <script src="js/markdown.js?v=20261217i"></script>
   <script src="js/posts-bundle.js?v=20261217i"></script>
   <script src="js/tervotunes-data.js?v=20261217i"></script>
-  <script src="js/app.js?v=20261217i"></script>
+  <script src="js/app.js?v=20261217j"></script>
   <script src="js/tervotunes.js?v=20261217i"></script>
 </body>
 </html>

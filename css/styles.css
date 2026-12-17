@@ -427,58 +427,147 @@ button {
   gap: 10px;
 }
 
-.theme-switcher {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-recessed);
-  gap: 2px;
+/* Theme picker: one icon button, options in a small dropdown */
+.theme-menu {
+  position: relative;
 }
 
-.theme-opt {
+.theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 8px;
-  border: none;
-  border-radius: 3px;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  font-weight: 500;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
   color: var(--ink-secondary);
-  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease);
-  white-space: nowrap;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background-color 0.18s var(--ease);
 }
 
-.theme-opt:hover {
+.theme-toggle:hover,
+.theme-toggle[aria-expanded="true"] {
   color: var(--ink);
+  border-color: var(--cobalt-line);
+  background: var(--bg-recessed);
+}
+
+.theme-icon {
+  display: none;
+  line-height: 0;
+}
+
+.theme-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* The inline <head> script sets data-theme-mode before paint, so the right
+   icon shows on first render with no flash. */
+:root:not([data-theme-mode="light"]):not([data-theme-mode="dark"]) .theme-icon[data-theme-icon="auto"],
+[data-theme-mode="light"] .theme-icon[data-theme-icon="light"],
+[data-theme-mode="dark"] .theme-icon[data-theme-icon="dark"] {
+  display: inline-block;
+}
+
+.theme-menu-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 120;
+  min-width: 200px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top right;
+  animation: theme-menu-in 0.16s var(--ease);
+}
+
+.theme-menu-list[hidden] {
+  display: none;
+}
+
+@keyframes theme-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.theme-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
+}
+
+.theme-opt:hover,
+.theme-opt:focus-visible {
+  background: var(--bg-recessed);
+  color: var(--ink);
+  outline: none;
 }
 
 .theme-opt.is-active {
-  background: var(--bg-elevated);
   color: var(--ink);
-  box-shadow: var(--shadow-sm);
 }
 
-.theme-opt svg {
-  width: 13px;
-  height: 13px;
+.theme-opt > svg:first-child {
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
-@media (max-width: 480px) {
-  .theme-opt-text {
-    display: none;
-  }
+.theme-opt-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  line-height: 1.25;
+}
 
-  .theme-opt {
-    padding: 0 8px;
+.theme-opt-text small {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.theme-check {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--cobalt);
+  visibility: hidden;
+}
+
+.theme-opt.is-active .theme-check {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-menu-list {
+    animation: none;
   }
 }
 
