@@ -531,6 +531,10 @@
     return hay.includes(q);
   }
 
+  function hasSlides(post) {
+    return Boolean((Array.isArray(post.slides) && post.slides.length > 0) || (getPostFormat(post) === "slides" && post.embedUrl));
+  }
+
   function hasCompanionAudio(post) {
     const f = getPostFormat(post);
     return Boolean(post.mediaUrl && (f === "slides" || f === "article"));
@@ -539,12 +543,19 @@
   function matchesFormatFilter(post, filterKey) {
     if (filterKey === "all") return true;
     const f = getPostFormat(post);
+    if (filterKey === "slides") return f === "slides" || hasSlides(post);
     if (filterKey === "audio") return f === "audio" || hasCompanionAudio(post);
     return f === filterKey;
   }
 
   function getFormatBadgeInfo(post) {
     const f = getPostFormat(post);
+    if (f === "article" && hasSlides(post) && hasCompanionAudio(post)) {
+      return { label: "Article · Deck · Audio", cta: "Open Bundle →", badgeClass: "post-format-badge--bundle" };
+    }
+    if (f === "article" && hasSlides(post)) {
+      return { label: "Article + Deck", cta: "Read & View →", badgeClass: "post-format-badge--slides" };
+    }
     if (f === "slides" && hasCompanionAudio(post)) {
       return { label: "Deck + Audio", cta: "Open Deck →", badgeClass: "post-format-badge--slides" };
     }
@@ -664,7 +675,8 @@
     nbScoped.forEach((p) => {
       const f = getPostFormat(p);
       formatCounts[f] = (formatCounts[f] || 0) + 1;
-      if (hasCompanionAudio(p)) formatCounts.audio += 1;
+      if (f !== "slides" && hasSlides(p)) formatCounts.slides += 1;
+      if (f !== "audio" && hasCompanionAudio(p)) formatCounts.audio += 1;
     });
 
     const availableFormats = [
@@ -718,6 +730,7 @@
       parts.push(post.duration);
     } else {
       parts.push((post.readTime || "10 min read").replace(" read", ""));
+      if (hasSlides(post) && post.slideCount) parts.push(`${post.slideCount} slides`);
       if (hasCompanionAudio(post) && post.duration) parts.push(post.duration);
     }
     if (includeSources && post.sourceCount) {
@@ -958,16 +971,29 @@
     if (!stage) return;
     const fmt = getPostFormat(post);
 
-    // 1. Self-hosted image slide deck (with optional docked companion audio player!)
-    if (fmt === "slides" && Array.isArray(post.slides) && post.slides.length > 0) {
-      if (layout) layout.classList.add("article-layout--wide");
+    // 1. Self-hosted image slide deck (supports standalone Deck, Deck + Audio, Article + Deck, and Triple-Media Article + Deck + Audio!)
+    if ((fmt === "slides" || fmt === "article") && Array.isArray(post.slides) && post.slides.length > 0) {
+      const isArticleBundle = fmt === "article";
+      if (!isArticleBundle && layout) layout.classList.add("article-layout--wide");
       const slides = post.slides;
       let idx = 0;
       const companionAudioHtml = post.mediaUrl ? buildAudioPlayerHtml(post, "slide-deck-audio") : "";
+      const bundleHeaderHtml = isArticleBundle
+        ? `
+          <div class="slide-deck-bundle-head">
+            <span class="slide-deck-bundle-kicker">
+              <span>Slide Deck · ${slides.length} slides</span>
+              ${post.mediaUrl ? "<span>· Audio &amp; Full Article Below</span>" : "<span>· Full Article Below</span>"}
+            </span>
+            <button type="button" class="btn btn-ghost btn-sm" id="slide-btn-collapse" aria-expanded="true">Hide Slides</button>
+          </div>
+        `
+        : "";
 
       stage.hidden = false;
       stage.innerHTML = `
         <div class="slide-deck-player" id="slide-deck-player">
+          ${bundleHeaderHtml}
           <div class="slide-deck-viewport">
             <img id="slide-deck-img" src="${MD.escapeHtml(slides[0])}" alt="${MD.escapeHtml(post.title)} - Slide 1 of ${slides.length}" />
             <button type="button" class="slide-deck-arrow slide-deck-arrow--prev" id="slide-ov-prev" aria-label="Previous slide">‹</button>
@@ -1001,6 +1027,14 @@
       const nextBtns = [$("#slide-ov-next", stage), $("#slide-btn-next", stage)];
       const dotBtns = $$("[data-slide-idx]", stage);
       const playerEl = $("#slide-deck-player", stage);
+      const collapseBtn = $("#slide-btn-collapse", stage);
+      if (collapseBtn && playerEl) {
+        collapseBtn.addEventListener("click", () => {
+          const collapsed = playerEl.classList.toggle("is-slides-collapsed");
+          collapseBtn.textContent = collapsed ? "Show Slides" : "Hide Slides";
+          collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+        });
+      }
 
       const preload = (n) => {
         if (n >= 0 && n < slides.length) {

@@ -6,10 +6,16 @@ domain: "Music"
 format: "article"
 notebook: "Led Zeppelin"
 category: "Rock & Production"
-tags: ["led-zeppelin", "rock-history", "studio-production"]
-summary: "By early 1972, Led Zeppelin occupied a position of unprecedented commercial influence and artistic independence within the global music industry following the massive success of their untitled fourth studio..."
+tags: ["led-zeppelin", "houses-of-the-holy", "rock-history", "studio-production", "slides", "audio-overview"]
+summary: "A deep-research retrospective, 15-slide visual breakdown, and 24-minute audio overview exploring Led Zeppelin's 1973 album Houses of the Holy: multi-location recording, compositional leaps, and Hipgnosis art."
+slidesDir: "assets/slides/deconstructing-houses-of-the-holy"
+slideCount: 15
+slideExt: "webp"
+mediaUrl: "assets/audio/research/inside-led-zeppelins-houses-of-the-holy.m4a"
+audioTitle: "Inside Led Zeppelin's Houses of the Holy"
+duration: "24:39"
 sourceCount: 30
-order: 8
+order: 0
 author: "Brian Tervo"
 ---
 ## 1. Executive Summary

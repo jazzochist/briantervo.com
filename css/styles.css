@@ -2132,6 +2132,12 @@ button {
   color: #34d399;
 }
 
+.post-format-badge--bundle {
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+  border: 1px solid var(--cobalt-line);
+}
+
 .post-card-index {
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -2249,9 +2255,42 @@ button {
 /* Native Self-Hosted Slide Deck Viewer */
 .slide-deck-player {
   border: 1px solid var(--border);
+  border-top: 2.5px solid var(--cobalt);
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg-recessed);
+}
+
+.slide-deck-bundle-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.slide-deck-bundle-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+
+.slide-deck-player.is-slides-collapsed .slide-deck-viewport,
+.slide-deck-player.is-slides-collapsed .slide-deck-toolbar {
+  display: none;
+}
+
+.slide-deck-player.is-slides-collapsed .slide-deck-audio {
+  border-top: none;
 }
 
 .slide-deck-player.is-fullscreen,
