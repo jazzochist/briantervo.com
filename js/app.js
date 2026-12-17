@@ -60,6 +60,38 @@
   }
 
   /* ------------------------------------------------------------------------
+     Scroll Reveal (sections fade up once; skipped for reduced motion)
+     ------------------------------------------------------------------------ */
+  function initReveal() {
+    const reduce =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return;
+
+    const targets = $$(".section .container > *");
+    if (!targets.length) return;
+
+    const viewH = window.innerHeight || document.documentElement.clientHeight;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 }
+    );
+
+    targets.forEach((el, i) => {
+      // Leave anything already on screen (or above it, e.g. after a deep link) alone.
+      if (el.getBoundingClientRect().top < viewH) return;
+      el.classList.add("reveal");
+      el.style.setProperty("--reveal-delay", `${(i % 2) * 90}ms`);
+      observer.observe(el);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Theme Controller (Auto + Editorial Daylight + Studio Dark)
      ------------------------------------------------------------------------ */
   const systemDarkQuery =
@@ -611,6 +643,15 @@
     return FORMAT_META[f];
   }
 
+  function renderFormatBadges(post) {
+    return getPostFormatParts(post)
+      .map((f) => {
+        const label = f === "slides" ? "Deck" : FORMAT_META[f].label;
+        return `<span class="post-format-badge post-format-badge--${f}">${label}</span>`;
+      })
+      .join("");
+  }
+
   // List-view columns: genre and subject are derived from each item's tags.
   const GENRES = [
     { label: "Jazz", tags: ["jazz-history", "buffalo-jazz", "bebop", "jazz-fusion", "modal-jazz", "miles-davis", "weather-report"] },
@@ -888,7 +929,7 @@
           return `
             <article class="post-card--compact" data-post-slug="${MD.escapeHtml(post.slug)}" tabindex="0" role="button" aria-label="Open ${MD.escapeHtml(post.title)}">
               <div class="post-card-top">
-                <span class="post-format-badge ${fmt.badgeClass}">${fmt.label}</span>
+                <span class="post-format-badges">${renderFormatBadges(post)}</span>
                 <span class="post-meta-right">${MD.escapeHtml(getItemMetaLine(post))}</span>
               </div>
               <h4 class="post-card-title">${MD.escapeHtml(post.title)}</h4>
@@ -1567,6 +1608,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     initTheme();
     initNavigation();
+    initReveal();
     initAudioPlayer();
     initShows();
     renderAiCapabilities();
