@@ -37,7 +37,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b5ea8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='32' font-weight='600' fill='%23faf8f5'%3EBT%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=20261217k" />
+  <link rel="stylesheet" href="css/styles.css?v=20261217m" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -408,6 +408,9 @@
             <p class="section-lead">
               My whole book as a living web: every tune links to what's stage-ready, in recent rotation, in the practice room, or on the rehearsal stand, and tunes by the same artist link to each other. The faint cloud behind it all is my backlog.
             </p>
+            <p class="tt-request">
+              Want to hear a tune that's not here? <a href="#contact" data-open-contact="song">Request a song →</a>
+            </p>
           </div>
         </div>
 
@@ -614,68 +617,42 @@
           </aside>
         </div>
 
-        <!-- Dual Booking & Contact Panel -->
+        <!-- Single Inquiry Panel: one Google Form, three intents -->
         <div class="contact-panel" id="contact">
           <div class="contact-panel-head">
             <div>
-              <h3>Book a Performance or Start a Conversation</h3>
-              <p>Reach out for live jazz &amp; event bookings, studio sessions, private lessons, or AI engineering consulting.</p>
+              <h3>Book, Request a Song, or Say Hello</h3>
+              <p>One short form for everything: pick what you need and it asks only the questions that matter.</p>
             </div>
-            <div class="segmented" role="tablist" aria-label="Inquiry mode">
-              <button type="button" class="is-active" data-contact-tab="booking" role="tab">Book Me!</button>
-              <button type="button" data-contact-tab="contact" role="tab">Contact / AI Inquiry</button>
+            <div class="segmented" role="tablist" aria-label="What can I help with?">
+              <button type="button" class="is-active" data-contact-tab="booking" role="tab" aria-selected="true">Book Me</button>
+              <button type="button" data-contact-tab="song" role="tab" aria-selected="false">Request a Song</button>
+              <button type="button" data-contact-tab="hello" role="tab" aria-selected="false">Say Hello</button>
             </div>
           </div>
 
-          <!-- Booking Google Form Pane -->
-          <div id="booking-pane" class="gform-pane">
-            <p class="gform-desc">
+          <div class="gform-pane" id="inquiry-pane" role="tabpanel">
+            <p class="gform-desc" data-contact-desc="booking">
               Available for live saxophone and keyboard performances, jazz ensembles (duo through quartet), weddings, corporate and private events, studio sessions, arranging, and private lessons across Rochester, Western New York, and beyond.
             </p>
-            <div class="gform-actions">
-              <a
-                class="btn btn-primary"
-                href="https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open Booking Form ↗
-              </a>
-              <button type="button" class="btn btn-secondary" id="toggle-booking-embed">
-                Fill Out Form Here
-              </button>
-            </div>
-            <div class="calendar-embed-wrap gform-embed-wrap" id="booking-embed-wrap">
-              <iframe
-                id="booking-embed-iframe"
-                title="Brian Tervo Booking Inquiry Form"
-                loading="lazy"
-              ></iframe>
-            </div>
-          </div>
-
-          <!-- Contact / AI Consulting Google Form Pane -->
-          <div id="contact-pane" class="gform-pane" style="display:none">
-            <p class="gform-desc">
-              Have a question about AI engineering consulting, workflow automation, research collaborations, speaking, or music education? Send a note directly through the contact form below.
+            <p class="gform-desc" data-contact-desc="song" hidden>
+              Is there a tune you would love to hear me play? Send it my way: requests go straight onto my practice radar, and you can see what I'm shedding in the <a href="#tervotunes">repertoire web</a>.
+            </p>
+            <p class="gform-desc" data-contact-desc="hello" hidden>
+              Questions about AI engineering consulting, workflow automation, research collaborations, speaking, or music education, or just a hello. Leave your email and I'll write back.
             </p>
             <div class="gform-actions">
-              <a
-                class="btn btn-primary"
-                href="https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open Contact Form ↗
+              <a class="btn btn-primary" id="inquiry-open-link" href="#contact" target="_blank" rel="noopener noreferrer">
+                <span id="inquiry-open-label">Open Booking Form</span> ↗
               </a>
-              <button type="button" class="btn btn-secondary" id="toggle-contact-embed">
+              <button type="button" class="btn btn-secondary" id="toggle-inquiry-embed" aria-expanded="false">
                 Fill Out Form Here
               </button>
             </div>
-            <div class="calendar-embed-wrap gform-embed-wrap" id="contact-embed-wrap">
+            <div class="calendar-embed-wrap gform-embed-wrap" id="inquiry-embed-wrap">
               <iframe
-                id="contact-embed-iframe"
-                title="Brian Tervo General Contact and AI Inquiry Form"
+                id="inquiry-embed-iframe"
+                title="Brian Tervo inquiry form: bookings, song requests and messages"
                 loading="lazy"
               ></iframe>
             </div>
@@ -771,11 +748,11 @@
   </div>
 
   <!-- Scripts (Zero External JS Dependencies) -->
-  <script src="js/data.js?v=20261217i"></script>
+  <script src="js/data.js?v=20261217m"></script>
   <script src="js/markdown.js?v=20261217i"></script>
   <script src="js/posts-bundle.js?v=20261217i"></script>
-  <script src="js/tervotunes-data.js?v=20261217i"></script>
-  <script src="js/app.js?v=20261217k"></script>
+  <script src="js/tervotunes-data.js?v=20261217m"></script>
+  <script src="js/app.js?v=20261217m"></script>
   <script src="js/tervotunes.js?v=20261217i"></script>
 </body>
 </html>

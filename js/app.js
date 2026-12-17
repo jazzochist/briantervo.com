@@ -2,7 +2,7 @@
  * Main interactive controller for briantervo.com
  * Dual-theme switch, native HTML5 studio audio deck, shows calendar & .ics export,
  * AI capabilities, Music & Tech Research blog (search/category/tags/reader/draft studio),
- * photo gallery + keyboard lightbox, and dual Booking / Contact forms.
+ * photo gallery + keyboard lightbox, and the single Book / Song Request / Contact form.
  */
 
 (function () {
@@ -1542,17 +1542,53 @@
   }
 
   /* ------------------------------------------------------------------------
-     Dual Booking & Contact Hub (Google Forms, Zero Plaintext Email)
+     Inquiry Hub: one Google Form (Book / Request a Song / Say Hello),
+     preselected per tab with a prefill link. Zero plaintext email.
      ------------------------------------------------------------------------ */
+  const CONTACT_MODES = ["booking", "song", "hello"];
+
+  function inquiryUrl(mode, embedded) {
+    const form = DATA.contact.inquiryForm || {};
+    if (!form.formUrl) return "";
+    const intent = (form.intents || {})[mode];
+    const params = new URLSearchParams();
+    if (form.intentEntry && intent) {
+      params.set("usp", "pp_url");
+      params.set(form.intentEntry, intent.choice);
+    }
+    if (embedded) params.set("embedded", "true");
+    const query = params.toString();
+    return query ? `${form.formUrl}?${query}` : form.formUrl;
+  }
+
   function setContactMode(mode) {
-    state.contactMode = mode === "contact" ? "contact" : "booking";
+    // "contact" and "ai" are older names for the message tab.
+    if (mode === "contact" || mode === "ai") mode = "hello";
+    state.contactMode = CONTACT_MODES.includes(mode) ? mode : "booking";
+    const current = state.contactMode;
+
     $$("[data-contact-tab]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.contactTab === state.contactMode);
+      const on = btn.dataset.contactTab === current;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
     });
-    const bookingPane = $("#booking-pane");
-    const contactPane = $("#contact-pane");
-    if (bookingPane) bookingPane.style.display = state.contactMode === "booking" ? "block" : "none";
-    if (contactPane) contactPane.style.display = state.contactMode === "contact" ? "block" : "none";
+    $$("[data-contact-desc]").forEach((p) => {
+      p.hidden = p.dataset.contactDesc !== current;
+    });
+
+    const intent = ((DATA.contact.inquiryForm || {}).intents || {})[current];
+    const label = $("#inquiry-open-label");
+    if (label && intent) label.textContent = `Open ${intent.label}`;
+    const link = $("#inquiry-open-link");
+    if (link) link.href = inquiryUrl(current, false) || "#contact";
+
+    // If the form is already showing, switch it to the new intent.
+    const wrap = $("#inquiry-embed-wrap");
+    const iframe = $("#inquiry-embed-iframe");
+    if (wrap && iframe && wrap.classList.contains("is-open")) {
+      const src = inquiryUrl(current, true);
+      if (src && iframe.src !== src) iframe.src = src;
+    }
   }
 
   function initContactForms() {
@@ -1561,43 +1597,24 @@
     });
 
     $$("[data-open-contact]").forEach((trigger) => {
-      trigger.addEventListener("click", () => {
-        const mode = trigger.dataset.openContact;
-        setContactMode(mode === "ai" ? "contact" : mode);
-      });
+      trigger.addEventListener("click", () => setContactMode(trigger.dataset.openContact));
     });
 
-    const wireEmbed = (btnId, wrapId, iframeId, url, openLabel, closeLabel) => {
-      const btn = $(btnId);
-      const wrap = $(wrapId);
-      const iframe = $(iframeId);
-      if (!btn || !wrap || !iframe) return;
+    const btn = $("#toggle-inquiry-embed");
+    const wrap = $("#inquiry-embed-wrap");
+    const iframe = $("#inquiry-embed-iframe");
+    if (btn && wrap && iframe) {
       btn.addEventListener("click", () => {
         const opening = !wrap.classList.contains("is-open");
-        if (opening && !iframe.src) {
-          iframe.src = url;
+        if (opening) {
+          const src = inquiryUrl(state.contactMode, true);
+          if (src && iframe.src !== src) iframe.src = src;
         }
         wrap.classList.toggle("is-open", opening);
-        btn.textContent = opening ? closeLabel : openLabel;
+        btn.setAttribute("aria-expanded", opening ? "true" : "false");
+        btn.textContent = opening ? "Hide Embedded Form" : "Fill Out Form Here";
       });
-    };
-
-    wireEmbed(
-      "#toggle-booking-embed",
-      "#booking-embed-wrap",
-      "#booking-embed-iframe",
-      DATA.contact.bookingFormEmbedUrl,
-      "Fill Out Form Here",
-      "Hide Embedded Form"
-    );
-    wireEmbed(
-      "#toggle-contact-embed",
-      "#contact-embed-wrap",
-      "#contact-embed-iframe",
-      DATA.contact.commentsFormEmbedUrl,
-      "Fill Out Form Here",
-      "Hide Embedded Form"
-    );
+    }
 
     setContactMode("booking");
   }

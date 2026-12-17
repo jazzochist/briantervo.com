@@ -7,10 +7,18 @@ window.BT_SITE_DATA = {
   contact: {
     location: "Rochester, New York",
     venmoUrl: "https://venmo.com/code?user_id=2739397510299648396&created=1776197606",
-    bookingFormUrl: "https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform",
-    bookingFormEmbedUrl: "https://docs.google.com/forms/d/1uJr7s2G2APF-QL0ME-B14A9bZF0iKXu7JYIzuqwYiIE/viewform?embedded=true",
-    commentsFormUrl: "https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform",
-    commentsFormEmbedUrl: "https://docs.google.com/forms/d/1Xn0P_Xj-qa52sainLWThgEqavVGo1f74VcuV1j6hBw4/viewform?embedded=true",
+    // One Google Form for bookings, song requests and messages. Its first page asks
+    // "How can I help?" and branches; the site preselects that answer with a prefill link.
+    // formUrl: the form's public /viewform link. intentEntry: "entry.<id>" of "How can I help?".
+    inquiryForm: {
+      formUrl: "",
+      intentEntry: "",
+      intents: {
+        booking: { label: "Booking Form", choice: "Book a performance, session or lesson" },
+        song: { label: "Song Request Form", choice: "Request a song for me to learn" },
+        hello: { label: "Contact Form", choice: "Ask a question or say hello" },
+      },
+    },
     calendarEmbedUrl: "https://calendar.google.com/calendar/embed?src=2ilohnrfris575e2bklakl5lns%40group.calendar.google.com&ctz=America%2FNew_York&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0",
     calendarPublicUrl: "https://calendar.google.com/calendar/u/0/r?cid=2ilohnrfris575e2bklakl5lns@group.calendar.google.com",
   },

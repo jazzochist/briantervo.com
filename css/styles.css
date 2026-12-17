@@ -3800,3 +3800,21 @@ th[aria-sort="descending"] .lib-sort {
 
 
 
+
+/* TervoTunes: song request link under the lead */
+.tt-request {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+.tt-request a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tt-request a:hover,
+.tt-request a:focus-visible {
+  text-decoration: underline;
+}
