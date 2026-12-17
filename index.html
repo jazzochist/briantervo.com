@@ -37,7 +37,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b5ea8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='32' font-weight='600' fill='%23faf8f5'%3EBT%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=20261217c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261217d" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -356,7 +356,7 @@
     </section>
 
     <!-- ====================================================================
-         TervoTunes Repertoire Cloud (Know · Recent · Shedding · Rehearsal)
+         TervoTunes Repertoire Web (Know · Recent · Shedding · Rehearsal)
          ==================================================================== -->
     <section class="section" id="tervotunes">
       <div class="container">
@@ -365,23 +365,28 @@
             <p class="kicker">TervoTunes · Repertoire</p>
             <h2 class="section-title">What I'm Playing &amp; Shedding</h2>
             <p class="section-lead">
-              A glimpse at tunes across my book, cycling through what's stage-ready, in recent rotation, in the practice room, and on the rehearsal stand.
+              My whole book as a living web: every tune links to what's stage-ready, in recent rotation, in the practice room, or on the rehearsal stand, and tunes by the same artist link to each other.
             </p>
           </div>
         </div>
 
         <div class="tt-stage" id="tt-stage">
           <div class="tt-stage-bar">
-            <div class="tt-cat-pills" id="tt-cat-pills" role="tablist" aria-label="Repertoire categories"></div>
-            <button type="button" class="tt-pause-pill" id="tt-pause-btn" aria-pressed="false" title="Pause or resume cycling">
-              <span class="tt-pause-icon" id="tt-pause-icon" aria-hidden="true">❚❚</span>
-              <span id="tt-pause-label">Pause</span>
-            </button>
+            <div class="tt-cat-pills" id="tt-cat-pills" role="group" aria-label="Filter repertoire by category"></div>
+            <div class="tt-tools">
+              <input type="search" class="tt-search" id="tt-search" placeholder="Find a tune" aria-label="Search tunes" autocomplete="off">
+              <button type="button" class="tt-pause-pill" id="tt-pause-btn" aria-pressed="false" title="Pause or resume the web">
+                <span class="tt-pause-icon" id="tt-pause-icon" aria-hidden="true">❚❚</span>
+                <span id="tt-pause-label">Pause</span>
+              </button>
+            </div>
           </div>
 
-          <article class="tt-bubble tt-bubble--stage" id="tt-stage-bubble" aria-live="polite">
-            <div class="tt-cloud" id="tt-stage-cloud"></div>
-          </article>
+          <div class="tt-graph" id="tt-graph">
+            <canvas class="tt-canvas" id="tt-canvas" role="img" aria-label="Repertoire web"></canvas>
+            <p class="tt-graph-hint" id="tt-hint">Drag a dot or hover to trace its links</p>
+            <p class="tt-search-count" id="tt-search-count" aria-live="polite"></p>
+          </div>
         </div>
       </div>
     </section>
@@ -732,8 +737,8 @@
   <script src="js/data.js?v=20261217c"></script>
   <script src="js/markdown.js?v=20261217c"></script>
   <script src="js/posts-bundle.js?v=20261217c"></script>
-  <script src="js/tervotunes-data.js?v=20261217c"></script>
+  <script src="js/tervotunes-data.js?v=20261217d"></script>
   <script src="js/app.js?v=20261217c"></script>
-  <script src="js/tervotunes.js?v=20261217c"></script>
+  <script src="js/tervotunes.js?v=20261217d"></script>
 </body>
 </html>

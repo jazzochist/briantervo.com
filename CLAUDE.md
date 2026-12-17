@@ -10,12 +10,13 @@ There is no bundler, framework, or `npm install` step. Everything runs directly 
 
 ## Repository Map
 
-- `index.html`: Single-page layout with sticky header, Auto/Light/Dark FOUC-prevention `<head>` script, and sections: `#top` (Hero), `#music` (Audio Deck + Shows), `#tervotunes` (Cycling Repertoire Cloud), `#research` (Deep Research Notebooks), `#photos` (Gallery + Lightbox), `#about` (Bio + `#contact` Google Forms hub), plus Article Reader and Photo Lightbox modals.
+- `index.html`: Single-page layout with sticky header, Auto/Light/Dark FOUC-prevention `<head>` script, and sections: `#top` (Hero), `#music` (Audio Deck + Shows), `#tervotunes` (Repertoire Knowledge Web), `#research` (Deep Research Notebooks), `#photos` (Gallery + Lightbox), `#about` (Bio + `#contact` Google Forms hub), plus Article Reader and Photo Lightbox modals.
 - `css/styles.css`: Design tokens (`--bg`, `--ink`, `--accent`, `--slate`) for Editorial Daylight (`[data-theme="light"]`) and Studio Dark (`[data-theme="dark"]`), plus component and prose styles.
 - `js/app.js`: Main UI controller (Auto/Light/Dark theme switcher, scrollspy, HTML5 audio player, shows tabs + `.ics` export, dynamic notebook/tag/search filtering, article reader modal with TOC, gallery + keyboard lightbox, Google Forms tabs/embeds).
 - `js/data.js`: Static site data (recordings, upcoming/recent shows, photo gallery metadata, Google Forms & Google Calendar URLs).
 - `js/markdown.js`: Zero-dependency Markdown renderer (`window.BT_MARKDOWN`). Supports headings with TOC extraction, fenced code blocks with copy button, tables, lists, blockquotes, regular links, and inline superscript citation links (`[^N](https://...)`).
-- `js/tervotunes.js` & `js/tervotunes-data.js`: Cycling wordcloud bubble with 4 category pills (`Know`, `Recent`, `Shedding`, `Rehearsal`) and Pause/Play control backed by a static `[title, status]` snapshot.
+- `js/tervotunes.js` & `js/tervotunes-data.js`: Obsidian-style knowledge web on `<canvas>` (zero-dependency force layout). Tunes link to their category hub (`Know`, `Recent`, `Shedding`, `Rehearsal`) and to tunes sharing an artist, album, or title word. Category pills, Pause/Play, and a search over title, artist and album. Backed by a static `[title, status, artist, album]` snapshot.
+- `scripts/import-tervotunes.mjs`: Regenerates `js/tervotunes-data.js` and `content/tervotunes.json` from a TervoTunes CSV export, keeping only Title, Status, Artist and Album (lyrics, chords, notes and links are dropped).
 - `content/posts/*.md`: Source Markdown entries with YAML frontmatter (`title`, `slug`, `date`, `domain`: `Music` | `Tech & AI` | `More Ideas`, `format`: `article` | `slides` | `audio` | `video`, `notebook`, `tags`, `summary`, `sourceCount`, `slidesDir`, `slideCount`, `slideExt`, `embedUrl`, `mediaUrl`, `duration`, `order`, `author`).
 - `content/posts/index.json` & `js/posts-bundle.js`: **Auto-generated** lightweight metadata manifest (`scripts/build-posts.mjs`). Do not hand-edit. Full Markdown bodies are fetched on demand when opening an item.
 - `scripts/import-notebook.mjs`: Imports a Gemini NotebookLM `.zip`, folder, or single `.md` file into `content/posts/`, links `[cite: N]` and `[N]` citations, converts LaTeX chord/math blocks to Unicode, strips em dashes, and runs `build-posts.mjs`.
@@ -54,6 +55,11 @@ python3 scripts/import-slides.py \
   --tags "vibe-coding,slides"
 ```
 
+### Refresh the TervoTunes Repertoire Snapshot
+```bash
+node scripts/import-tervotunes.mjs --input "/path/to/TervoTunes - Tunes.csv"
+```
+
 ### Rebuild Posts After Editing Markdown
 ```bash
 node scripts/build-posts.mjs
@@ -61,7 +67,7 @@ node scripts/build-posts.mjs
 
 ### Verify Before Pushing
 ```bash
-node --check js/app.js js/data.js js/markdown.js js/posts-bundle.js js/tervotunes.js js/tervotunes-data.js scripts/build-posts.mjs scripts/import-notebook.mjs
+node --check js/app.js js/data.js js/markdown.js js/posts-bundle.js js/tervotunes.js js/tervotunes-data.js scripts/build-posts.mjs scripts/import-notebook.mjs scripts/import-tervotunes.mjs
 rg -n $'\u2014|&mdash;|mailto:|drive\\.google\\.com' index.html css/ js/ content/ README.md CLAUDE.md
 ```
 Note: `js/markdown.js` allows `mailto:` inside its generic URL regex; no actual `mailto:` links should appear in HTML or content.
