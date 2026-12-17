@@ -1620,6 +1620,132 @@
     return partial;
   }
 
+  const SONG_SUGGEST_LIMIT = 6;
+  const TT_STATUS_VARS = {
+    Know: "--tt-know",
+    Recent: "--tt-recent",
+    Shedding: "--tt-shedding",
+    Rehearsal: "--tt-rehearsal",
+    Backlog: "--tt-backlog",
+  };
+
+  // Titles that start with what was typed come first, then titles with a
+  // later word that starts with it. Each title appears once.
+  function findTervoTunesSuggestions(query) {
+    const q = normalizeSongText(query).replace(/^the /, "");
+    const snap = window.BT_TERVOTUNES_SNAPSHOT;
+    if (q.length < 2 || !snap || !Array.isArray(snap.tunes)) return [];
+    if (["the", "and", "you", "for"].includes(q)) return [];
+    const starts = [];
+    const words = [];
+    const seen = new Set();
+    for (const [title, status, artist] of snap.tunes) {
+      const norm = normalizeSongText(title);
+      const core = norm.replace(/^the /, "");
+      if (seen.has(norm)) continue;
+      if (core.startsWith(q)) starts.push({ title, status, artist });
+      else if (q.length >= 3 && (" " + core).includes(" " + q)) words.push({ title, status, artist });
+      else continue;
+      seen.add(norm);
+    }
+    const byTitle = (a, b) => a.title.localeCompare(b.title);
+    return [...starts.sort(byTitle), ...words.sort(byTitle)].slice(0, SONG_SUGGEST_LIMIT);
+  }
+
+  function songStatusTag(status) {
+    const colorVar = TT_STATUS_VARS[status] || "--tt-backlog";
+    return `<span class="song-status" style="--song-status-color: var(${colorVar});"><span class="song-status-dot"></span>${MD.escapeHtml(status)}</span>`;
+  }
+
+  function closeSongSuggestions() {
+    const list = $("#cf-song-suggest");
+    const input = $("#cf-song-title");
+    if (list) {
+      list.hidden = true;
+      list.innerHTML = "";
+    }
+    if (input) {
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  /* Inline validation messages in the site's own style */
+  const CONTACT_ERROR_MESSAGES = {
+    "cf-name": { valueMissing: "Please add your name." },
+    "cf-email": {
+      valueMissing: "Please add your email so I can reply.",
+      typeMismatch: "That email address doesn't look quite right.",
+    },
+    "cf-song-title": { valueMissing: "Which song would you like to hear?" },
+    "cf-details": { valueMissing: "Please add a short message." },
+    "cf-preferred-date": { rangeUnderflow: "Please pick today or a later date." },
+  };
+
+  function contactErrorText(input) {
+    const v = input.validity;
+    const custom = CONTACT_ERROR_MESSAGES[input.id] || {};
+    for (const key of ["valueMissing", "typeMismatch", "rangeUnderflow", "badInput"]) {
+      if (v[key]) return custom[key] || (key === "valueMissing" ? "This one is required." : "Please check this field.");
+    }
+    return "Please check this field.";
+  }
+
+  function setFieldError(input, message) {
+    const fieldEl = input.closest(".field");
+    if (!fieldEl) return;
+    const errId = `${input.id}-error`;
+    let errEl = document.getElementById(errId);
+    const described = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== errId);
+    if (message) {
+      if (!errEl) {
+        errEl = document.createElement("p");
+        errEl.className = "field-error";
+        errEl.id = errId;
+        fieldEl.appendChild(errEl);
+      }
+      errEl.textContent = message;
+      described.push(errId);
+      input.setAttribute("aria-invalid", "true");
+      fieldEl.classList.add("is-invalid");
+    } else {
+      if (errEl) errEl.remove();
+      input.removeAttribute("aria-invalid");
+      fieldEl.classList.remove("is-invalid");
+    }
+    if (described.length) input.setAttribute("aria-describedby", described.join(" "));
+    else input.removeAttribute("aria-describedby");
+  }
+
+  function clearContactErrors() {
+    $$("#unified-contact-form input, #unified-contact-form select, #unified-contact-form textarea").forEach((input) => {
+      if (input.id && input.hasAttribute("aria-invalid")) setFieldError(input, "");
+    });
+  }
+
+  // Returns true when every enabled field is valid; otherwise shows inline
+  // messages and moves focus to the first problem.
+  function validateContactForm(form) {
+    let first = null;
+    $$("input, select, textarea", form).forEach((input) => {
+      if (input.disabled || !input.id || input.id === "cf-website") return;
+      if (input.checkValidity()) {
+        setFieldError(input, "");
+      } else {
+        setFieldError(input, contactErrorText(input));
+        if (!first) first = input;
+      }
+    });
+    if (first) first.focus();
+    return !first;
+  }
+
+  function todayIso() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
   function showContactForm() {
     const form = $("#unified-contact-form");
     const success = $("#cf-success");
@@ -1655,6 +1781,8 @@
       const active = btn.dataset.contactTab === normalized;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.tabIndex = active ? 0 : -1;
+      if (active) $("#contact-tabpanel")?.setAttribute("aria-labelledby", btn.id);
     });
 
     const descEl = $("#contact-form-desc");
@@ -1703,6 +1831,13 @@
     if (nameOpt) nameOpt.hidden = cfg.nameRequired;
     if (emailOpt) emailOpt.hidden = cfg.emailRequired;
 
+    $$("#unified-contact-form .field").forEach((fieldEl) => {
+      const input = fieldEl.querySelector("input, select, textarea");
+      fieldEl.classList.toggle("is-required", Boolean(input && input.required && !input.disabled));
+    });
+    clearContactErrors();
+    closeSongSuggestions();
+
     const submitBtn = $("#cf-submit-btn");
     if (submitBtn) submitBtn.textContent = cfg.submitLabel;
 
@@ -1734,31 +1869,168 @@
     });
 
     const songTitleInput = $("#cf-song-title");
+    const songArtistInput = $("#cf-song-artist");
     const songMatchHint = $("#cf-song-match");
-    if (songTitleInput && songMatchHint) {
-      songTitleInput.addEventListener("input", () => {
-        const match = findTervoTunesMatch(songTitleInput.value);
-        if (!match) {
-          songMatchHint.hidden = true;
-          songMatchHint.textContent = "";
+    const songSuggest = $("#cf-song-suggest");
+
+    const renderSongHint = () => {
+      if (!songTitleInput || !songMatchHint) return;
+      const match = findTervoTunesMatch(songTitleInput.value);
+      if (!match) {
+        songMatchHint.hidden = true;
+        songMatchHint.innerHTML = "";
+        return;
+      }
+      const artistPart = match.artist ? ` by ${match.artist}` : "";
+      const tune = `"${match.title}"${artistPart}`;
+      const lead = match.exact ? "" : `Do you mean ${tune}? `;
+      const subject = match.exact ? tune : "It";
+      let note = "";
+      if (match.status === "Know" || match.status === "Recent") {
+        note = `${lead}${subject} is already in my repertoire. Request it anyway and I'll try to work it into a show.`;
+      } else if (match.status === "Shedding" || match.status === "Rehearsal") {
+        note = `${lead}${subject} is one I'm working on right now. Your request counts as a vote.`;
+      } else {
+        note = `${lead}${subject} is already on my list to learn. Your request helps bump it up.`;
+      }
+      const cardBtn = window.BT_TERVOTUNES
+        ? `<button type="button" class="song-card-link" data-song-card="${MD.escapeHtml(match.title)}" data-song-status="${MD.escapeHtml(match.status)}">See its song card →</button>`
+        : "";
+      songMatchHint.innerHTML = `${songStatusTag(match.status)} <span class="song-match-text">${MD.escapeHtml(note)}</span> ${cardBtn}`;
+      songMatchHint.hidden = false;
+    };
+
+    if (songTitleInput && songSuggest) {
+      let suggestions = [];
+      let activeIdx = -1;
+
+      const setActive = (idx) => {
+        activeIdx = idx;
+        $$(".song-suggest-option", songSuggest).forEach((li, i) => {
+          const on = i === idx;
+          li.classList.toggle("is-active", on);
+          li.setAttribute("aria-selected", on ? "true" : "false");
+          if (on) li.scrollIntoView({ block: "nearest" });
+        });
+        if (idx >= 0) songTitleInput.setAttribute("aria-activedescendant", `cf-song-opt-${idx}`);
+        else songTitleInput.removeAttribute("aria-activedescendant");
+      };
+
+      const renderSuggestions = () => {
+        suggestions = findTervoTunesSuggestions(songTitleInput.value);
+        const exactOnly =
+          suggestions.length === 1 && normalizeSongText(suggestions[0].title) === normalizeSongText(songTitleInput.value);
+        if (!suggestions.length || exactOnly) {
+          closeSongSuggestions();
+          activeIdx = -1;
           return;
         }
-        const artistPart = match.artist ? ` by ${match.artist}` : "";
-        const tune = `"${match.title}"${artistPart}`;
-        const lead = match.exact ? "" : `Do you mean ${tune}? `;
-        const subject = match.exact ? tune : "It";
-        let note = "";
-        if (match.status === "Know" || match.status === "Recent") {
-          note = `${lead}${subject} is already in my repertoire. Request it anyway and I'll try to work it into a show.`;
-        } else if (match.status === "Shedding" || match.status === "Rehearsal") {
-          note = `${lead}${subject} is one I'm working on right now. Your request counts as a vote.`;
-        } else {
-          note = `${lead}${subject} is already on my list to learn. Your request helps bump it up.`;
+        songSuggest.innerHTML = suggestions
+          .map(
+            (sug, i) => `<li class="song-suggest-option" id="cf-song-opt-${i}" role="option" aria-selected="false" data-song-idx="${i}">
+              <span class="song-suggest-main"><span class="song-suggest-title">${MD.escapeHtml(sug.title)}</span>${
+                sug.artist ? `<span class="song-suggest-artist">${MD.escapeHtml(sug.artist)}</span>` : ""
+              }</span>
+              ${songStatusTag(sug.status)}
+            </li>`
+          )
+          .join("");
+        songSuggest.hidden = false;
+        songTitleInput.setAttribute("aria-expanded", "true");
+        activeIdx = -1;
+        songTitleInput.removeAttribute("aria-activedescendant");
+      };
+
+      const choose = (idx) => {
+        const sug = suggestions[idx];
+        if (!sug) return;
+        songTitleInput.value = sug.title;
+        if (songArtistInput && !songArtistInput.value.trim() && sug.artist) songArtistInput.value = sug.artist;
+        closeSongSuggestions();
+        activeIdx = -1;
+        setFieldError(songTitleInput, "");
+        renderSongHint();
+      };
+
+      songTitleInput.addEventListener("input", () => {
+        renderSuggestions();
+        renderSongHint();
+        if (songTitleInput.hasAttribute("aria-invalid") && songTitleInput.value.trim()) setFieldError(songTitleInput, "");
+      });
+
+      songTitleInput.addEventListener("keydown", (e) => {
+        const open = !songSuggest.hidden && suggestions.length;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (!open) renderSuggestions();
+          if (suggestions.length && !songSuggest.hidden) setActive((activeIdx + 1) % suggestions.length);
+        } else if (e.key === "ArrowUp" && open) {
+          e.preventDefault();
+          setActive(activeIdx <= 0 ? suggestions.length - 1 : activeIdx - 1);
+        } else if (e.key === "Enter" && open && activeIdx >= 0) {
+          e.preventDefault();
+          choose(activeIdx);
+        } else if (e.key === "Escape" && open) {
+          e.preventDefault();
+          closeSongSuggestions();
+          activeIdx = -1;
         }
-        songMatchHint.textContent = note;
-        songMatchHint.hidden = false;
+      });
+
+      // mousedown keeps focus in the input so blur doesn't close the list first
+      songSuggest.addEventListener("mousedown", (e) => {
+        const li = e.target.closest("[data-song-idx]");
+        if (!li) return;
+        e.preventDefault();
+        choose(Number(li.dataset.songIdx));
+      });
+
+      songTitleInput.addEventListener("blur", () => {
+        setTimeout(closeSongSuggestions, 120);
       });
     }
+
+    if (songMatchHint) {
+      songMatchHint.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-song-card]");
+        if (btn && window.BT_TERVOTUNES) window.BT_TERVOTUNES.openSong(btn.dataset.songCard, btn.dataset.songStatus);
+      });
+    }
+
+    // Tabs: arrow keys, Home and End move between them (WAI-ARIA tabs pattern)
+    const tabs = $$("[data-contact-tab]");
+    tabs.forEach((btn, i) => {
+      btn.addEventListener("keydown", (e) => {
+        let next = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (i + 1) % tabs.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        setContactMode(tabs[next].dataset.contactTab);
+        tabs[next].focus();
+      });
+    });
+
+    // Preferred Date: no past dates
+    const dateInput = $("#cf-preferred-date");
+    if (dateInput) {
+      dateInput.min = todayIso();
+      dateInput.addEventListener("focus", () => {
+        dateInput.min = todayIso();
+      });
+    }
+
+    // Clear a field's message as soon as it is fixed
+    $$("#unified-contact-form input, #unified-contact-form select, #unified-contact-form textarea").forEach((input) => {
+      if (input.id === "cf-song-title") return;
+      const recheck = () => {
+        if (input.hasAttribute("aria-invalid") && input.checkValidity()) setFieldError(input, "");
+      };
+      input.addEventListener("input", recheck);
+      input.addEventListener("change", recheck);
+    });
 
     const form = $("#unified-contact-form");
     const statusEl = $("#cf-status");
@@ -1780,7 +2052,8 @@
           return;
         }
 
-        if (!form.reportValidity()) {
+        if (dateInput) dateInput.min = todayIso();
+        if (!validateContactForm(form)) {
           return;
         }
 

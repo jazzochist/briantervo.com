@@ -850,6 +850,20 @@
     buildGraph();
     state.lastCycle = performance.now();
     start();
+
+    // Lets other parts of the page (the song request form) open a song card.
+    window.BT_TERVOTUNES = {
+      openSong(title, status) {
+        const want = String(title || "").toLowerCase();
+        const wantStatus = String(status || "").toLowerCase();
+        let i = tunes.findIndex((t) => t.title.toLowerCase() === want && CATEGORIES[t.cat].key.toLowerCase() === wantStatus);
+        if (i < 0) i = tunes.findIndex((t) => t.title.toLowerCase() === want);
+        if (i < 0) return false;
+        $("#tt-stage")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        openSong(i);
+        return true;
+      },
+    };
   }
 
   document.addEventListener("DOMContentLoaded", init);
