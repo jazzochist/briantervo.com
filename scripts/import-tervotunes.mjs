@@ -6,7 +6,7 @@
  *   node scripts/import-tervotunes.mjs --input "/path/to/TervoTunes - Tunes.csv"
  *
  * Keeps only Title, Status, Artist and Album for tunes whose Status is Know,
- * Recent, Shedding, Rehearsal, New or Backlog. Every other column (lyrics, chords, notes,
+ * Recent, Shedding, Rehearsal or Backlog (New counts as Backlog). Every other column (lyrics, chords, notes,
  * links) is dropped so nothing private or copyrighted lands in this public repo.
  *
  * Writes:
@@ -19,7 +19,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const STATUSES = ["Know", "Recent", "Shedding", "Rehearsal", "New", "Backlog"];
+const STATUSES = ["Know", "Recent", "Shedding", "Rehearsal", "Backlog"];
+// Statuses folded into another one on import (New tunes live in the Backlog).
+const ALIASES = { new: "Backlog" };
 
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`);
@@ -86,7 +88,8 @@ const seen = new Set();
 const tunes = [];
 for (const r of rows) {
   const title = clean(r[iTitle]);
-  const status = STATUSES.find((s) => s.toLowerCase() === clean(r[iStatus]).toLowerCase());
+  const raw = clean(r[iStatus]).toLowerCase();
+  const status = ALIASES[raw] || STATUSES.find((s) => s.toLowerCase() === raw);
   if (!title || !status) continue;
   const key = `${title.toLowerCase()}|${status}`;
   if (seen.has(key)) continue;

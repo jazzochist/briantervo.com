@@ -21,7 +21,6 @@
     { key: "Recent", colorVar: "--tt-recent", spot: [0.4, 0.28] },
     { key: "Shedding", colorVar: "--tt-shedding", spot: [-0.22, 0.42] },
     { key: "Rehearsal", colorVar: "--tt-rehearsal", spot: [-0.46, -0.12] },
-    { key: "New", colorVar: "--tt-new", spot: [-0.5, 0.24], alwaysLabel: true },
     { key: "Backlog", colorVar: "--tt-backlog", background: true },
   ];
   const CATEGORY_CYCLE_MS = 14000;
@@ -314,7 +313,7 @@
     if (live.length >= max) live[0].on = false;
     const pool = [];
     for (let i = 0; i < tunes.length; i++) {
-      if (isBg(tunes[i].cat) || CATEGORIES[tunes[i].cat].alwaysLabel) continue;
+      if (isBg(tunes[i].cat)) continue;
       if ((state.focus < 0 || tunes[i].cat === state.focus) && !state.spot.some((s) => s.i === i)) pool.push(i);
     }
     if (pool.length) state.spot.push({ i: pool[(Math.random() * pool.length) | 0], a: 0, on: true });
@@ -438,10 +437,6 @@
     } else {
       for (const sp of state.spot) labels.set(sp.i, sp.a);
     }
-    // Small categories (New) keep every title on screen.
-    tunes.forEach((t, i) => {
-      if (CATEGORIES[t.cat].alwaysLabel) labels.set(i, isDimmed(i) ? 0.25 : 1);
-    });
     if (hv >= HUBS) {
       labels.set(hv - HUBS, 1);
       for (const k of near) if (k >= HUBS) labels.set(k - HUBS, Math.max(labels.get(k - HUBS) || 0, 0.95));
