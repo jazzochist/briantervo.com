@@ -37,7 +37,7 @@
     rel="stylesheet"
   />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b5ea8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='32' font-weight='600' fill='%23faf8f5'%3EBT%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=20261217c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261217i" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -356,7 +356,7 @@
     </section>
 
     <!-- ====================================================================
-         TervoTunes Repertoire Cloud (Know · Recent · Shedding · Rehearsal)
+         TervoTunes Repertoire Web (Know · Recent · Shedding · Rehearsal)
          ==================================================================== -->
     <section class="section" id="tervotunes">
       <div class="container">
@@ -365,23 +365,32 @@
             <p class="kicker">TervoTunes · Repertoire</p>
             <h2 class="section-title">What I'm Playing &amp; Shedding</h2>
             <p class="section-lead">
-              A glimpse at tunes across my book, cycling through what's stage-ready, in recent rotation, in the practice room, and on the rehearsal stand.
+              My whole book as a living web: every tune links to what's stage-ready, in recent rotation, in the practice room, or on the rehearsal stand, and tunes by the same artist link to each other. The faint cloud behind it all is my backlog.
             </p>
           </div>
         </div>
 
         <div class="tt-stage" id="tt-stage">
           <div class="tt-stage-bar">
-            <div class="tt-cat-pills" id="tt-cat-pills" role="tablist" aria-label="Repertoire categories"></div>
-            <button type="button" class="tt-pause-pill" id="tt-pause-btn" aria-pressed="false" title="Pause or resume cycling">
-              <span class="tt-pause-icon" id="tt-pause-icon" aria-hidden="true">❚❚</span>
-              <span id="tt-pause-label">Pause</span>
-            </button>
+            <div class="tt-cat-pills" id="tt-cat-pills" role="group" aria-label="Filter repertoire by category"></div>
+            <div class="tt-tools">
+              <input type="search" class="tt-search" id="tt-search" placeholder="Find a tune" aria-label="Search tunes" autocomplete="off">
+              <button type="button" class="tt-pause-pill" id="tt-pause-btn" aria-pressed="false" title="Pause or resume the web">
+                <span class="tt-pause-icon" id="tt-pause-icon" aria-hidden="true">❚❚</span>
+                <span id="tt-pause-label">Pause</span>
+              </button>
+            </div>
           </div>
 
-          <article class="tt-bubble tt-bubble--stage" id="tt-stage-bubble" aria-live="polite">
-            <div class="tt-cloud" id="tt-stage-cloud"></div>
-          </article>
+          <div class="tt-graph" id="tt-graph">
+            <canvas class="tt-canvas" id="tt-canvas" role="img" aria-label="Repertoire web"></canvas>
+            <p class="tt-graph-hint" id="tt-hint">Click a song for its story, drag a dot, or hover to trace links. Faint dots are the backlog: search to find them.</p>
+            <p class="tt-search-count" id="tt-search-count" aria-live="polite"></p>
+            <aside class="tt-card" id="tt-card" role="dialog" aria-labelledby="tt-card-title" hidden>
+              <button type="button" class="tt-card-close" id="tt-card-close" aria-label="Close song card">✕</button>
+              <div class="tt-card-body" id="tt-card-body"></div>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -406,7 +415,7 @@
           <div class="nb-tabbar" id="domain-tabs" role="tablist" aria-label="Library categories"></div>
 
           <div class="nb-panel" role="tabpanel" aria-live="polite">
-            <!-- Toolbar: Notebook Selector + Search + Grid/List -->
+            <!-- Toolbar: Search + Grid/List -->
             <div class="nb-panel-head">
               <div class="nb-panel-meta">
                 <h3 class="nb-panel-title" id="nb-active-title">Music</h3>
@@ -414,7 +423,6 @@
               </div>
 
               <div class="nb-panel-tools">
-                <select id="nb-select" class="nb-select" aria-label="Filter by notebook or series"></select>
 
                 <div class="blog-search-wrap nb-search-wrap">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -435,16 +443,9 @@
 
                 <div class="segmented nb-view-toggle" role="group" aria-label="Layout view">
                   <button type="button" class="is-active" data-blog-view="grid" title="Compact card grid">Grid</button>
-                  <button type="button" data-blog-view="list" title="Compact list index">List</button>
+                  <button type="button" data-blog-view="list" title="Sortable table with notebook, format and genre">List</button>
                 </div>
               </div>
-            </div>
-
-            <!-- Filter Rows: Notebooks + Format -->
-            <div class="nb-collections-strip" id="notebook-chips" aria-label="Filter by notebook"></div>
-
-            <div class="nb-subbar" id="nb-format-bar">
-              <div class="nb-formats" id="format-pills" role="group" aria-label="Filter by format"></div>
             </div>
 
             <div class="nb-cross-hint" id="nb-cross-hint" hidden></div>
@@ -729,11 +730,11 @@
   </div>
 
   <!-- Scripts (Zero External JS Dependencies) -->
-  <script src="js/data.js?v=20261217c"></script>
-  <script src="js/markdown.js?v=20261217c"></script>
-  <script src="js/posts-bundle.js?v=20261217c"></script>
-  <script src="js/tervotunes-data.js?v=20261217c"></script>
-  <script src="js/app.js?v=20261217c"></script>
-  <script src="js/tervotunes.js?v=20261217c"></script>
+  <script src="js/data.js?v=20261217i"></script>
+  <script src="js/markdown.js?v=20261217i"></script>
+  <script src="js/posts-bundle.js?v=20261217i"></script>
+  <script src="js/tervotunes-data.js?v=20261217i"></script>
+  <script src="js/app.js?v=20261217i"></script>
+  <script src="js/tervotunes.js?v=20261217i"></script>
 </body>
 </html>

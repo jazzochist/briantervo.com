@@ -1,317 +1,855 @@
 /**
- * TervoTunes Repertoire Cloud for briantervo.com
+ * TervoTunes Repertoire Web for briantervo.com
  *
- * Four smaller category bubbles (Know, Recent, Shedding, Rehearsal) + a Pause
- * button sit above one larger wordcloud bubble that smoothly cycles across
- * categories and dissolves tune titles across the cloud with exhaust-before-repeat variety.
+ * An Obsidian-style knowledge graph of the repertoire snapshot: every tune links
+ * to its category hub (Know, Recent, Shedding, Rehearsal), and tunes that share
+ * an artist, an album, or a distinctive word in the title link to each other.
+ * A sixth category, Backlog, sits behind the web as a faint cloud: it has no
+ * pill, can't be hovered or dragged, and only comes forward through search.
+ * Zero dependencies: a small force simulation drawn on a <canvas>.
+ *
+ * Snapshot rows may be [title, status] or [title, status, artist, album, year]
+ * (objects with the same keys also work). Search matches title, artist and album.
+ * Clicking a tune (dot or label) opens a song card with its facts, fetched on
+ * demand from content/tervotunes-facts.json; Artist and Album list related tunes.
  */
 
 (function () {
   const SNAPSHOT = window.BT_TERVOTUNES_SNAPSHOT || { tunes: [] };
 
   const CATEGORIES = [
-    { key: "Know", label: "Know", colorVar: "--tt-know", slots: 20 },
-    { key: "Recent", label: "Recent", colorVar: "--tt-recent", slots: 18 },
-    { key: "Shedding", label: "Shedding", colorVar: "--tt-shedding", slots: 16 },
-    { key: "Rehearsal", label: "Rehearsal", colorVar: "--tt-rehearsal", slots: 6 },
+    // spot: where the hub is anchored, as a fraction of the frame (x east, y south).
+    { key: "Know", colorVar: "--tt-know", spot: [0.05, -0.2] },
+    { key: "Recent", colorVar: "--tt-recent", spot: [0.4, 0.28] },
+    { key: "Shedding", colorVar: "--tt-shedding", spot: [-0.22, 0.42] },
+    { key: "Rehearsal", colorVar: "--tt-rehearsal", spot: [-0.46, -0.12] },
+    { key: "Backlog", colorVar: "--tt-backlog", background: true },
   ];
-
-  const SLOT_STYLES = [
-    "tt-word--xl tt-word--serif",
-    "tt-word--sm",
-    "tt-word--lg tt-word--italic",
-    "tt-word--md",
-    "tt-word--sm tt-word--muted",
-    "tt-word--xl tt-word--serif",
-    "tt-word--md tt-word--italic",
-    "tt-word--lg",
-    "tt-word--sm",
-    "tt-word--lg tt-word--serif",
-    "tt-word--md tt-word--muted",
-    "tt-word--sm tt-word--italic",
-    "tt-word--xl",
-    "tt-word--md",
-    "tt-word--sm tt-word--muted",
-    "tt-word--lg tt-word--italic",
-  ];
-
-  const CATEGORY_CYCLE_MS = 15000;
-  const WORD_ROTATE_MS = 1850;
-  const CLOUD_SWAP_MS = 680;
-  const WORD_FADE_MS = 750;
-  const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.key.toLowerCase(), c.key]));
-
-  const state = {
-    groups: { Know: [], Recent: [], Shedding: [], Rehearsal: [] },
-    queues: { Know: [], Recent: [], Shedding: [], Rehearsal: [] },
-    lastBatch: { Know: new Set(), Recent: new Set(), Shedding: new Set(), Rehearsal: new Set() },
-    activeIdx: 0,
-    visible: [],
-    slotEls: [],
-    slotOrder: [],
-    fadingSlots: new Set(),
-    isSwapping: false,
-    paused: false,
-    hovered: false,
-    catTimer: null,
-    wordTimer: null,
-    swapTimer: null,
-  };
+  const CATEGORY_CYCLE_MS = 14000;
+  const SPOT_SWAP_MS = 1700;
+  const MAX_MATCH_LABELS = 24;
+  const FACTS_URL = "content/tervotunes-facts.json";
+  const CLICK_SLOP = 5;
+  const STOPWORDS = new Set(
+    "that this with your from have what when will into them they been dont cant just like more than then there their where about over were wont youre aint gonna wanna also some only very".split(" ")
+  );
 
   const $ = (sel, root = document) => root.querySelector(sel);
+  const field = (item, idx, key) => String((Array.isArray(item) ? item[idx] : item && item[key]) || "").trim();
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function shuffle(arr) {
-    const out = arr.slice();
-    for (let i = out.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [out[i], out[j]] = [out[j], out[i]];
+  function loadTunes(raw) {
+    const out = [];
+    const seen = new Set();
+    for (const item of raw || []) {
+      const title = field(item, 0, "title");
+      const status = field(item, 1, "status").toLowerCase();
+      const cat = CATEGORIES.findIndex((c) => c.key.toLowerCase() === status);
+      if (!title || cat < 0) continue;
+      const key = `${title.toLowerCase()}|${cat}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const artist = field(item, 2, "artist");
+      const album = field(item, 3, "album");
+      const year = field(item, 4, "year");
+      out.push({ title, cat, artist, album, year, hay: [title, artist, album].join(" \n ").toLowerCase() });
     }
     return out;
   }
 
-  function nextFramePair(fn) {
-    requestAnimationFrame(() => requestAnimationFrame(fn));
+  function titleWords(title) {
+    return (title.toLowerCase().replace(/[’']/g, "").match(/[a-z]+/g) || []).filter(
+      (w) => w.length >= 4 && !STOPWORDS.has(w)
+    );
   }
 
-  function bucketTunes(rawList) {
-    const seen = { Know: new Set(), Recent: new Set(), Shedding: new Set(), Rehearsal: new Set() };
-    const buckets = { Know: [], Recent: [], Shedding: [], Rehearsal: [] };
+  const tunes = loadTunes(SNAPSHOT.tunes);
+  const counts = CATEGORIES.map((_, c) => tunes.filter((t) => t.cat === c).length);
+  const hasArtists = tunes.some((t) => t.artist || t.album);
+  const HUBS = CATEGORIES.length;
+  const BACKLOG = CATEGORIES.findIndex((c) => c.background);
+  const MAIN_CATS = CATEGORIES.length - (BACKLOG >= 0 ? 1 : 0);
+  const isBg = (cat) => cat === BACKLOG;
+  const mainCount = tunes.filter((t) => !isBg(t.cat)).length;
 
-    for (const item of rawList || []) {
-      const title = Array.isArray(item) ? String(item[0] || "").trim() : String(item?.title || "").trim();
-      const status = Array.isArray(item) ? String(item[1] || "").trim() : String(item?.status || "").trim();
-      const canonical = CATEGORY_MAP[status.toLowerCase()];
-      if (!title || !canonical) continue;
-      if (!seen[canonical].has(title.toLowerCase())) {
-        seen[canonical].add(title.toLowerCase());
-        buckets[canonical].push(title);
+  const state = {
+    focus: -1,
+    paused: false,
+    matches: null,
+    hover: -1,
+    pinned: false,
+    pointerInside: false,
+    visible: true,
+    spot: [],
+    lastSpot: 0,
+    lastCycle: 0,
+    clock: 0,
+    raf: 0,
+    last: 0,
+    labelBoxes: [],
+    selected: -1,
+    cardOpen: false,
+    group: null,
+    downAt: null,
+  };
+
+  let canvas, ctx, W = 0, H = 0, dpr = 1;
+  const colors = { cat: [] };
+  const fonts = { sans: "sans-serif", serif: "serif" };
+
+  /* ---------- Graph ---------- */
+
+  const graph = { nodes: [], links: [], adj: [], alpha: 1, drag: -1, dragX: 0, dragY: 0, view: { s: 1, x: 0, y: 0, ready: false } };
+
+  // Connect each group as a chain so a big group adds a path, not a hairball.
+  function chainLinks(groups, opts) {
+    for (const list of groups.values()) {
+      if (list.length < 2 || list.length > opts.max) continue;
+      for (let k = 1; k < list.length; k++) {
+        graph.links.push({ a: list[k - 1] + HUBS, b: list[k] + HUBS, len: opts.len, k: opts.k, kind: opts.kind });
       }
     }
-    return buckets;
   }
 
-  function pullTitles(key, count, excludeSet = new Set()) {
-    const pool = state.groups[key] || [];
-    if (!pool.length) return [];
-    const target = Math.min(count, pool.length);
-    const chosen = [];
-    const chosenSet = new Set();
+  // World-space anchor for a hub: a wide frame spreads hubs sideways, a tall one stacks them.
+  function hubTarget(c) {
+    const [fx, fy] = CATEGORIES[c].spot || [0, 0];
+    const aspect = W && H ? W / H : 2;
+    const span = 560;
+    const sxw = aspect >= 1 ? span * Math.min(aspect, 2.2) * 0.5 : span * 0.5;
+    const syw = aspect >= 1 ? span * 0.5 : (span * 0.5) / Math.max(aspect, 0.45);
+    return [fx * sxw, fy * syw];
+  }
 
-    // First pass: respect excludeSet (never repeat currently visible or immediately previous batch)
-    let guard = 0;
-    while (chosen.length < target && guard < pool.length * 4) {
-      guard++;
-      if (!state.queues[key].length) {
-        state.queues[key] = shuffle(pool);
+  function buildGraph() {
+    const N = (graph.nodes = []);
+    CATEGORIES.forEach((_, c) => {
+      if (isBg(c)) {
+        N.push({ hub: true, bg: true, cat: c, x: 0, y: 0, vx: 0, vy: 0, r: 4, m: 40 });
+        return;
       }
-      const next = state.queues[key].pop();
-      if (!excludeSet.has(next) && !chosenSet.has(next)) {
-        chosen.push(next);
-        chosenSet.add(next);
+      const [tx, ty] = hubTarget(c);
+      N.push({ hub: true, cat: c, x: tx, y: ty, vx: 0, vy: 0, r: 9 + Math.sqrt(counts[c]) * 1.35, m: 10 });
+    });
+    tunes.forEach((t, i) => {
+      const hub = N[t.cat];
+      const bg = isBg(t.cat);
+      const a = Math.random() * Math.PI * 2;
+      const d = bg ? 120 + Math.random() * 260 : 40 + Math.random() * 90;
+      N.push({ i, cat: t.cat, bg, x: hub.x + Math.cos(a) * d, y: hub.y + Math.sin(a) * d, vx: 0, vy: 0, r: 3, m: 1, deg: 0 });
+    });
+
+    graph.links = tunes.map((t, i) =>
+      isBg(t.cat)
+        ? { a: t.cat, b: i + HUBS, len: 140 + Math.random() * 260, k: 0.15, kind: "hub" }
+        : { a: t.cat, b: i + HUBS, len: 50 + Math.random() * 55, k: 0.5, kind: "hub" }
+    );
+
+    const byArtist = new Map();
+    const byAlbum = new Map();
+    const byWord = new Map();
+    const add = (map, key, i) => {
+      if (!key) return;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(i);
+    };
+    tunes.forEach((t, i) => {
+      add(byArtist, t.artist.toLowerCase(), i);
+      add(byAlbum, t.album && t.artist ? `${t.album.toLowerCase()}|${t.artist.toLowerCase()}` : "", i);
+      for (const w of new Set(titleWords(t.title))) add(byWord, w, i);
+    });
+    chainLinks(byArtist, { max: 40, len: 46, k: 0.18, kind: "artist" });
+    chainLinks(byAlbum, { max: 40, len: 30, k: 0.1, kind: "album" });
+    chainLinks(byWord, { max: 7, len: 40, k: 0.12, kind: "word" });
+
+    graph.adj = N.map(() => new Set());
+    for (const l of graph.links) {
+      graph.adj[l.a].add(l.b);
+      graph.adj[l.b].add(l.a);
+      if (l.kind !== "hub") {
+        N[l.a].deg++;
+        N[l.b].deg++;
       }
     }
+    for (const n of N) if (!n.hub) n.r = n.bg ? 2 : 2.6 + Math.min(n.deg, 6) * 0.6;
+    // Draw the faint backlog layer first so the main web always sits on top.
+    for (const l of graph.links) l.bg = !!(N[l.a].bg || N[l.b].bg);
+    graph.links.sort((x, y) => Number(y.bg) - Number(x.bg));
 
-    // Fallback pass if pool is smaller than count + excludeSet (e.g. Shedding 34 vs 16*2)
-    if (chosen.length < target) {
-      for (const candidate of shuffle(pool)) {
-        if (chosen.length >= target) break;
-        if (!chosenSet.has(candidate)) {
-          chosen.push(candidate);
-          chosenSet.add(candidate);
+    for (let k = 0; k < 300; k++) simulate(0);
+    graph.alpha = 0.1;
+  }
+
+  function simulate(clock) {
+    const N = graph.nodes;
+    const a = graph.alpha;
+    const n = N.length;
+    const aspect = Math.max(0.45, Math.min(2.6, W / (H || 1)));
+
+    for (let i = 0; i < n; i++) {
+      const p = N[i];
+      for (let j = i + 1; j < n; j++) {
+        const q = N[j];
+        if (p.bg !== q.bg) continue; // the backlog cloud passes behind the web without pushing it
+        let dx = q.x - p.x;
+        let dy = q.y - p.y;
+        let d2 = dx * dx + dy * dy;
+        const hubs = p.hub && q.hub;
+        if (d2 > 45000 && !hubs) continue;
+        if (d2 < 0.01) {
+          dx = Math.random() - 0.5;
+          dy = Math.random() - 0.5;
+          d2 = 0.5;
+        }
+        const k = ((p.bg ? 30 : hubs ? 3000 : p.hub || q.hub ? 200 : 75) * a) / d2;
+        p.vx -= (dx * k) / p.m;
+        p.vy -= (dy * k) / p.m;
+        q.vx += (dx * k) / q.m;
+        q.vy += (dy * k) / q.m;
+        const d = Math.sqrt(d2);
+        const min = p.r + q.r + 2;
+        if (d < min) {
+          const c = ((min - d) / d) * 0.25;
+          p.x -= dx * c;
+          p.y -= dy * c;
+          q.x += dx * c;
+          q.y += dy * c;
         }
       }
     }
 
-    return chosen;
+    for (const l of graph.links) {
+      const A = N[l.a];
+      const B = N[l.b];
+      const dx = B.x - A.x;
+      const dy = B.y - A.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const k = ((d - l.len) / d) * a * l.k;
+      const wa = B.m / (A.m + B.m);
+      B.vx -= dx * k * (1 - wa);
+      B.vy -= dy * k * (1 - wa);
+      A.vx += dx * k * wa;
+      A.vy += dy * k * wa;
+    }
+
+    for (const p of N) {
+      p.vx -= ((p.x * 0.006) / aspect) * a;
+      p.vy -= p.y * 0.006 * aspect * 0.7 * a;
+      // Hubs spring toward their fixed spots so each category keeps its place.
+      if (p.hub && !p.bg) {
+        const [tx, ty] = hubTarget(p.cat);
+        p.vx += (tx - p.x) * 0.06;
+        p.vy += (ty - p.y) * 0.06;
+      }
+      if (clock && !p.hub) {
+        p.vx += Math.sin(clock * 0.0006 + p.i * 1.7) * 0.012;
+        p.vy += Math.cos(clock * 0.0005 + p.i * 2.3) * 0.012;
+      }
+      p.vx *= 0.6;
+      p.vy *= 0.6;
+      p.x += p.vx;
+      p.y += p.vy;
+    }
+
+    if (BACKLOG >= 0) {
+      const b = N[BACKLOG];
+      b.x = b.y = b.vx = b.vy = 0;
+    }
+
+    if (graph.drag >= 0) {
+      const d = N[graph.drag];
+      d.x = graph.dragX;
+      d.y = graph.dragY;
+      d.vx = d.vy = 0;
+    }
+    graph.alpha = Math.max(0.035, graph.alpha * 0.985);
   }
 
-  function nextRandomSlot() {
-    if (!state.slotEls.length) return -1;
-    if (!state.slotOrder.length) {
-      state.slotOrder = shuffle(state.slotEls.map((_, i) => i));
+  function fitView() {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of graph.nodes) {
+      if (p.bg) continue;
+      x0 = Math.min(x0, p.x - p.r);
+      y0 = Math.min(y0, p.y - p.r);
+      x1 = Math.max(x1, p.x + p.r);
+      y1 = Math.max(y1, p.y + p.r);
     }
-    for (let tries = 0; tries < state.slotOrder.length; tries++) {
-      const idx = state.slotOrder.pop();
-      if (!state.fadingSlots.has(idx)) return idx;
+    const pad = W < 600 ? 40 : 80;
+    const s = Math.min((W - pad) / (x1 - x0), (H - pad) / (y1 - y0), 2.4);
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const v = graph.view;
+    if (!v.ready) {
+      Object.assign(v, { s, x: cx, y: cy, ready: true });
+    } else if (graph.drag < 0) {
+      v.s += (s - v.s) * 0.04;
+      v.x += (cx - v.x) * 0.04;
+      v.y += (cy - v.y) * 0.04;
     }
-    return -1;
   }
+
+  const sx = (p) => (p.x - graph.view.x) * graph.view.s + W / 2;
+  const sy = (p) => (p.y - graph.view.y) * graph.view.s + H / 2;
+
+  function pick(mx, my) {
+    let best = -1;
+    let bestD = Infinity;
+    graph.nodes.forEach((p, k) => {
+      // Backlog stays in the background: no hover or drag unless a search surfaced it.
+      if (p.bg && !(state.matches && state.matches.has(p.i))) return;
+      const d = Math.hypot(sx(p) - mx, sy(p) - my);
+      const lim = Math.max(W < 600 ? 14 : 9, p.r * graph.view.s + 5);
+      if (d < lim && d < bestD) {
+        bestD = d;
+        best = k;
+      }
+    });
+    if (best < 0) {
+      // Labels are clickable too: last drawn sits on top.
+      for (let n = state.labelBoxes.length - 1; n >= 0; n--) {
+        const b = state.labelBoxes[n];
+        if (mx >= b.x - 2 && mx <= b.x + b.w + 2 && my >= b.y - 2 && my <= b.y + b.h + 2) return b.i + HUBS;
+      }
+    }
+    return best;
+  }
+
+  /* ---------- Labels ---------- */
+
+  const isDimmed = (i) => (state.focus >= 0 && tunes[i].cat !== state.focus) || (state.matches && !state.matches.has(i));
+
+  function tickSpotlight(now) {
+    const max = W < 600 ? 4 : 9;
+    for (const s of state.spot) {
+      if (state.focus >= 0 && tunes[s.i].cat !== state.focus) s.on = false;
+      s.a += ((s.on ? 1 : 0) - s.a) * 0.06;
+    }
+    state.spot = state.spot.filter((s) => s.on || s.a > 0.02);
+    if (state.paused) return;
+    const live = state.spot.filter((s) => s.on);
+    if (now - state.lastSpot < (live.length < max ? 260 : SPOT_SWAP_MS)) return;
+    state.lastSpot = now;
+    if (live.length >= max) live[0].on = false;
+    const pool = [];
+    for (let i = 0; i < tunes.length; i++) {
+      if (isBg(tunes[i].cat)) continue;
+      if ((state.focus < 0 || tunes[i].cat === state.focus) && !state.spot.some((s) => s.i === i)) pool.push(i);
+    }
+    if (pool.length) state.spot.push({ i: pool[(Math.random() * pool.length) | 0], a: 0, on: true });
+  }
+
+  function drawLabel(x, y, r, text, sub, alpha, strong, tuneIndex) {
+    ctx.globalAlpha = alpha;
+    ctx.font = `${strong ? 600 : 500} ${strong ? 14.5 : 12.5}px ${fonts.sans}`;
+    let w = ctx.measureText(text).width;
+    let subW = 0;
+    if (sub) {
+      ctx.font = `400 12px ${fonts.sans}`;
+      subW = ctx.measureText(sub).width;
+      w = Math.max(w, subW);
+    }
+    let tx = x + r + 6;
+    if (tx + w > W - 8) tx = x - r - 6 - w;
+    tx = Math.max(6, tx);
+    if (tuneIndex >= 0 && alpha > 0.3) state.labelBoxes.push({ i: tuneIndex, x: tx, y: y - 8, w, h: sub ? 30 : 16 });
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = colors.bg;
+    ctx.font = `${strong ? 600 : 500} ${strong ? 14.5 : 12.5}px ${fonts.sans}`;
+    ctx.strokeText(text, tx, y + 4);
+    ctx.fillStyle = colors.ink;
+    ctx.fillText(text, tx, y + 4);
+    if (sub) {
+      ctx.font = `400 12px ${fonts.sans}`;
+      ctx.strokeText(sub, tx, y + 20);
+      ctx.fillStyle = colors.muted;
+      ctx.fillText(sub, tx, y + 20);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  const subtitle = (t) => [t.artist, t.album].filter(Boolean).join(" · ");
+
+  /* ---------- Drawing ---------- */
+
+  function draw() {
+    const N = graph.nodes;
+    const s = graph.view.s;
+    const rScale = Math.min(s, 1.5);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const hv = state.hover;
+    const near = hv >= 0 ? graph.adj[hv] : null;
+    const dimNode = (k) => {
+      if (near) return !(k === hv || near.has(k));
+      const p = N[k];
+      return p.hub ? state.focus >= 0 && p.cat !== state.focus : isDimmed(p.i);
+    };
+
+    for (const l of graph.links) {
+      const A = N[l.a];
+      const B = N[l.b];
+      const lit = near && (l.a === hv || l.b === hv);
+      if (l.bg && !lit) {
+        if (l.kind === "hub" && state.matches) continue;
+        ctx.globalAlpha = state.matches || near ? 0.02 : 0.045;
+      } else {
+        const dim = near ? !lit : dimNode(l.a) || dimNode(l.b);
+        ctx.globalAlpha = lit ? 0.9 : dim ? 0.06 : l.kind === "hub" ? 0.28 : 0.5;
+      }
+      ctx.strokeStyle = l.kind === "hub" ? colors.cat[B.cat] : colors.muted;
+      ctx.lineWidth = lit ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(sx(A), sy(A));
+      ctx.lineTo(sx(B), sy(B));
+      ctx.stroke();
+    }
+
+    // Backlog cloud first and faint; a search match brings a backlog tune forward.
+    for (let k = HUBS; k < N.length; k++) {
+      const p = N[k];
+      if (!p.bg) continue;
+      const hit = state.matches && state.matches.has(p.i);
+      const linked = near && near.has(k);
+      ctx.globalAlpha = hit ? 1 : linked ? 0.75 : state.matches || near ? 0.1 : 0.28;
+      ctx.fillStyle = colors.cat[p.cat];
+      ctx.beginPath();
+      ctx.arc(sx(p), sy(p), hit ? 3.6 : Math.max(1.4, p.r * Math.min(s, 1.2)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let k = N.length - 1; k >= 0; k--) {
+      const p = N[k];
+      if (p.bg) continue;
+      const x = sx(p);
+      const y = sy(p);
+      const r = Math.max(1.6, p.r * rScale);
+      ctx.globalAlpha = dimNode(k) ? 0.16 : 1;
+      ctx.fillStyle = colors.cat[p.cat];
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      if (p.hub) {
+        ctx.strokeStyle = colors.bg;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      if (k === hv) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = colors.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Ring the tune whose card is open.
+    if (state.selected >= 0) {
+      const p = N[state.selected + HUBS];
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = colors.cat[p.cat];
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sx(p), sy(p), Math.max(p.r * rScale, 3) + 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    state.labelBoxes = [];
+    // Labels: rotating spotlight, search matches, and the hovered node's neighbors.
+    const labels = new Map();
+    if (state.matches) {
+      let n = 0;
+      for (const i of state.matches) {
+        if (n++ >= MAX_MATCH_LABELS) break;
+        labels.set(i, 1);
+      }
+    } else {
+      for (const sp of state.spot) labels.set(sp.i, sp.a);
+    }
+    if (state.selected >= 0) labels.set(state.selected, 1);
+    if (hv >= HUBS) {
+      labels.set(hv - HUBS, 1);
+      for (const k of near) if (k >= HUBS) labels.set(k - HUBS, Math.max(labels.get(k - HUBS) || 0, 0.95));
+    }
+    for (const [i, a] of labels) {
+      const p = N[i + HUBS];
+      const isHover = i + HUBS === hv;
+      const faded = hv >= 0 && !(isHover || near.has(i + HUBS));
+      const sub = isHover ? subtitle(tunes[i]) : isBg(tunes[i].cat) ? "Backlog" : "";
+      drawLabel(sx(p), sy(p), p.r * rScale, tunes[i].title, sub, a * (faded ? 0.15 : 1), isHover || i === state.selected, i);
+    }
+
+    ctx.textAlign = "center";
+    for (let c = 0; c < CATEGORIES.length; c++) {
+      if (isBg(c)) continue;
+      const p = N[c];
+      const x = sx(p);
+      const y = sy(p) - p.r * rScale - 9;
+      const text = `${CATEGORIES[c].key} · ${counts[c]}`;
+      ctx.globalAlpha = dimNode(c) ? 0.3 : 1;
+      ctx.font = `600 19px ${fonts.serif}`;
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = colors.bg;
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(text, x, y);
+    }
+    ctx.textAlign = "start";
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(now) {
+    state.raf = 0;
+    if (!state.visible) return;
+    const dt = Math.min(50, now - (state.last || now));
+    state.last = now;
+    if (!state.paused) state.clock += dt;
+    if (!state.paused && !state.pointerInside && !state.cardOpen && now - state.lastCycle > CATEGORY_CYCLE_MS) {
+      setFocus(state.focus >= MAIN_CATS - 1 ? -1 : state.focus + 1);
+    }
+    tickSpotlight(now);
+    if (W > 0) {
+      simulate(state.paused ? 0 : state.clock);
+      fitView();
+      draw();
+    }
+    state.raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (!state.raf && state.visible) {
+      state.last = 0;
+      state.raf = requestAnimationFrame(frame);
+    }
+  }
+
+  /* ---------- Theme ---------- */
+
+  function readColors() {
+    const probe = document.createElement("span");
+    probe.style.display = "none";
+    canvas.parentNode.appendChild(probe);
+    const read = (v) => {
+      probe.style.color = `var(${v})`;
+      return getComputedStyle(probe).color;
+    };
+    colors.cat = CATEGORIES.map((c) => read(c.colorVar));
+    colors.ink = read("--ink");
+    colors.muted = read("--ink-muted");
+    colors.bg = read("--bg-elevated");
+    probe.remove();
+    const rootStyle = getComputedStyle(document.documentElement);
+    fonts.sans = rootStyle.getPropertyValue("--font-sans").trim() || "sans-serif";
+    fonts.serif = rootStyle.getPropertyValue("--font-serif").trim() || "serif";
+  }
+
+  /* ---------- Controls ---------- */
 
   function renderPills() {
     const wrap = $("#tt-cat-pills");
     if (!wrap) return;
-    wrap.innerHTML = CATEGORIES.map((cat, idx) => {
-      const active = idx === state.activeIdx;
-      return `
-        <button
-          type="button"
-          class="tt-cat-pill ${active ? "is-active" : ""}"
-          data-tt-cat-idx="${idx}"
-          role="tab"
-          aria-selected="${active}"
-          style="--tt-pill-color: var(${cat.colorVar});"
-        >
-          <span class="tt-dot" style="background: var(${cat.colorVar});"></span>
-          <span>${escapeHtml(cat.label)}</span>
-        </button>
-      `;
-    }).join("");
-
-    wrap.querySelectorAll("[data-tt-cat-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.ttCatIdx);
-        if (idx !== state.activeIdx) {
-          switchCategory(idx, true);
-        }
-        restartCategoryTimer();
-      });
-    });
+    const items = [{ idx: -1, label: "All", count: mainCount }].concat(
+      CATEGORIES.map((c, idx) => ({ idx, label: c.key, count: counts[idx], colorVar: c.colorVar })).filter((it) => !isBg(it.idx))
+    );
+    wrap.innerHTML = items
+      .map((it) => {
+        const active = it.idx === state.focus;
+        const color = it.colorVar ? `var(${it.colorVar})` : "var(--ink-muted)";
+        return `<button type="button" class="tt-cat-pill ${active ? "is-active" : ""}" data-tt-focus="${it.idx}" aria-pressed="${active}" style="--tt-pill-color: ${color};">
+          <span class="tt-dot" style="background: ${color};"></span><span>${it.label}</span><span class="tt-pill-count">${it.count}</span>
+        </button>`;
+      })
+      .join("");
   }
 
-  function paintCloud(cat) {
-    const bubble = $("#tt-stage-bubble");
-    const cloud = $("#tt-stage-cloud");
-    if (!bubble || !cloud) return;
-
-    bubble.style.setProperty("--tt-bubble-color", `var(${cat.colorVar})`);
-    bubble.setAttribute("aria-label", `${cat.label} repertoire cloud`);
-
-    const titles = pullTitles(cat.key, cat.slots, state.lastBatch[cat.key]);
-    state.lastBatch[cat.key] = new Set(titles);
-    state.visible = titles.slice();
-    state.fadingSlots.clear();
-
-    const styleOffset = Math.floor(Math.random() * SLOT_STYLES.length);
-    cloud.innerHTML = titles.length
-      ? titles
-          .map((title, idx) => {
-            const cls = SLOT_STYLES[(idx + styleOffset) % SLOT_STYLES.length];
-            return `<span class="tt-word ${cls}" data-tt-slot="${idx}">${escapeHtml(title)}</span>`;
-          })
-          .join("")
-      : `<span class="tt-word tt-word--sm tt-word--muted">No tunes listed yet</span>`;
-
-    state.slotEls = Array.from(cloud.querySelectorAll("[data-tt-slot]"));
-    state.slotOrder = shuffle(state.slotEls.map((_, i) => i));
-  }
-
-  function switchCategory(idx, animate = true) {
-    const cloud = $("#tt-stage-cloud");
-    state.activeIdx = (idx + CATEGORIES.length) % CATEGORIES.length;
-    const cat = CATEGORIES[state.activeIdx];
+  function setFocus(idx) {
+    state.focus = idx;
+    state.lastCycle = performance.now();
     renderPills();
-
-    if (state.swapTimer) {
-      clearTimeout(state.swapTimer);
-      state.swapTimer = null;
-    }
-
-    if (!animate || !cloud) {
-      state.isSwapping = false;
-      paintCloud(cat);
-      return;
-    }
-
-    state.isSwapping = true;
-    cloud.classList.add("is-swapping");
-    state.swapTimer = setTimeout(() => {
-      paintCloud(cat);
-      nextFramePair(() => {
-        cloud.classList.remove("is-swapping");
-        state.isSwapping = false;
-      });
-      state.swapTimer = null;
-    }, CLOUD_SWAP_MS);
-  }
-
-  function rotateOneWord() {
-    if (state.paused || state.hovered || state.isSwapping || !state.slotEls.length) return;
-    const cat = CATEGORIES[state.activeIdx];
-    const pool = state.groups[cat.key] || [];
-    if (pool.length <= state.visible.length) return;
-
-    const slotIdx = nextRandomSlot();
-    if (slotIdx === -1) return;
-    const el = state.slotEls[slotIdx];
-    const [nextTitle] = pullTitles(cat.key, 1, new Set(state.visible));
-    if (!el || !nextTitle) return;
-
-    state.fadingSlots.add(slotIdx);
-    el.classList.add("is-fading");
-
-    setTimeout(() => {
-      if (state.slotEls[slotIdx] !== el) {
-        state.fadingSlots.delete(slotIdx);
-        return;
-      }
-      state.visible[slotIdx] = nextTitle;
-      state.lastBatch[cat.key].add(nextTitle);
-      el.textContent = nextTitle;
-      nextFramePair(() => {
-        el.classList.remove("is-fading");
-        state.fadingSlots.delete(slotIdx);
-      });
-    }, WORD_FADE_MS);
-  }
-
-  function restartCategoryTimer() {
-    if (state.catTimer) clearInterval(state.catTimer);
-    state.catTimer = setInterval(() => {
-      if (!state.paused && !state.hovered) {
-        switchCategory(state.activeIdx + 1, true);
-      }
-    }, CATEGORY_CYCLE_MS);
   }
 
   function updatePauseBtn() {
     const btn = $("#tt-pause-btn");
-    const icon = $("#tt-pause-icon");
-    const label = $("#tt-pause-label");
     if (!btn) return;
     btn.setAttribute("aria-pressed", String(state.paused));
+    const icon = $("#tt-pause-icon");
+    const label = $("#tt-pause-label");
     if (icon) icon.textContent = state.paused ? "▶" : "❚❚";
     if (label) label.textContent = state.paused ? "Play" : "Pause";
   }
 
+  function runSearch(value) {
+    state.group = null;
+    const q = value.trim().toLowerCase();
+    const out = $("#tt-search-count");
+    if (q.length < 2) {
+      state.matches = null;
+      if (out) out.textContent = "";
+      return;
+    }
+    const m = new Set();
+    tunes.forEach((t, i) => {
+      if (t.hay.includes(q)) m.add(i);
+    });
+    state.matches = m;
+    if (out) out.textContent = m.size ? `${m.size} ${m.size === 1 ? "match" : "matches"}` : "No matches";
+  }
+
+  function localPoint(e) {
+    const r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  function toWorld(mx, my) {
+    graph.dragX = (mx - W / 2) / graph.view.s + graph.view.x;
+    graph.dragY = (my - H / 2) / graph.view.s + graph.view.y;
+  }
+
+  function bindPointer() {
+    canvas.addEventListener("pointermove", (e) => {
+      const [x, y] = localPoint(e);
+      state.pointerInside = true;
+      toWorld(x, y);
+      if (graph.drag >= 0) {
+        graph.alpha = Math.max(graph.alpha, 0.2);
+      } else if (!state.pinned) {
+        state.hover = pick(x, y);
+      }
+      canvas.style.cursor = graph.drag >= 0 ? "grabbing" : state.hover >= 0 ? "pointer" : "grab";
+    });
+    canvas.addEventListener("pointerdown", (e) => {
+      const [x, y] = localPoint(e);
+      const k = pick(x, y);
+      state.downAt = { x, y, k };
+      state.hover = k;
+      state.pinned = e.pointerType !== "mouse" && k >= 0;
+      if (k >= 0) {
+        canvas.setPointerCapture(e.pointerId);
+        graph.drag = k;
+        graph.alpha = Math.max(graph.alpha, 0.35);
+        toWorld(x, y);
+      }
+    });
+    const release = () => {
+      graph.drag = -1;
+    };
+    canvas.addEventListener("pointerup", (e) => {
+      const [x, y] = localPoint(e);
+      const d = state.downAt;
+      state.downAt = null;
+      release();
+      // A press that barely moved is a click: open that tune's card.
+      if (d && d.k >= HUBS && Math.hypot(x - d.x, y - d.y) < CLICK_SLOP) openSong(d.k - HUBS);
+    });
+    canvas.addEventListener("pointercancel", release);
+    canvas.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") {
+        state.pointerInside = false;
+        state.hover = -1;
+      }
+    });
+  }
+
+  /* ---------- Song card ---------- */
+
+  let factsPromise = null;
+  function loadFacts() {
+    if (!factsPromise) {
+      factsPromise = fetch(FACTS_URL)
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
+    }
+    return factsPromise;
+  }
+
+  const esc = (str) =>
+    String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  function factsHtml(t, text) {
+    const paras = String(text || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+    // The sheet opens each entry with a "Title - Artist" heading line; the card already shows that.
+    if (paras.length > 1 && paras[0].length < t.title.length + t.artist.length + 12 && paras[0].toLowerCase().startsWith(t.title.slice(0, 6).toLowerCase())) {
+      paras.shift();
+    }
+    return paras
+      .map((para) => {
+        let html = esc(para).replace(/\*([^*\n]+)\*/g, "<em>$1</em>").replace(/\n/g, "<br>");
+        const milestone = html.match(/^Billboard Milestone:\s*/i);
+        if (milestone) return `<p class="tt-card-milestone"><strong>Billboard milestone</strong> ${html.slice(milestone[0].length)}</p>`;
+        return `<p>${html}</p>`;
+      })
+      .join("");
+  }
+
+  const sameArtist = (a, b) => a.artist && a.artist.toLowerCase() === b.artist.toLowerCase();
+  const sameAlbum = (a, b) => sameArtist(a, b) && a.album && a.album.toLowerCase() === b.album.toLowerCase();
+
+  function relatedSet(i, kind) {
+    const t = tunes[i];
+    const m = new Set();
+    tunes.forEach((u, j) => {
+      if (kind === "artist" ? sameArtist(t, u) : sameAlbum(t, u)) m.add(j);
+    });
+    return m;
+  }
+
+  function catTag(cat) {
+    return `<span class="tt-card-cat" style="--tt-pill-color: var(${CATEGORIES[cat].colorVar});"><span class="tt-dot" style="background: var(${CATEGORIES[cat].colorVar});"></span>${CATEGORIES[cat].key}</span>`;
+  }
+
+  function showCard(html) {
+    const card = $("#tt-card");
+    const body = $("#tt-card-body");
+    if (!card || !body) return;
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    card.hidden = false;
+    state.cardOpen = true;
+  }
+
+  function openSong(i) {
+    const t = tunes[i];
+    if (!t) return;
+    state.selected = i;
+    const artistCount = t.artist ? relatedSet(i, "artist").size : 0;
+    const albumCount = t.album ? relatedSet(i, "album").size : 0;
+    const link = (kind, label, count) =>
+      `<button type="button" class="tt-card-link" data-tt-related="${kind}" data-tt-index="${i}">${esc(label)}</button>` +
+      (count > 1 ? ` <span class="tt-card-count">${count} tunes</span>` : "");
+    const rows = [
+      t.artist ? `<dt>Artist</dt><dd>${link("artist", t.artist, artistCount)}</dd>` : "",
+      t.album ? `<dt>Album</dt><dd>${link("album", t.album, albumCount)}</dd>` : "",
+      t.year ? `<dt>Year</dt><dd>${esc(t.year)}</dd>` : "",
+    ].join("");
+    showCard(`
+      ${catTag(t.cat)}
+      <h3 class="tt-card-title" id="tt-card-title">${esc(t.title)}</h3>
+      ${rows ? `<dl class="tt-card-meta">${rows}</dl>` : ""}
+      <div class="tt-card-facts" id="tt-card-facts"><p class="tt-card-muted">Loading notes…</p></div>
+    `);
+    loadFacts().then((facts) => {
+      if (state.selected !== i) return;
+      const box = $("#tt-card-facts");
+      const text = facts[`${t.title}|${t.artist}`.toLowerCase()];
+      if (box) box.innerHTML = text ? factsHtml(t, text) : `<p class="tt-card-muted">No notes on this one yet.</p>`;
+    });
+  }
+
+  function openGroup(i, kind) {
+    const t = tunes[i];
+    const set = relatedSet(i, kind);
+    state.group = { set, from: i };
+    state.matches = set;
+    const out = $("#tt-search-count");
+    if (out) out.textContent = `${set.size} ${set.size === 1 ? "tune" : "tunes"}`;
+    const list = [...set]
+      .sort((a, b) => (tunes[a].year || "").localeCompare(tunes[b].year || "") || tunes[a].title.localeCompare(tunes[b].title))
+      .map(
+        (j) => `<li><button type="button" class="tt-card-song" data-tt-song="${j}"><span class="tt-dot" style="background: var(${CATEGORIES[tunes[j].cat].colorVar});"></span><span>${esc(tunes[j].title)}</span>${tunes[j].year ? `<small>${esc(tunes[j].year)}</small>` : ""}</button></li>`
+      )
+      .join("");
+    const heading = kind === "artist" ? esc(t.artist) : `<em>${esc(t.album)}</em>`;
+    const sub = kind === "artist" ? "Every tune by this artist in the book" : `${esc(t.artist)}${t.year ? ` · ${esc(t.year)}` : ""}`;
+    showCard(`
+      <button type="button" class="tt-card-back" data-tt-song="${i}">← ${esc(t.title)}</button>
+      <h3 class="tt-card-title" id="tt-card-title">${heading}</h3>
+      <p class="tt-card-sub">${sub}</p>
+      <ul class="tt-card-list">${list}</ul>
+    `);
+  }
+
+  function closeCard() {
+    const card = $("#tt-card");
+    if (card) card.hidden = true;
+    state.cardOpen = false;
+    state.selected = -1;
+    if (state.group) {
+      state.group = null;
+      runSearch($("#tt-search")?.value || "");
+    }
+    canvas.focus?.();
+  }
+
+  function bindCard() {
+    const card = $("#tt-card");
+    if (!card) return;
+    $("#tt-card-close")?.addEventListener("click", closeCard);
+    card.addEventListener("click", (e) => {
+      const rel = e.target.closest("[data-tt-related]");
+      if (rel) return openGroup(Number(rel.dataset.ttIndex), rel.dataset.ttRelated);
+      const song = e.target.closest("[data-tt-song]");
+      if (song) {
+        if (state.group) {
+          state.group = null;
+          runSearch($("#tt-search")?.value || "");
+        }
+        openSong(Number(song.dataset.ttSong));
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.cardOpen) closeCard();
+    });
+  }
+
   function init() {
-    if (!$("#tervotunes")) return;
+    canvas = $("#tt-canvas");
+    if (!canvas || !tunes.length) return;
+    ctx = canvas.getContext("2d");
 
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      state.paused = true;
-    }
+    const hint = $("#tt-hint");
+    if (hint && window.matchMedia?.("(pointer: coarse)").matches) hint.textContent = "Tap a song for its story, or drag a dot. Faint dots are the backlog: search to find them.";
 
-    state.groups = bucketTunes(SNAPSHOT.tunes);
-    switchCategory(0, false);
+    const search = $("#tt-search");
+    if (search && hasArtists) search.placeholder = "Find a tune, artist or album";
+    if (search) search.addEventListener("input", () => runSearch(search.value));
+
+    canvas.setAttribute(
+      "aria-label",
+      `Repertoire web of ${mainCount} tunes: ${CATEGORIES.map((c, i) => `${counts[i]} ${c.key}`).join(", ")}.`
+    );
+
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) state.paused = true;
+
+    renderPills();
     updatePauseBtn();
+    readColors();
 
-    const bubble = $("#tt-stage-bubble");
-    if (bubble) {
-      bubble.addEventListener("mouseenter", () => {
-        state.hovered = true;
-      });
-      bubble.addEventListener("mouseleave", () => {
-        state.hovered = false;
-      });
-    }
+    $("#tt-cat-pills")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tt-focus]");
+      if (btn) setFocus(Number(btn.dataset.ttFocus));
+    });
+    $("#tt-pause-btn")?.addEventListener("click", () => {
+      state.paused = !state.paused;
+      updatePauseBtn();
+    });
 
-    const pauseBtn = $("#tt-pause-btn");
-    if (pauseBtn) {
-      pauseBtn.addEventListener("click", () => {
-        state.paused = !state.paused;
-        updatePauseBtn();
-      });
-    }
+    new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", readColors);
 
-    restartCategoryTimer();
-    state.wordTimer = setInterval(rotateOneWord, WORD_ROTATE_MS);
+    const resize = new ResizeObserver(() => {
+      const r = canvas.getBoundingClientRect();
+      W = r.width;
+      H = r.height;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    });
+    resize.observe(canvas);
+
+    // Only simulate while the section is on screen.
+    const io = new IntersectionObserver((entries) => {
+      state.visible = entries.some((en) => en.isIntersecting);
+      if (state.visible) start();
+    });
+    io.observe(canvas);
+
+    bindPointer();
+    bindCard();
+    buildGraph();
+    state.lastCycle = performance.now();
+    start();
   }
 
   document.addEventListener("DOMContentLoaded", init);

@@ -23,9 +23,8 @@
     lightboxIdx: 0,
     visiblePhotos: DATA.photos.slice(),
     blogDomain: "Music",
-    blogNotebook: "All",
-    blogFormat: "all",
     blogView: "grid",
+    blogSort: { key: "", dir: 1 },
     blogPageLimit: 9,
     blogQuery: "",
     posts: [],
@@ -505,26 +504,6 @@
     return state.posts.filter((p) => getPostDomain(p) === state.blogDomain);
   }
 
-  function getNotebooksInScope(posts) {
-    const map = new Map();
-    posts.forEach((p) => {
-      const nb = getPostNotebook(p);
-      if (!nb) return;
-      if (!map.has(nb)) map.set(nb, { key: nb, count: 0, sources: 0 });
-      const entry = map.get(nb);
-      entry.count++;
-      entry.sources += Number(p.sourceCount || 0);
-    });
-    return Array.from(map.values()).sort((a, b) => {
-      const ia = NOTEBOOK_ORDER.indexOf(a.key);
-      const ib = NOTEBOOK_ORDER.indexOf(b.key);
-      if (ia !== -1 || ib !== -1) {
-        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-      }
-      return a.key.localeCompare(b.key);
-    });
-  }
-
   function matchesQuery(post, q) {
     if (!q) return true;
     const hay = `${post.title} ${post.summary} ${getPostDomain(post)} ${getPostNotebook(post)} ${getPostFormat(post)} ${(post.tags || []).join(" ")}`.toLowerCase();
@@ -538,14 +517,6 @@
   function hasCompanionAudio(post) {
     const f = getPostFormat(post);
     return Boolean(post.mediaUrl && (f === "slides" || f === "article"));
-  }
-
-  function matchesFormatFilter(post, filterKey) {
-    if (filterKey === "all") return true;
-    const f = getPostFormat(post);
-    if (filterKey === "slides") return f === "slides" || hasSlides(post);
-    if (filterKey === "audio") return f === "audio" || hasCompanionAudio(post);
-    return f === filterKey;
   }
 
   function getFormatBadgeInfo(post) {
@@ -565,11 +536,120 @@
     return FORMAT_META[f];
   }
 
+  // List-view columns: genre and subject are derived from each item's tags.
+  const GENRES = [
+    { label: "Jazz", tags: ["jazz-history", "buffalo-jazz", "bebop", "jazz-fusion", "modal-jazz", "miles-davis", "weather-report"] },
+    { label: "Rock", tags: ["rock-history", "led-zeppelin", "heavy-rock", "acoustic-folk"] },
+    { label: "Gear & Live Rigs", tags: ["music-gear", "live-rig", "synthesizers", "audio-interface"] },
+    { label: "AI & Audio Software", tags: ["vibe-coding", "audio-software", "ai-engineering", "dsp"] },
+    { label: "Performance Psychology", tags: ["performance-psychology", "stage-fright", "mindset"] },
+  ];
+  const NON_SUBJECT_TAGS = new Set([
+    ...GENRES.flatMap((g) => g.tags),
+    "slides", "audio", "audio-overview", "saxophone", "musicology", "archival", "archival-research", "pedagogy",
+    "studio-production", "debut-album", "tribute-album", "improvisation", "public-speaking", "live-recording", "live-film",
+  ]);
+  const TAG_LABELS = {
+    "yamaha-modx7": "Yamaha MODX7",
+    "tascam-us-16x08": "Tascam US-16x08",
+    "grover-washington-jr": "Grover Washington Jr.",
+    "houses-of-the-holy": "Houses of the Holy",
+    "page-and-plant": "Page and Plant",
+    "dave-schiavone": "Dave Schiavone",
+  };
+  const SMALL_WORDS = new Set(["and", "of", "the", "at", "in", "a"]);
+
+  function tagLabel(tag) {
+    if (TAG_LABELS[tag]) return TAG_LABELS[tag];
+    return tag
+      .split("-")
+      .map((w, i) => (i > 0 && SMALL_WORDS.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+      .join(" ");
+  }
+
+  function getPostGenre(post) {
+    const tags = post.tags || [];
+    const hit = GENRES.find((g) => g.tags.some((t) => tags.includes(t)));
+    return hit ? hit.label : post.category || getPostDomain(post);
+  }
+
+  function getPostSubject(post) {
+    const tag = (post.tags || []).find((t) => !NON_SUBJECT_TAGS.has(t));
+    return tag ? tagLabel(tag) : "";
+  }
+
+  function getPostFormatParts(post) {
+    const f = getPostFormat(post);
+    const parts = [];
+    if (f === "article") parts.push("article");
+    if (f === "slides" || hasSlides(post)) parts.push("slides");
+    if (f === "audio" || hasCompanionAudio(post)) parts.push("audio");
+    if (f === "video") parts.push("video");
+    return parts;
+  }
+
+  function getPostMinutes(post) {
+    const f = getPostFormat(post);
+    const clock = String(post.duration || "").match(/^(\d+):(\d+)/);
+    if ((f === "audio" || f === "video" || f === "slides") && clock) return Number(clock[1]) + Number(clock[2]) / 60;
+    const read = String(post.readTime || "").match(/\d+/);
+    return read ? Number(read[0]) : 0;
+  }
+
+  const LIST_COLUMNS = [
+    { key: "title", label: "Title", value: (p) => p.title.toLowerCase() },
+    { key: "notebook", label: "Notebook", value: (p) => getPostNotebook(p).toLowerCase() },
+    { key: "format", label: "Format", value: (p) => getPostFormatParts(p).join(" ") },
+    { key: "genre", label: "Genre", value: (p) => getPostGenre(p).toLowerCase() },
+    { key: "subject", label: "Subject", value: (p) => getPostSubject(p).toLowerCase() || "~" },
+    { key: "length", label: "Length", value: (p) => getPostMinutes(p) },
+  ];
+
+  function sortForList(posts) {
+    const col = LIST_COLUMNS.find((c) => c.key === state.blogSort.key);
+    if (!col) return posts;
+    const dir = state.blogSort.dir;
+    return posts.slice().sort((a, b) => {
+      const va = col.value(a);
+      const vb = col.value(b);
+      const cmp = typeof va === "number" ? va - vb : String(va).localeCompare(String(vb));
+      return cmp * dir || a.title.localeCompare(b.title);
+    });
+  }
+
+  function renderListTable(posts) {
+    const sortKey = state.blogSort.key;
+    const head = LIST_COLUMNS.map((c) => {
+      const active = c.key === sortKey;
+      const aria = active ? (state.blogSort.dir === 1 ? "ascending" : "descending") : "none";
+      const arrow = active ? (state.blogSort.dir === 1 ? "↑" : "↓") : "";
+      return `<th scope="col" class="lib-col-${c.key}" aria-sort="${aria}"><button type="button" class="lib-sort" data-lib-sort="${c.key}">${c.label}<span class="lib-sort-arrow" aria-hidden="true">${arrow}</span></button></th>`;
+    }).join("");
+
+    const rows = posts
+      .map((post) => {
+        const fmt = getFormatBadgeInfo(post);
+        const chips = getPostFormatParts(post)
+          .map((f) => `<span class="lib-format lib-format--${f}">${f === "slides" ? "Deck" : FORMAT_META[f].label}</span>`)
+          .join("");
+        return `
+          <tr data-post-slug="${MD.escapeHtml(post.slug)}" tabindex="0" aria-label="Open ${MD.escapeHtml(post.title)}">
+            <td class="lib-col-title"><span class="lib-title">${MD.escapeHtml(post.title)}</span><span class="lib-cta">${fmt.cta}</span></td>
+            <td class="lib-col-notebook">${MD.escapeHtml(getPostNotebook(post))}</td>
+            <td class="lib-col-format"><span class="lib-formats">${chips}</span></td>
+            <td class="lib-col-genre">${MD.escapeHtml(getPostGenre(post))}</td>
+            <td class="lib-col-subject">${MD.escapeHtml(getPostSubject(post))}</td>
+            <td class="lib-col-length">${MD.escapeHtml(getItemMetaLine(post))}</td>
+          </tr>`;
+      })
+      .join("");
+
+    return `<div class="lib-table-wrap"><table class="lib-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
   function getFilteredPosts() {
     const q = state.blogQuery.trim().toLowerCase();
     return getDomainPosts().filter((post) => {
-      if (state.blogNotebook !== "All" && getPostNotebook(post) !== state.blogNotebook) return false;
-      if (!matchesFormatFilter(post, state.blogFormat)) return false;
       if (!matchesQuery(post, q)) return false;
       return true;
     });
@@ -578,7 +658,6 @@
   function renderBlogControls() {
     const domains = getDomains();
     const domainPosts = getDomainPosts();
-    const notebooks = getNotebooksInScope(domainPosts);
 
     // 1. Top-level Category Tabs (clean labels, no noisy count badges)
     const tabsWrap = $("#domain-tabs");
@@ -597,8 +676,6 @@
       $$("[data-blog-domain]", tabsWrap).forEach((btn) => {
         btn.addEventListener("click", () => {
           state.blogDomain = btn.dataset.blogDomain;
-          state.blogNotebook = "All";
-          state.blogFormat = "all";
           state.blogPageLimit = 9;
           renderBlogControls();
           renderBlogPosts();
@@ -616,108 +693,6 @@
       activeStatsEl.textContent = domainPosts.length ? "" : "Ready for articles, slide decks & media";
     }
 
-    // 3. Scalable Notebook Dropdown (auto-shown only when a domain grows past 8 notebooks)
-    const selectEl = $("#nb-select");
-    if (selectEl) {
-      if (notebooks.length > 8) {
-        selectEl.style.display = "";
-        selectEl.innerHTML =
-          `<option value="All">All Notebooks</option>` +
-          notebooks
-            .map(
-              (nb) =>
-                `<option value="${MD.escapeHtml(nb.key)}" ${state.blogNotebook === nb.key ? "selected" : ""}>${MD.escapeHtml(nb.key)}</option>`
-            )
-            .join("");
-      } else {
-        selectEl.style.display = "none";
-      }
-    }
-
-    // 4. Labeled Notebook Filter Row (shown whenever a domain has multiple notebooks)
-    const chipsWrap = $("#notebook-chips");
-    if (chipsWrap) {
-      if (notebooks.length > 1) {
-        const chips = [
-          { key: "All", label: "All" },
-          ...notebooks.map((nb) => ({ key: nb.key, label: nb.key })),
-        ];
-        chipsWrap.hidden = false;
-        chipsWrap.innerHTML =
-          `<span class="nb-filter-label">Notebooks</span>` +
-          chips
-            .map(
-              (c) =>
-                `<button type="button" class="nb-chip ${state.blogNotebook === c.key ? "is-active" : ""}" data-nb-chip="${MD.escapeHtml(c.key)}">${MD.escapeHtml(c.label)}</button>`
-            )
-            .join("");
-        $$("[data-nb-chip]", chipsWrap).forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.blogNotebook = btn.dataset.nbChip;
-            state.blogFormat = "all";
-            state.blogPageLimit = 9;
-            renderBlogControls();
-            renderBlogPosts();
-          });
-        });
-      } else {
-        chipsWrap.innerHTML = "";
-        chipsWrap.hidden = true;
-      }
-    }
-
-    // 5. Labeled Format Filter Pills (only render formats that exist; hide row if <= 1 format)
-    const formatCounts = { article: 0, slides: 0, audio: 0, video: 0 };
-    const nbScoped =
-      state.blogNotebook === "All"
-        ? domainPosts
-        : domainPosts.filter((p) => getPostNotebook(p) === state.blogNotebook);
-    nbScoped.forEach((p) => {
-      const f = getPostFormat(p);
-      formatCounts[f] = (formatCounts[f] || 0) + 1;
-      if (f !== "slides" && hasSlides(p)) formatCounts.slides += 1;
-      if (f !== "audio" && hasCompanionAudio(p)) formatCounts.audio += 1;
-    });
-
-    const availableFormats = [
-      { key: "article", label: "Articles", count: formatCounts.article },
-      { key: "slides", label: "Slide Decks", count: formatCounts.slides },
-      { key: "audio", label: "Audio", count: formatCounts.audio },
-      { key: "video", label: "Video", count: formatCounts.video },
-    ].filter((f) => f.count > 0);
-
-    if (state.blogFormat !== "all" && !availableFormats.some((f) => f.key === state.blogFormat)) {
-      state.blogFormat = "all";
-    }
-
-    const formatBar = $("#nb-format-bar");
-    const formatWrap = $("#format-pills");
-    if (formatWrap) {
-      if (availableFormats.length > 1) {
-        if (formatBar) formatBar.hidden = false;
-        const formats = [{ key: "all", label: "All" }, ...availableFormats];
-        formatWrap.innerHTML =
-          `<span class="nb-filter-label">Format</span>` +
-          formats
-            .map(
-              (f) =>
-                `<button type="button" class="nb-format-pill ${state.blogFormat === f.key ? "is-active" : ""}" data-blog-format="${f.key}">${f.label}</button>`
-            )
-            .join("");
-
-        $$("[data-blog-format]", formatWrap).forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.blogFormat = btn.dataset.blogFormat;
-            state.blogPageLimit = 9;
-            renderBlogControls();
-            renderBlogPosts();
-          });
-        });
-      } else {
-        formatWrap.innerHTML = "";
-        if (formatBar) formatBar.hidden = true;
-      }
-    }
   }
 
   function getItemMetaLine(post, includeSources = false) {
@@ -761,7 +736,6 @@
           if (btn) {
             btn.addEventListener("click", () => {
               state.blogDomain = "All";
-              state.blogNotebook = "All";
               state.blogPageLimit = 9;
               renderBlogControls();
               renderBlogPosts();
@@ -800,15 +774,13 @@
       grid.innerHTML = `
         <div class="empty-state">
           <p style="font-family:var(--font-serif);font-size:1.2rem;margin:0 0 8px;">No matching items found.</p>
-          <p style="color:var(--ink-secondary);font-size:0.86rem;margin:0 0 14px;">Try clearing the format, notebook, or search filter.</p>
-          <button type="button" class="btn btn-secondary btn-sm" id="reset-blog-filters">Reset Filters</button>
+          <p style="color:var(--ink-secondary);font-size:0.86rem;margin:0 0 14px;">Try a different search.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="reset-blog-filters">Clear Search</button>
         </div>
       `;
       const resetBtn = $("#reset-blog-filters");
       if (resetBtn) {
         resetBtn.addEventListener("click", () => {
-          state.blogNotebook = "All";
-          state.blogFormat = "all";
           state.blogQuery = "";
           state.blogPageLimit = 9;
           $("#blog-search").value = "";
@@ -820,27 +792,19 @@
       return;
     }
 
-    const visible = filtered.slice(0, state.blogPageLimit);
-    grid.className = state.blogView === "list" ? "posts-grid--list" : "posts-grid posts-grid--compact";
+    const ordered = state.blogView === "list" ? sortForList(filtered) : filtered;
+    const visible = ordered.slice(0, state.blogPageLimit);
+    grid.className = state.blogView === "list" ? "lib-list" : "posts-grid posts-grid--compact";
 
     if (state.blogView === "list") {
-      grid.innerHTML = visible
-        .map((post) => {
-          const fmt = getFormatBadgeInfo(post);
-          const nb = getPostNotebook(post);
-          return `
-            <article class="post-row" data-post-slug="${MD.escapeHtml(post.slug)}" tabindex="0" role="button" aria-label="Open ${MD.escapeHtml(post.title)}">
-              <span class="post-format-badge ${fmt.badgeClass}">${fmt.label}</span>
-              <div style="min-width:0;">
-                <div class="post-row-title">${MD.escapeHtml(post.title)}</div>
-                ${nb ? `<div class="post-notebook-pill">${MD.escapeHtml(nb)}</div>` : ""}
-              </div>
-              <span class="post-row-meta">${MD.escapeHtml(getItemMetaLine(post))}</span>
-              <span class="post-read-cta" style="font-size:0.78rem;">${fmt.cta}</span>
-            </article>
-          `;
-        })
-        .join("");
+      grid.innerHTML = renderListTable(visible);
+      $$("[data-lib-sort]", grid).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.libSort;
+          state.blogSort = { key, dir: state.blogSort.key === key ? -state.blogSort.dir : 1 };
+          renderBlogPosts();
+        });
+      });
     } else {
       grid.innerHTML = visible
         .map((post) => {
@@ -1297,16 +1261,6 @@
     loadAllPosts();
     renderBlogControls();
     renderBlogPosts();
-
-    const selectEl = $("#nb-select");
-    if (selectEl) {
-      selectEl.addEventListener("change", () => {
-        state.blogNotebook = selectEl.value;
-        state.blogPageLimit = 9;
-        renderBlogControls();
-        renderBlogPosts();
-      });
-    }
 
     $$("[data-blog-view]").forEach((btn) => {
       btn.addEventListener("click", () => {
