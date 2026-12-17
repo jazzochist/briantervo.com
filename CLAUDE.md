@@ -22,6 +22,7 @@ There is no bundler, framework, or `npm install` step. Everything runs directly 
 - `scripts/import-notebook.mjs`: Imports a Gemini NotebookLM `.zip`, folder, or single `.md` file into `content/posts/`, links `[cite: N]` and `[N]` citations, converts LaTeX chord/math blocks to Unicode, strips em dashes, and runs `build-posts.mjs`.
 - `scripts/import-slides.py`: Extracts image-based `.pptx` decks into optimized WebP images under `assets/slides/<slug>/`, writes a `format: "slides"` post, and runs `build-posts.mjs`.
 - `scripts/build-posts.mjs`: Scans `content/posts/*.md` and regenerates `content/posts/index.json` and `js/posts-bundle.js`.
+- `favicon.ico` & `assets/icons/`: Piano-keys favicon (ICO, 32/192 PNG) and Apple touch icon.
 - `assets/audio/`, `assets/images/`, & `assets/slides/`: Self-hosted MP3 recordings, real photographs of Brian, and self-hosted WebP slide decks (zero Google Drive file links).
 
 ## Standing Rules & Guardrails
