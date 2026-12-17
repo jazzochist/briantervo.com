@@ -194,6 +194,7 @@ function deriveTags(title, baseTags) {
     ["john coltrane", "john-coltrane"],
     ["miles davis", "miles-davis"],
     ["charlie parker", "charlie-parker"],
+    ["jaco pastorius", "jaco-pastorius"],
     ["louis armstrong", "louis-armstrong"],
     ["quincy", "quincy-jones"],
     ["prestige", "prestige-sessions"],
