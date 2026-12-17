@@ -1542,17 +1542,137 @@
   }
 
   /* ------------------------------------------------------------------------
-     Dual Booking & Contact Hub (Google Forms, Zero Plaintext Email)
+     Unified Book / Contact / Song Request Form (Posts to One Google Form)
      ------------------------------------------------------------------------ */
-  function setContactMode(mode) {
-    state.contactMode = mode === "contact" ? "contact" : "booking";
+  const CONTACT_MODE_CONFIG = {
+    booking: {
+      inquiryType: "Booking",
+      desc: "Available for live saxophone and keyboard performances, jazz ensembles (duo through quartet), weddings, corporate and private events, studio sessions, arranging, and private lessons across Rochester, Western New York, and beyond.",
+      detailsLabel: "Event Details",
+      detailsOptional: true,
+      detailsPlaceholder: "Ensemble size, hours, vibe, or a phone number if you prefer a call.",
+      submitLabel: "Send Booking Inquiry",
+      successMsg: "Thanks! Your booking inquiry has been sent. Brian will follow up shortly.",
+      nameRequired: true,
+      emailRequired: true,
+      focusId: "#cf-service-type",
+    },
+    contact: {
+      inquiryType: "Contact",
+      desc: "Have a question about AI engineering consulting, workflow automation, research collaborations, speaking, or music education? Send a note directly below.",
+      detailsLabel: "Message",
+      detailsOptional: false,
+      detailsPlaceholder: "Tell me what you're working on or how I can help.",
+      submitLabel: "Send Message",
+      successMsg: "Thanks for reaching out! Your message has been sent.",
+      nameRequired: true,
+      emailRequired: true,
+      focusId: "#cf-contact-topic",
+    },
+    song: {
+      inquiryType: "Song Request",
+      desc: "Got a tune you'd love to hear at a future show or see added to TervoTunes? Drop it below. Name and email are optional.",
+      detailsLabel: "Note or Occasion",
+      detailsOptional: true,
+      detailsPlaceholder: "Optional: an upcoming show, wedding first dance, or why you love this tune.",
+      submitLabel: "Submit Song Request",
+      successMsg: "Thanks for the song request! It has been added to Brian's list.",
+      nameRequired: false,
+      emailRequired: false,
+      focusId: "#cf-song-title",
+    },
+  };
+
+  function normalizeSongText(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function findTervoTunesMatch(query) {
+    const q = normalizeSongText(query);
+    if (q.length < 3) return null;
+    const snap = window.BT_TERVOTUNES_SNAPSHOT;
+    if (!snap || !Array.isArray(snap.tunes)) return null;
+
+    let partial = null;
+    for (let i = 0; i < snap.tunes.length; i++) {
+      const [title, status, artist] = snap.tunes[i];
+      const normTitle = normalizeSongText(title);
+      if (normTitle === q) {
+        return { title, status, artist, exact: true };
+      }
+      if (!partial && (normTitle.includes(q) || (q.length >= 4 && q.includes(normTitle)))) {
+        partial = { title, status, artist, exact: false };
+      }
+    }
+    return partial;
+  }
+
+  function setContactMode(mode, options = {}) {
+    const normalized = mode === "contact" || mode === "ai" ? "contact" : mode === "song" ? "song" : "booking";
+    state.contactMode = normalized;
+    const cfg = CONTACT_MODE_CONFIG[normalized];
+
     $$("[data-contact-tab]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.contactTab === state.contactMode);
+      const active = btn.dataset.contactTab === normalized;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
     });
-    const bookingPane = $("#booking-pane");
-    const contactPane = $("#contact-pane");
-    if (bookingPane) bookingPane.style.display = state.contactMode === "booking" ? "block" : "none";
-    if (contactPane) contactPane.style.display = state.contactMode === "contact" ? "block" : "none";
+
+    const descEl = $("#contact-form-desc");
+    if (descEl) descEl.textContent = cfg.desc;
+
+    $$("[data-mode-field]").forEach((fieldEl) => {
+      const modes = (fieldEl.dataset.modeField || "").split(/\s+/);
+      const visible = modes.includes(normalized);
+      fieldEl.hidden = !visible;
+      fieldEl.querySelectorAll("input, select, textarea").forEach((input) => {
+        input.disabled = !visible;
+      });
+    });
+
+    const songTitleInput = $("#cf-song-title");
+    if (songTitleInput) songTitleInput.required = normalized === "song";
+
+    const detailsLabel = $("#cf-details-label");
+    const detailsInput = $("#cf-details");
+    if (detailsLabel) {
+      detailsLabel.innerHTML = cfg.detailsOptional
+        ? `${cfg.detailsLabel} <span class="field-optional">(optional)</span>`
+        : cfg.detailsLabel;
+    }
+    if (detailsInput) {
+      detailsInput.placeholder = cfg.detailsPlaceholder;
+      detailsInput.required = !cfg.detailsOptional;
+    }
+
+    const nameInput = $("#cf-name");
+    const emailInput = $("#cf-email");
+    const nameOpt = $("#cf-name-optional");
+    const emailOpt = $("#cf-email-optional");
+    if (nameInput) nameInput.required = cfg.nameRequired;
+    if (emailInput) emailInput.required = cfg.emailRequired;
+    if (nameOpt) nameOpt.hidden = cfg.nameRequired;
+    if (emailOpt) emailOpt.hidden = cfg.emailRequired;
+
+    const submitBtn = $("#cf-submit-btn");
+    if (submitBtn) submitBtn.textContent = cfg.submitLabel;
+
+    const statusEl = $("#cf-status");
+    if (statusEl) {
+      statusEl.className = "form-status";
+      statusEl.textContent = "";
+    }
+
+    if (options.focus && cfg.focusId) {
+      setTimeout(() => {
+        const target = $(cfg.focusId);
+        if (target && !target.disabled) target.focus({ preventScroll: true });
+      }, 220);
+    }
   }
 
   function initContactForms() {
@@ -1563,41 +1683,118 @@
     $$("[data-open-contact]").forEach((trigger) => {
       trigger.addEventListener("click", () => {
         const mode = trigger.dataset.openContact;
-        setContactMode(mode === "ai" ? "contact" : mode);
+        setContactMode(mode, { focus: true });
       });
     });
 
-    const wireEmbed = (btnId, wrapId, iframeId, url, openLabel, closeLabel) => {
-      const btn = $(btnId);
-      const wrap = $(wrapId);
-      const iframe = $(iframeId);
-      if (!btn || !wrap || !iframe) return;
-      btn.addEventListener("click", () => {
-        const opening = !wrap.classList.contains("is-open");
-        if (opening && !iframe.src) {
-          iframe.src = url;
+    const songTitleInput = $("#cf-song-title");
+    const songMatchHint = $("#cf-song-match");
+    if (songTitleInput && songMatchHint) {
+      songTitleInput.addEventListener("input", () => {
+        const match = findTervoTunesMatch(songTitleInput.value);
+        if (!match) {
+          songMatchHint.hidden = true;
+          songMatchHint.textContent = "";
+          return;
         }
-        wrap.classList.toggle("is-open", opening);
-        btn.textContent = opening ? closeLabel : openLabel;
+        const artistPart = match.artist ? ` by ${match.artist}` : "";
+        let note = "";
+        if (match.status === "Know" || match.status === "Recent") {
+          note = `Good news: "${match.title}"${artistPart} is already in Brian's repertoire (${match.status}). You can still submit a request if you'd like to hear it at an upcoming show!`;
+        } else if (match.status === "Shedding" || match.status === "Rehearsal") {
+          note = `Already in progress: "${match.title}"${artistPart} is currently in Brian's ${match.status} list. Submitting still counts as a vote!`;
+        } else {
+          note = `On the radar: "${match.title}"${artistPart} is already in Brian's backlog. Submitting a request helps bump it up!`;
+        }
+        songMatchHint.textContent = note;
+        songMatchHint.hidden = false;
       });
-    };
+    }
 
-    wireEmbed(
-      "#toggle-booking-embed",
-      "#booking-embed-wrap",
-      "#booking-embed-iframe",
-      DATA.contact.bookingFormEmbedUrl,
-      "Fill Out Form Here",
-      "Hide Embedded Form"
-    );
-    wireEmbed(
-      "#toggle-contact-embed",
-      "#contact-embed-wrap",
-      "#contact-embed-iframe",
-      DATA.contact.commentsFormEmbedUrl,
-      "Fill Out Form Here",
-      "Hide Embedded Form"
-    );
+    const form = $("#unified-contact-form");
+    const statusEl = $("#cf-status");
+    const submitBtn = $("#cf-submit-btn");
+
+    if (form && statusEl && submitBtn) {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const honeypot = $("#cf-website");
+        if (honeypot && honeypot.value.trim()) {
+          return;
+        }
+
+        if (!form.reportValidity()) {
+          return;
+        }
+
+        const mode = state.contactMode || "booking";
+        const cfg = CONTACT_MODE_CONFIG[mode];
+        const actionUrl = DATA.contact.unifiedFormActionUrl;
+        const entries = DATA.contact.unifiedFormEntries || {};
+
+        const showStatus = (message, variant) => {
+          statusEl.textContent = message;
+          statusEl.className = `form-status is-visible${variant ? ` is-${variant}` : ""}`;
+        };
+
+        if (!actionUrl || !entries.inquiryType) {
+          showStatus(
+            "Preview mode: the unified form UI is ready. Paste your Google Form endpoint and entry IDs into js/data.js to activate live submissions.",
+            "info"
+          );
+          return;
+        }
+
+        const payload = new URLSearchParams();
+        const addField = (entryId, value) => {
+          if (entryId && value) payload.append(entryId, value);
+        };
+
+        addField(entries.inquiryType, cfg.inquiryType);
+        addField(entries.name, ($("#cf-name")?.value || "").trim());
+        addField(entries.email, ($("#cf-email")?.value || "").trim());
+        addField(entries.details, ($("#cf-details")?.value || "").trim());
+
+        if (mode === "booking") {
+          addField(entries.serviceType, ($("#cf-service-type")?.value || "").trim());
+          addField(entries.preferredDate, ($("#cf-preferred-date")?.value || "").trim());
+          addField(entries.venue, ($("#cf-venue")?.value || "").trim());
+        } else if (mode === "contact") {
+          addField(entries.contactTopic, ($("#cf-contact-topic")?.value || "").trim());
+        } else if (mode === "song") {
+          addField(entries.songTitle, ($("#cf-song-title")?.value || "").trim());
+          addField(entries.artist, ($("#cf-song-artist")?.value || "").trim());
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+
+        try {
+          await fetch(actionUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: payload.toString(),
+          });
+          form.reset();
+          if (songMatchHint) {
+            songMatchHint.hidden = true;
+            songMatchHint.textContent = "";
+          }
+          setContactMode(mode);
+          showStatus(cfg.successMsg, "");
+        } catch (err) {
+          showStatus(
+            "Something went wrong while sending your submission. Please try again in a moment.",
+            "error"
+          );
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = cfg.submitLabel;
+        }
+      });
+    }
 
     setContactMode("booking");
   }

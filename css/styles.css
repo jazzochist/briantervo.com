@@ -3772,31 +3772,76 @@ th[aria-sort="descending"] .lib-sort {
   }
 }
 
-/* Google Forms Contact / Booking Hub */
-.gform-pane {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.gform-desc {
-  margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.68;
+/* Unified Contact / Booking / Song Request Form */
+.contact-form-desc {
+  margin: 0 0 22px;
+  font-size: 0.96rem;
+  line-height: 1.65;
   color: var(--ink-secondary);
-  max-width: 64ch;
+  max-width: 66ch;
 }
 
-.gform-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
+.field-optional {
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-left: 4px;
 }
 
-.gform-embed-wrap iframe {
-  height: 680px;
+.field[hidden] {
+  display: none;
 }
+
+.field input,
+.field select,
+.field textarea {
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.song-match-hint {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.song-match-hint strong {
+  color: var(--accent);
+}
+
+.form-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.form-status.is-error {
+  background: rgba(185, 28, 28, 0.08);
+  border-color: rgba(185, 28, 28, 0.45);
+  color: var(--ink);
+}
+
+.form-status.is-info {
+  background: var(--bg);
+  border-color: var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 680px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 
 
