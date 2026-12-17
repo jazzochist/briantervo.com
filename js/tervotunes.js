@@ -16,11 +16,12 @@
   const SNAPSHOT = window.BT_TERVOTUNES_SNAPSHOT || { tunes: [] };
 
   const CATEGORIES = [
-    { key: "Know", colorVar: "--tt-know" },
-    { key: "Recent", colorVar: "--tt-recent" },
-    { key: "Shedding", colorVar: "--tt-shedding" },
-    { key: "Rehearsal", colorVar: "--tt-rehearsal" },
-    { key: "New", colorVar: "--tt-new" },
+    // spot: where the hub is anchored, as a fraction of the frame (x east, y south).
+    { key: "Know", colorVar: "--tt-know", spot: [0.05, -0.2] },
+    { key: "Recent", colorVar: "--tt-recent", spot: [0.4, 0.28] },
+    { key: "Shedding", colorVar: "--tt-shedding", spot: [-0.22, 0.42] },
+    { key: "Rehearsal", colorVar: "--tt-rehearsal", spot: [-0.46, -0.12] },
+    { key: "New", colorVar: "--tt-new", spot: [-0.5, 0.24], alwaysLabel: true },
     { key: "Backlog", colorVar: "--tt-backlog", background: true },
   ];
   const CATEGORY_CYCLE_MS = 14000;
@@ -100,6 +101,16 @@
     }
   }
 
+  // World-space anchor for a hub: a wide frame spreads hubs sideways, a tall one stacks them.
+  function hubTarget(c) {
+    const [fx, fy] = CATEGORIES[c].spot || [0, 0];
+    const aspect = W && H ? W / H : 2;
+    const span = 560;
+    const sxw = aspect >= 1 ? span * Math.min(aspect, 2.2) * 0.5 : span * 0.5;
+    const syw = aspect >= 1 ? span * 0.5 : (span * 0.5) / Math.max(aspect, 0.45);
+    return [fx * sxw, fy * syw];
+  }
+
   function buildGraph() {
     const N = (graph.nodes = []);
     CATEGORIES.forEach((_, c) => {
@@ -107,8 +118,8 @@
         N.push({ hub: true, bg: true, cat: c, x: 0, y: 0, vx: 0, vy: 0, r: 4, m: 40 });
         return;
       }
-      const a = (c / MAIN_CATS) * Math.PI * 2 - Math.PI / 4;
-      N.push({ hub: true, cat: c, x: Math.cos(a) * 300, y: Math.sin(a) * 150, vx: 0, vy: 0, r: 9 + Math.sqrt(counts[c]) * 1.35, m: 10 });
+      const [tx, ty] = hubTarget(c);
+      N.push({ hub: true, cat: c, x: tx, y: ty, vx: 0, vy: 0, r: 9 + Math.sqrt(counts[c]) * 1.35, m: 10 });
     });
     tunes.forEach((t, i) => {
       const hub = N[t.cat];
@@ -180,7 +191,7 @@
           dy = Math.random() - 0.5;
           d2 = 0.5;
         }
-        const k = ((p.bg ? 30 : hubs ? 22000 : p.hub || q.hub ? 200 : 75) * a) / d2;
+        const k = ((p.bg ? 30 : hubs ? 3000 : p.hub || q.hub ? 200 : 75) * a) / d2;
         p.vx -= (dx * k) / p.m;
         p.vy -= (dy * k) / p.m;
         q.vx += (dx * k) / q.m;
@@ -214,9 +225,12 @@
     for (const p of N) {
       p.vx -= ((p.x * 0.006) / aspect) * a;
       p.vy -= p.y * 0.006 * aspect * 0.7 * a;
-      // Line the hubs up along the frame's long side so the web fills it.
-      if (p.hub && !p.bg && aspect >= 1) p.vy -= p.y * 0.03 * aspect * a;
-      if (p.hub && !p.bg && aspect < 1) p.vx -= (p.x * 0.03 * a) / aspect;
+      // Hubs spring toward their fixed spots so each category keeps its place.
+      if (p.hub && !p.bg) {
+        const [tx, ty] = hubTarget(p.cat);
+        p.vx += (tx - p.x) * 0.06;
+        p.vy += (ty - p.y) * 0.06;
+      }
       if (clock && !p.hub) {
         p.vx += Math.sin(clock * 0.0006 + p.i * 1.7) * 0.012;
         p.vy += Math.cos(clock * 0.0005 + p.i * 2.3) * 0.012;
@@ -300,7 +314,7 @@
     if (live.length >= max) live[0].on = false;
     const pool = [];
     for (let i = 0; i < tunes.length; i++) {
-      if (isBg(tunes[i].cat)) continue;
+      if (isBg(tunes[i].cat) || CATEGORIES[tunes[i].cat].alwaysLabel) continue;
       if ((state.focus < 0 || tunes[i].cat === state.focus) && !state.spot.some((s) => s.i === i)) pool.push(i);
     }
     if (pool.length) state.spot.push({ i: pool[(Math.random() * pool.length) | 0], a: 0, on: true });
@@ -424,6 +438,10 @@
     } else {
       for (const sp of state.spot) labels.set(sp.i, sp.a);
     }
+    // Small categories (New) keep every title on screen.
+    tunes.forEach((t, i) => {
+      if (CATEGORIES[t.cat].alwaysLabel) labels.set(i, isDimmed(i) ? 0.25 : 1);
+    });
     if (hv >= HUBS) {
       labels.set(hv - HUBS, 1);
       for (const k of near) if (k >= HUBS) labels.set(k - HUBS, Math.max(labels.get(k - HUBS) || 0, 0.95));
