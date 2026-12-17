@@ -65,6 +65,8 @@
   const systemDarkQuery =
     window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
+  const THEME_LABELS = { auto: "Auto", light: "Light", dark: "Dark" };
+
   function resolveTheme(mode) {
     if (mode === "light" || mode === "dark") return mode;
     return systemDarkQuery && systemDarkQuery.matches ? "dark" : "light";
@@ -85,13 +87,90 @@
       } catch (_) {}
     }
 
+    const label = THEME_LABELS[normalized];
+    const toggleLabel =
+      normalized === "auto"
+        ? `Color theme: Auto (currently ${resolved === "dark" ? "Dark" : "Light"})`
+        : `Color theme: ${label}`;
+    const toggle = $("#theme-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-label", toggleLabel);
+      toggle.title = toggleLabel;
+    }
+
     $$("[data-theme-opt]").forEach((btn) => {
       const active = btn.dataset.themeOpt === normalized;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-checked", String(active));
-      if (btn.dataset.themeOpt === "auto") {
-        btn.title = `Auto (currently ${resolved === "dark" ? "Studio Dark" : "Editorial Daylight"})`;
+    });
+  }
+
+  function initThemeMenu() {
+    const toggle = $("#theme-toggle");
+    const menu = $("#theme-menu-list");
+    if (!toggle || !menu) return;
+    const items = () => $$("[data-theme-opt]", menu);
+
+    const isOpen = () => !menu.hidden;
+
+    function open(focusActive = true) {
+      menu.hidden = false;
+      toggle.setAttribute("aria-expanded", "true");
+      if (focusActive) {
+        const active = items().find((b) => b.classList.contains("is-active")) || items()[0];
+        active.focus();
       }
+    }
+
+    function close(returnFocus = true) {
+      if (!isOpen()) return;
+      menu.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+      if (returnFocus) toggle.focus();
+    }
+
+    toggle.addEventListener("click", () => (isOpen() ? close() : open()));
+
+    toggle.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        open();
+      }
+    });
+
+    menu.addEventListener("keydown", (e) => {
+      const list = items();
+      const idx = list.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        list[(idx + 1) % list.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        list[(idx - 1 + list.length) % list.length].focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        list[0].focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        list[list.length - 1].focus();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      } else if (e.key === "Tab") {
+        close(false);
+      }
+    });
+
+    items().forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyThemeMode(btn.dataset.themeOpt, true);
+        close();
+      });
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (isOpen() && !e.target.closest("#theme-switcher")) close(false);
     });
   }
 
@@ -104,11 +183,7 @@
     const initialMode = saved === "light" || saved === "dark" || saved === "auto" ? saved : "auto";
     applyThemeMode(initialMode, false);
 
-    $$("[data-theme-opt]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyThemeMode(btn.dataset.themeOpt, true);
-      });
-    });
+    initThemeMenu();
 
     if (systemDarkQuery) {
       const handleSystemChange = () => {
