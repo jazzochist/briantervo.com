@@ -4,6 +4,8 @@
  * An Obsidian-style knowledge graph of the repertoire snapshot: every tune links
  * to its category hub (Know, Recent, Shedding, Rehearsal), and tunes that share
  * an artist, an album, or a distinctive word in the title link to each other.
+ * A sixth category, Backlog, sits behind the web as a faint cloud: it has no
+ * pill, can't be hovered or dragged, and only comes forward through search.
  * Zero dependencies: a small force simulation drawn on a <canvas>.
  *
  * Snapshot rows may be [title, status] or [title, status, artist, album]
@@ -18,6 +20,8 @@
     { key: "Recent", colorVar: "--tt-recent" },
     { key: "Shedding", colorVar: "--tt-shedding" },
     { key: "Rehearsal", colorVar: "--tt-rehearsal" },
+    { key: "New", colorVar: "--tt-new" },
+    { key: "Backlog", colorVar: "--tt-backlog", background: true },
   ];
   const CATEGORY_CYCLE_MS = 14000;
   const SPOT_SWAP_MS = 1700;
@@ -56,6 +60,11 @@
   const tunes = loadTunes(SNAPSHOT.tunes);
   const counts = CATEGORIES.map((_, c) => tunes.filter((t) => t.cat === c).length);
   const hasArtists = tunes.some((t) => t.artist || t.album);
+  const HUBS = CATEGORIES.length;
+  const BACKLOG = CATEGORIES.findIndex((c) => c.background);
+  const MAIN_CATS = CATEGORIES.length - (BACKLOG >= 0 ? 1 : 0);
+  const isBg = (cat) => cat === BACKLOG;
+  const mainCount = tunes.filter((t) => !isBg(t.cat)).length;
 
   const state = {
     focus: -1,
@@ -86,7 +95,7 @@
     for (const list of groups.values()) {
       if (list.length < 2 || list.length > opts.max) continue;
       for (let k = 1; k < list.length; k++) {
-        graph.links.push({ a: list[k - 1] + 4, b: list[k] + 4, len: opts.len, k: opts.k, kind: opts.kind });
+        graph.links.push({ a: list[k - 1] + HUBS, b: list[k] + HUBS, len: opts.len, k: opts.k, kind: opts.kind });
       }
     }
   }
@@ -94,17 +103,26 @@
   function buildGraph() {
     const N = (graph.nodes = []);
     CATEGORIES.forEach((_, c) => {
-      const a = (c / 4) * Math.PI * 2 - Math.PI / 4;
+      if (isBg(c)) {
+        N.push({ hub: true, bg: true, cat: c, x: 0, y: 0, vx: 0, vy: 0, r: 4, m: 40 });
+        return;
+      }
+      const a = (c / MAIN_CATS) * Math.PI * 2 - Math.PI / 4;
       N.push({ hub: true, cat: c, x: Math.cos(a) * 300, y: Math.sin(a) * 150, vx: 0, vy: 0, r: 9 + Math.sqrt(counts[c]) * 1.35, m: 10 });
     });
     tunes.forEach((t, i) => {
       const hub = N[t.cat];
+      const bg = isBg(t.cat);
       const a = Math.random() * Math.PI * 2;
-      const d = 40 + Math.random() * 90;
-      N.push({ i, cat: t.cat, x: hub.x + Math.cos(a) * d, y: hub.y + Math.sin(a) * d, vx: 0, vy: 0, r: 3, m: 1, deg: 0 });
+      const d = bg ? 120 + Math.random() * 260 : 40 + Math.random() * 90;
+      N.push({ i, cat: t.cat, bg, x: hub.x + Math.cos(a) * d, y: hub.y + Math.sin(a) * d, vx: 0, vy: 0, r: 3, m: 1, deg: 0 });
     });
 
-    graph.links = tunes.map((t, i) => ({ a: t.cat, b: i + 4, len: 50 + Math.random() * 55, k: 0.5, kind: "hub" }));
+    graph.links = tunes.map((t, i) =>
+      isBg(t.cat)
+        ? { a: t.cat, b: i + HUBS, len: 140 + Math.random() * 260, k: 0.15, kind: "hub" }
+        : { a: t.cat, b: i + HUBS, len: 50 + Math.random() * 55, k: 0.5, kind: "hub" }
+    );
 
     const byArtist = new Map();
     const byAlbum = new Map();
@@ -132,7 +150,10 @@
         N[l.b].deg++;
       }
     }
-    for (const n of N) if (!n.hub) n.r = 2.6 + Math.min(n.deg, 6) * 0.6;
+    for (const n of N) if (!n.hub) n.r = n.bg ? 2 : 2.6 + Math.min(n.deg, 6) * 0.6;
+    // Draw the faint backlog layer first so the main web always sits on top.
+    for (const l of graph.links) l.bg = !!(N[l.a].bg || N[l.b].bg);
+    graph.links.sort((x, y) => Number(y.bg) - Number(x.bg));
 
     for (let k = 0; k < 300; k++) simulate(0);
     graph.alpha = 0.1;
@@ -148,6 +169,7 @@
       const p = N[i];
       for (let j = i + 1; j < n; j++) {
         const q = N[j];
+        if (p.bg !== q.bg) continue; // the backlog cloud passes behind the web without pushing it
         let dx = q.x - p.x;
         let dy = q.y - p.y;
         let d2 = dx * dx + dy * dy;
@@ -158,7 +180,7 @@
           dy = Math.random() - 0.5;
           d2 = 0.5;
         }
-        const k = ((hubs ? 22000 : p.hub || q.hub ? 200 : 75) * a) / d2;
+        const k = ((p.bg ? 30 : hubs ? 22000 : p.hub || q.hub ? 200 : 75) * a) / d2;
         p.vx -= (dx * k) / p.m;
         p.vy -= (dy * k) / p.m;
         q.vx += (dx * k) / q.m;
@@ -193,8 +215,8 @@
       p.vx -= ((p.x * 0.006) / aspect) * a;
       p.vy -= p.y * 0.006 * aspect * 0.7 * a;
       // Line the hubs up along the frame's long side so the web fills it.
-      if (p.hub && aspect >= 1) p.vy -= p.y * 0.03 * aspect * a;
-      if (p.hub && aspect < 1) p.vx -= (p.x * 0.03 * a) / aspect;
+      if (p.hub && !p.bg && aspect >= 1) p.vy -= p.y * 0.03 * aspect * a;
+      if (p.hub && !p.bg && aspect < 1) p.vx -= (p.x * 0.03 * a) / aspect;
       if (clock && !p.hub) {
         p.vx += Math.sin(clock * 0.0006 + p.i * 1.7) * 0.012;
         p.vy += Math.cos(clock * 0.0005 + p.i * 2.3) * 0.012;
@@ -203,6 +225,11 @@
       p.vy *= 0.6;
       p.x += p.vx;
       p.y += p.vy;
+    }
+
+    if (BACKLOG >= 0) {
+      const b = N[BACKLOG];
+      b.x = b.y = b.vx = b.vy = 0;
     }
 
     if (graph.drag >= 0) {
@@ -217,6 +244,7 @@
   function fitView() {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const p of graph.nodes) {
+      if (p.bg) continue;
       x0 = Math.min(x0, p.x - p.r);
       y0 = Math.min(y0, p.y - p.r);
       x1 = Math.max(x1, p.x + p.r);
@@ -243,6 +271,7 @@
     let best = -1;
     let bestD = Infinity;
     graph.nodes.forEach((p, k) => {
+      if (p.bg) return; // Backlog stays in the background: no hover, no drag
       const d = Math.hypot(sx(p) - mx, sy(p) - my);
       const lim = Math.max(W < 600 ? 14 : 9, p.r * graph.view.s + 5);
       if (d < lim && d < bestD) {
@@ -271,6 +300,7 @@
     if (live.length >= max) live[0].on = false;
     const pool = [];
     for (let i = 0; i < tunes.length; i++) {
+      if (isBg(tunes[i].cat)) continue;
       if ((state.focus < 0 || tunes[i].cat === state.focus) && !state.spot.some((s) => s.i === i)) pool.push(i);
     }
     if (pool.length) state.spot.push({ i: pool[(Math.random() * pool.length) | 0], a: 0, on: true });
@@ -328,8 +358,13 @@
       const A = N[l.a];
       const B = N[l.b];
       const lit = near && (l.a === hv || l.b === hv);
-      const dim = near ? !lit : dimNode(l.a) || dimNode(l.b);
-      ctx.globalAlpha = lit ? 0.9 : dim ? 0.06 : l.kind === "hub" ? 0.28 : 0.5;
+      if (l.bg && !lit) {
+        if (l.kind === "hub" && state.matches) continue;
+        ctx.globalAlpha = state.matches || near ? 0.02 : 0.045;
+      } else {
+        const dim = near ? !lit : dimNode(l.a) || dimNode(l.b);
+        ctx.globalAlpha = lit ? 0.9 : dim ? 0.06 : l.kind === "hub" ? 0.28 : 0.5;
+      }
       ctx.strokeStyle = l.kind === "hub" ? colors.cat[B.cat] : colors.muted;
       ctx.lineWidth = lit ? 1.6 : 1;
       ctx.beginPath();
@@ -338,8 +373,22 @@
       ctx.stroke();
     }
 
+    // Backlog cloud first and faint; a search match brings a backlog tune forward.
+    for (let k = HUBS; k < N.length; k++) {
+      const p = N[k];
+      if (!p.bg) continue;
+      const hit = state.matches && state.matches.has(p.i);
+      const linked = near && near.has(k);
+      ctx.globalAlpha = hit ? 1 : linked ? 0.75 : state.matches || near ? 0.1 : 0.28;
+      ctx.fillStyle = colors.cat[p.cat];
+      ctx.beginPath();
+      ctx.arc(sx(p), sy(p), hit ? 3.6 : Math.max(1.4, p.r * Math.min(s, 1.2)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     for (let k = N.length - 1; k >= 0; k--) {
       const p = N[k];
+      if (p.bg) continue;
       const x = sx(p);
       const y = sy(p);
       const r = Math.max(1.6, p.r * rScale);
@@ -375,20 +424,21 @@
     } else {
       for (const sp of state.spot) labels.set(sp.i, sp.a);
     }
-    if (hv >= 4) {
-      labels.set(hv - 4, 1);
-      for (const k of near) if (k >= 4) labels.set(k - 4, Math.max(labels.get(k - 4) || 0, 0.95));
+    if (hv >= HUBS) {
+      labels.set(hv - HUBS, 1);
+      for (const k of near) if (k >= HUBS) labels.set(k - HUBS, Math.max(labels.get(k - HUBS) || 0, 0.95));
     }
     for (const [i, a] of labels) {
-      const p = N[i + 4];
-      const isHover = i + 4 === hv;
-      const faded = hv >= 0 && !(isHover || near.has(i + 4));
-      const sub = isHover ? subtitle(tunes[i]) : "";
+      const p = N[i + HUBS];
+      const isHover = i + HUBS === hv;
+      const faded = hv >= 0 && !(isHover || near.has(i + HUBS));
+      const sub = isHover ? subtitle(tunes[i]) : isBg(tunes[i].cat) ? "Backlog" : "";
       drawLabel(sx(p), sy(p), p.r * rScale, tunes[i].title, sub, a * (faded ? 0.15 : 1), isHover);
     }
 
     ctx.textAlign = "center";
     for (let c = 0; c < CATEGORIES.length; c++) {
+      if (isBg(c)) continue;
       const p = N[c];
       const x = sx(p);
       const y = sy(p) - p.r * rScale - 9;
@@ -412,7 +462,7 @@
     state.last = now;
     if (!state.paused) state.clock += dt;
     if (!state.paused && !state.pointerInside && now - state.lastCycle > CATEGORY_CYCLE_MS) {
-      setFocus(state.focus >= CATEGORIES.length - 1 ? -1 : state.focus + 1);
+      setFocus(state.focus >= MAIN_CATS - 1 ? -1 : state.focus + 1);
     }
     tickSpotlight(now);
     if (W > 0) {
@@ -455,8 +505,8 @@
   function renderPills() {
     const wrap = $("#tt-cat-pills");
     if (!wrap) return;
-    const items = [{ idx: -1, label: "All", count: tunes.length }].concat(
-      CATEGORIES.map((c, idx) => ({ idx, label: c.key, count: counts[idx], colorVar: c.colorVar }))
+    const items = [{ idx: -1, label: "All", count: mainCount }].concat(
+      CATEGORIES.map((c, idx) => ({ idx, label: c.key, count: counts[idx], colorVar: c.colorVar })).filter((it) => !isBg(it.idx))
     );
     wrap.innerHTML = items
       .map((it) => {
@@ -554,7 +604,7 @@
     ctx = canvas.getContext("2d");
 
     const hint = $("#tt-hint");
-    if (hint && window.matchMedia?.("(pointer: coarse)").matches) hint.textContent = "Tap or drag a dot to trace its links";
+    if (hint && window.matchMedia?.("(pointer: coarse)").matches) hint.textContent = "Tap or drag a dot to trace its links. Faint dots are the backlog: search to find them.";
 
     const search = $("#tt-search");
     if (search && hasArtists) search.placeholder = "Find a tune, artist or album";
@@ -562,7 +612,7 @@
 
     canvas.setAttribute(
       "aria-label",
-      `Repertoire web of ${tunes.length} tunes: ${CATEGORIES.map((c, i) => `${counts[i]} ${c.key}`).join(", ")}.`
+      `Repertoire web of ${mainCount} tunes: ${CATEGORIES.map((c, i) => `${counts[i]} ${c.key}`).join(", ")}.`
     );
 
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) state.paused = true;

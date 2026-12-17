@@ -6,7 +6,7 @@
  *   node scripts/import-tervotunes.mjs --input "/path/to/TervoTunes - Tunes.csv"
  *
  * Keeps only Title, Status, Artist and Album for tunes whose Status is Know,
- * Recent, Shedding or Rehearsal. Every other column (lyrics, chords, notes,
+ * Recent, Shedding, Rehearsal, New or Backlog. Every other column (lyrics, chords, notes,
  * links) is dropped so nothing private or copyrighted lands in this public repo.
  *
  * Writes:
@@ -19,7 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const STATUSES = ["Know", "Recent", "Shedding", "Rehearsal"];
+const STATUSES = ["Know", "Recent", "Shedding", "Rehearsal", "New", "Backlog"];
 
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`);
