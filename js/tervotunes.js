@@ -3,7 +3,7 @@
  *
  * An Obsidian-style knowledge graph of the repertoire snapshot: every tune links
  * to its category hub (Know, Recent, Shedding, Rehearsal), and tunes that share
- * an artist, an album, or a distinctive word in the title link to each other.
+ * an artist or an album link to each other.
  * A sixth category, Backlog, sits behind the web as a faint cloud: it has no
  * pill, can't be hovered or dragged, and only comes forward through search.
  * Zero dependencies: a small force simulation drawn on a <canvas>.
@@ -30,9 +30,6 @@
   const MAX_MATCH_LABELS = 24;
   const FACTS_URL = "content/tervotunes-facts.json";
   const CLICK_SLOP = 5;
-  const STOPWORDS = new Set(
-    "that this with your from have what when will into them they been dont cant just like more than then there their where about over were wont youre aint gonna wanna also some only very".split(" ")
-  );
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const field = (item, idx, key) => String((Array.isArray(item) ? item[idx] : item && item[key]) || "").trim();
@@ -54,12 +51,6 @@
       out.push({ title, cat, artist, album, year, hay: [title, artist, album].join(" \n ").toLowerCase() });
     }
     return out;
-  }
-
-  function titleWords(title) {
-    return (title.toLowerCase().replace(/[’']/g, "").match(/[a-z]+/g) || []).filter(
-      (w) => w.length >= 4 && !STOPWORDS.has(w)
-    );
   }
 
   const tunes = loadTunes(SNAPSHOT.tunes);
@@ -146,7 +137,6 @@
 
     const byArtist = new Map();
     const byAlbum = new Map();
-    const byWord = new Map();
     const add = (map, key, i) => {
       if (!key) return;
       if (!map.has(key)) map.set(key, []);
@@ -155,11 +145,9 @@
     tunes.forEach((t, i) => {
       add(byArtist, t.artist.toLowerCase(), i);
       add(byAlbum, t.album && t.artist ? `${t.album.toLowerCase()}|${t.artist.toLowerCase()}` : "", i);
-      for (const w of new Set(titleWords(t.title))) add(byWord, w, i);
     });
     chainLinks(byArtist, { max: 40, len: 46, k: 0.18, kind: "artist" });
     chainLinks(byAlbum, { max: 40, len: 30, k: 0.1, kind: "album" });
-    chainLinks(byWord, { max: 7, len: 40, k: 0.12, kind: "word" });
 
     graph.adj = N.map(() => new Set());
     for (const l of graph.links) {
