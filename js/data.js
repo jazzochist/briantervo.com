@@ -272,7 +272,7 @@ window.BT_SITE_DATA = {
       alt: "Black-and-white photo of an ensemble performing Steve Reich's Music for 18 Musicians on a concert stage, with the grand piano picked out in gold",
       title: "Music for 18 Musicians",
       subtitle: "Steve Reich's minimalist landmark, live in Ohio",
-      caption: "Music for 18 Musicians performed in front of Steve Reich at Baldwin Wallace Conservatory of Music",
+      caption: "Music for 18 Musicians, performed for Steve Reich at the Baldwin Wallace Conservatory of Music",
       category: "Stage & Archive",
       layout: "narrow",
       focal: "center center",
