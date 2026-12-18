@@ -65,6 +65,8 @@
   const BACKLOG = CATEGORIES.findIndex((c) => c.background);
   const MAIN_CATS = CATEGORIES.length - (BACKLOG >= 0 ? 1 : 0);
   const isBg = (cat) => cat === BACKLOG;
+  // A category with no tunes right now (say, nothing on the rehearsal stand) stays off the web.
+  const isEmpty = (cat) => !isBg(cat) && counts[cat] === 0;
   const mainCount = tunes.filter((t) => !isBg(t.cat)).length;
 
   const state = {
@@ -120,7 +122,7 @@
   function buildGraph() {
     const N = (graph.nodes = []);
     CATEGORIES.forEach((_, c) => {
-      if (isBg(c)) {
+      if (isBg(c) || isEmpty(c)) {
         N.push({ hub: true, bg: true, cat: c, x: 0, y: 0, vx: 0, vy: 0, r: 4, m: 40 });
         return;
       }
@@ -501,7 +503,7 @@
 
     ctx.textAlign = "center";
     for (let c = 0; c < CATEGORIES.length; c++) {
-      if (isBg(c)) continue;
+      if (isBg(c) || isEmpty(c)) continue;
       const p = N[c];
       const x = sx(p);
       const y = sy(p) - p.r * rScale - 9;
@@ -528,7 +530,7 @@
     if (!state.paused && !state.pointerInside && !state.cardOpen && now - state.lastCycle > CATEGORY_CYCLE_MS) {
       // Jump to a random other category (or back to All) so the light wanders.
       const next = [-1];
-      for (let c = 0; c < MAIN_CATS; c++) next.push(c);
+      for (let c = 0; c < MAIN_CATS; c++) if (!isEmpty(c)) next.push(c);
       const pool = next.filter((c) => c !== state.focus);
       setFocus(pool[(Math.random() * pool.length) | 0]);
     }
