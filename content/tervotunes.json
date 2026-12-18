@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "source": "TervoTunes (Tunes)",
   "fields": [
     "title",
@@ -80,11 +80,25 @@
       "1971"
     ],
     [
+      "A Foggy Day",
+      "Backlog",
+      "Ella Fitzgerald & Louis Armstrong",
+      "Ella and Louis",
+      "1956"
+    ],
+    [
       "A Matter of Trust",
       "Backlog",
       "Billy Joel",
       "The Bridge",
       "1986"
+    ],
+    [
+      "A Night In Tunisia",
+      "Backlog",
+      "Dizzy Gillespie",
+      "Dizzy Gillespie and His Orchestra",
+      "1942"
     ],
     [
       "A Song For You",
@@ -136,6 +150,13 @@
       "2014"
     ],
     [
+      "Ain't Misbehavin'",
+      "Backlog",
+      "Fats Waller",
+      "Ain't Misbehavin'",
+      "1929"
+    ],
+    [
       "Ain't No Man",
       "Backlog",
       "The Avett Brothers",
@@ -155,6 +176,13 @@
       "The Temptations",
       "Gettin' Ready",
       "1968"
+    ],
+    [
+      "All Blues",
+      "Backlog",
+      "Miles Davis",
+      "Kind of Blue",
+      "1959"
     ],
     [
       "All For You",
@@ -211,6 +239,13 @@
       "blink 182",
       "Enema Of The State",
       "1999"
+    ],
+    [
+      "All The Things You Are",
+      "Backlog",
+      "Ella Fitzgerald",
+      "Ella Fitzgerald Sings the Jerome Kern Song Book",
+      "1963"
     ],
     [
       "All The Young Dudes",
@@ -311,6 +346,13 @@
       "2022"
     ],
     [
+      "Autumn In New York",
+      "Backlog",
+      "Billie Holiday",
+      "Autumn in New York",
+      "1952"
+    ],
+    [
       "Autumn Leaves",
       "Shedding",
       "Eva Cassidy",
@@ -333,7 +375,7 @@
     ],
     [
       "Bad Dreams",
-      "Rehearsal",
+      "Recent",
       "Teddy Swims",
       "I've Tried Everything but Therapy (Part 2)",
       "2024"
@@ -388,6 +430,13 @@
       "1988"
     ],
     [
+      "Billie's Bounce",
+      "Backlog",
+      "Charlie Parker",
+      "The Charlie Parker Story",
+      "1945"
+    ],
+    [
       "Bitter Sweet Symphony",
       "Recent",
       "The Verve",
@@ -430,11 +479,32 @@
       "1968"
     ],
     [
+      "Blue Monk",
+      "Backlog",
+      "Thelonious Monk",
+      "Thelonious Monk Trio",
+      "1954"
+    ],
+    [
+      "Blue Moon",
+      "Backlog",
+      "Billie Holiday",
+      "Solitude",
+      "1952"
+    ],
+    [
       "Blurred Lines",
       "Know",
       "Robin Thicke",
       "Blurred Lines",
       "2013"
+    ],
+    [
+      "Body And Soul",
+      "Backlog",
+      "Coleman Hawkins",
+      "Body and Soul",
+      "1939"
     ],
     [
       "Boogie Wonderland",
@@ -549,6 +619,13 @@
       "1995"
     ],
     [
+      "Bye Bye Blackbird",
+      "Backlog",
+      "Miles Davis",
+      "Round About Midnight",
+      "1957"
+    ],
+    [
       "Cake By The Ocean",
       "Know",
       "DNCE",
@@ -626,6 +703,13 @@
       "2006"
     ],
     [
+      "Cherokee",
+      "Backlog",
+      "Clifford Brown",
+      "Study in Brown",
+      "1955"
+    ],
+    [
       "China Grove",
       "Backlog",
       "The Doobie Brothers",
@@ -634,7 +718,7 @@
     ],
     [
       "Christmas All Over Again",
-      "Rehearsal",
+      "Recent",
       "Tom Petty and the Heartbreakers",
       "A Very Special Christmas 2",
       "1992"
@@ -780,6 +864,13 @@
       "1993"
     ],
     [
+      "Days Of Wine And Roses",
+      "Backlog",
+      "Bill Evans",
+      "Conversations with Myself",
+      "1963"
+    ],
+    [
       "December",
       "Know",
       "Collective Soul",
@@ -794,11 +885,25 @@
       "1975"
     ],
     [
+      "Desafinado",
+      "Backlog",
+      "Stan Getz & João Gilberto",
+      "Getz/Gilberto",
+      "1964"
+    ],
+    [
       "Disarm",
       "Know",
       "The Smashing Pumpkins",
       "Siamese Dream",
       "1993"
+    ],
+    [
+      "Do Nothin' Till You Hear From Me",
+      "Backlog",
+      "Duke Ellington",
+      "Ellington at Newport",
+      "1943"
     ],
     [
       "Dollar Days",
@@ -925,6 +1030,13 @@
       "MGMT",
       "Oracular Spectacular",
       "2007"
+    ],
+    [
+      "Embraceable You",
+      "Backlog",
+      "Nat King Cole",
+      "Penthouse Serenade",
+      "1952"
     ],
     [
       "End Of The Road",
@@ -1060,6 +1172,13 @@
       "1998"
     ],
     [
+      "Fly Me To The Moon",
+      "Backlog",
+      "Frank Sinatra",
+      "It Might as Well Be Swing",
+      "1964"
+    ],
+    [
       "Fooled Around And Fell In Love",
       "Know",
       "Elvin Bishop",
@@ -1121,6 +1240,13 @@
       "Christina Aguilera",
       "Christina Aguilera",
       "1999"
+    ],
+    [
+      "Georgia On My Mind",
+      "Backlog",
+      "Ray Charles",
+      "The Genius Hits the Road",
+      "1960"
     ],
     [
       "Get Down Tonight",
@@ -1235,6 +1361,13 @@
       "1970"
     ],
     [
+      "Have You Met Miss Jones?",
+      "Backlog",
+      "Frank Sinatra",
+      "Swing Along with Me",
+      "1961"
+    ],
+    [
       "Head Over Feet",
       "Backlog",
       "Alanis Morissette",
@@ -1275,6 +1408,13 @@
       "The Beatles",
       "Abbey Road",
       "1969"
+    ],
+    [
+      "Here's That Rainy Day",
+      "Backlog",
+      "Bill Evans",
+      "Live at Shelly's Manne-Hole",
+      "1963"
     ],
     [
       "Heroes",
@@ -1382,6 +1522,13 @@
       "1968"
     ],
     [
+      "Honeysuckle Rose",
+      "Backlog",
+      "Fats Waller",
+      "Ain't Misbehavin'",
+      "1929"
+    ],
+    [
       "Hot In Here",
       "Backlog",
       "Nelly",
@@ -1394,6 +1541,13 @@
       "The Eagles",
       "Hotel California",
       "1976"
+    ],
+    [
+      "How High The Moon",
+      "Backlog",
+      "Ella Fitzgerald",
+      "Ella in Berlin",
+      "1960"
     ],
     [
       "How's It Going to Be",
@@ -1438,11 +1592,32 @@
       "2002"
     ],
     [
+      "I Can't Get Started",
+      "Backlog",
+      "Bunny Berigan",
+      "Bunny Berigan & His Orchestra",
+      "1937"
+    ],
+    [
       "I Can't Go For That (No Can Do)",
       "Backlog",
       "Hall & Oates",
       "Private Eyes",
       "1981"
+    ],
+    [
+      "I Cover The Waterfront",
+      "Backlog",
+      "Billie Holiday",
+      "Lady in Satin",
+      "1941"
+    ],
+    [
+      "I Didn't Know What Time It Was",
+      "Backlog",
+      "Benny Goodman",
+      "The Complete Small Combinations",
+      "1939"
     ],
     [
       "I Don't Care",
@@ -1464,6 +1639,20 @@
       "Billy Joel",
       "Storm Front",
       "1989"
+    ],
+    [
+      "I Got It Bad (And That Ain't Good)",
+      "Backlog",
+      "Duke Ellington",
+      "Duke Ellington's Greatest Hits",
+      "1941"
+    ],
+    [
+      "I Got Rhythm",
+      "Backlog",
+      "Benny Goodman",
+      "The Famous 1938 Carnegie Hall Jazz Concert",
+      "1938"
     ],
     [
       "I Gotta Feeling",
@@ -1599,6 +1788,13 @@
       "1992"
     ],
     [
+      "I'm Beginning To See The Light",
+      "Backlog",
+      "Duke Ellington",
+      "Black, Brown and Beige",
+      "1944"
+    ],
+    [
       "I'm Coming Out",
       "Backlog",
       "Diana Ross",
@@ -1681,6 +1877,13 @@
       "John Lennon",
       "Imagine",
       "1971"
+    ],
+    [
+      "In A Sentimental Mood",
+      "Backlog",
+      "Duke Ellington & John Coltrane",
+      "Duke Ellington & John Coltrane",
+      "1963"
     ],
     [
       "In Between Days",
@@ -1837,6 +2040,13 @@
       "2008"
     ],
     [
+      "Just Friends",
+      "Backlog",
+      "Charlie Parker",
+      "Charlie Parker with Strings",
+      "1949"
+    ],
+    [
       "Just Like Heaven",
       "Backlog",
       "The Cure",
@@ -1880,7 +2090,7 @@
     ],
     [
       "Last Christmas",
-      "Rehearsal",
+      "Recent",
       "Wham!",
       "Music from the Edge of Heaven",
       "1984"
@@ -1891,6 +2101,13 @@
       "Harry Styles",
       "Harry's House",
       "2022"
+    ],
+    [
+      "Laura",
+      "Backlog",
+      "Charlie Parker",
+      "Charlie Parker with Strings",
+      "1950"
     ],
     [
       "Layla",
@@ -2012,6 +2229,13 @@
       "1991"
     ],
     [
+      "Love For Sale",
+      "Backlog",
+      "Cannonball Adderley & Miles Davis",
+      "Somethin' Else",
+      "1958"
+    ],
+    [
       "Love Song",
       "Shedding",
       "Sara Bareilles",
@@ -2040,6 +2264,20 @@
       "1994"
     ],
     [
+      "Lover Man",
+      "Backlog",
+      "Billie Holiday",
+      "Lover Man",
+      "1944"
+    ],
+    [
+      "Lover, Come Back To Me",
+      "Backlog",
+      "Billie Holiday",
+      "Lady Sings the Blues",
+      "1956"
+    ],
+    [
       "Lovesong",
       "Know",
       "The Cure",
@@ -2047,11 +2285,25 @@
       "1989"
     ],
     [
+      "Lullaby Of Birdland",
+      "Backlog",
+      "Ella Fitzgerald",
+      "Lullabies of Birdland",
+      "1954"
+    ],
+    [
       "Lullabye (Goodnight, My Angel)",
       "Shedding",
       "Billy Joel",
       "River of Dreams",
       "1993"
+    ],
+    [
+      "Mack The Knife",
+      "Backlog",
+      "Bobby Darin",
+      "That's All",
+      "1959"
     ],
     [
       "Make You Feel Better",
@@ -2089,11 +2341,25 @@
       "1982"
     ],
     [
+      "Mean To Me",
+      "Backlog",
+      "Billie Holiday & Lester Young",
+      "The Quintessential Billie Holiday",
+      "1937"
+    ],
+    [
       "Medicine",
       "Know",
       "Dayglow",
       "Harmony House",
       "2021"
+    ],
+    [
+      "Meditation",
+      "Backlog",
+      "Stan Getz",
+      "Jazz Samba Encore!",
+      "1963"
     ],
     [
       "Mellon Collie and the Infinite Sadness",
@@ -2110,6 +2376,13 @@
       "1976"
     ],
     [
+      "Milestones",
+      "Backlog",
+      "Miles Davis",
+      "Milestones",
+      "1958"
+    ],
+    [
       "Mine",
       "Backlog",
       "Taylor Swift",
@@ -2124,11 +2397,32 @@
       "2004"
     ],
     [
+      "Misty",
+      "Backlog",
+      "Erroll Garner",
+      "Contrasts",
+      "1954"
+    ],
+    [
       "Mmm Mmm Mmm Mmm",
       "Know",
       "Crash Test Dummies",
       "God Shuffled His Feet",
       "1993"
+    ],
+    [
+      "Moanin'",
+      "Backlog",
+      "Art Blakey & The Jazz Messengers",
+      "Moanin'",
+      "1958"
+    ],
+    [
+      "Moment's Notice",
+      "Backlog",
+      "John Coltrane",
+      "Blue Train",
+      "1957"
     ],
     [
       "Money",
@@ -2138,11 +2432,25 @@
       "1963"
     ],
     [
+      "Monk's Mood",
+      "Backlog",
+      "Thelonious Monk",
+      "Thelonious Himself",
+      "1957"
+    ],
+    [
       "Moonage Daydream",
       "Recent",
       "David Bowie",
       "The Rise and Fall of Ziggy Stardust and the Spiders from Mars",
       "1972"
+    ],
+    [
+      "Moonlight In Vermont",
+      "Backlog",
+      "Johnny Smith & Stan Getz",
+      "Moonlight in Vermont",
+      "1952"
     ],
     [
       "More Than Words",
@@ -2194,11 +2502,25 @@
       "1998"
     ],
     [
+      "My Favorite Things",
+      "Backlog",
+      "John Coltrane",
+      "My Favorite Things",
+      "1961"
+    ],
+    [
       "My Friends Over You",
       "Backlog",
       "New Found Glory",
       "Sticks And Stones",
       "2002"
+    ],
+    [
+      "My Funny Valentine",
+      "Backlog",
+      "Chet Baker",
+      "Chet Baker Sings",
+      "1954"
     ],
     [
       "My Hero",
@@ -2213,6 +2535,13 @@
       "Billy Joel",
       "52nd Street",
       "1978"
+    ],
+    [
+      "My Little Suede Shoes",
+      "Backlog",
+      "Charlie Parker",
+      "South of the Border",
+      "1951"
     ],
     [
       "My Own Worst Enemy",
@@ -2236,11 +2565,25 @@
       "1970"
     ],
     [
+      "Naima",
+      "Backlog",
+      "John Coltrane",
+      "Giant Steps",
+      "1959"
+    ],
+    [
       "Name",
       "Know",
       "Goo Goo Dolls",
       "A Boy Named Goo",
       "1995"
+    ],
+    [
+      "Nefertiti",
+      "Backlog",
+      "Miles Davis",
+      "Nefertiti",
+      "1967"
     ],
     [
       "Never Say Never",
@@ -2262,6 +2605,13 @@
       "Billy Joel",
       "Turnstiles",
       "1976"
+    ],
+    [
+      "Night And Day",
+      "Backlog",
+      "Frank Sinatra",
+      "A Swingin' Affair!",
+      "1957"
     ],
     [
       "No Diggity",
@@ -2320,6 +2670,13 @@
       "2005"
     ],
     [
+      "Oh, Lady Be Good!",
+      "Backlog",
+      "Count Basie",
+      "The Complete Decca Recordings",
+      "1939"
+    ],
+    [
       "Old Time Rock and Roll",
       "Backlog",
       "Bob Seger & The Silver Bullet Band",
@@ -2327,11 +2684,39 @@
       "1978"
     ],
     [
+      "Oleo",
+      "Backlog",
+      "Miles Davis",
+      "Bags' Groove",
+      "1954"
+    ],
+    [
+      "On A Slow Boat To China",
+      "Backlog",
+      "Sonny Rollins",
+      "Sonny Rollins Vol. 1",
+      "1956"
+    ],
+    [
+      "On Green Dolphin Street",
+      "Backlog",
+      "Miles Davis",
+      "1958 Miles",
+      "1958"
+    ],
+    [
       "On The Road Again",
       "Know",
       "Willie Nelson",
       "Honeysuckle Rose",
       "1980"
+    ],
+    [
+      "On The Sunny Side Of The Street",
+      "Backlog",
+      "Dizzy Gillespie & Sonny Rollins",
+      "Sonny Side Up",
+      "1957"
     ],
     [
       "Once",
@@ -2355,11 +2740,32 @@
       "2014"
     ],
     [
+      "One Note Samba",
+      "Backlog",
+      "Stan Getz & Charlie Byrd",
+      "Jazz Samba",
+      "1962"
+    ],
+    [
       "Only The Good Die Young",
       "Backlog",
       "Billy Joel",
       "The Stranger",
       "1977"
+    ],
+    [
+      "Ornithology",
+      "Backlog",
+      "Charlie Parker",
+      "Charlie Parker on Dial",
+      "1946"
+    ],
+    [
+      "Out Of Nowhere",
+      "Backlog",
+      "Charlie Parker",
+      "The Complete Dial Sessions",
+      "1947"
     ],
     [
       "Over the Hills and Far Away",
@@ -2397,11 +2803,25 @@
       "2016"
     ],
     [
+      "Pennies From Heaven",
+      "Backlog",
+      "Billie Holiday",
+      "The Quintessential Billie Holiday",
+      "1936"
+    ],
+    [
       "Pennyroyal Tea",
       "Backlog",
       "Nirvana",
       "In Utero",
       "1994"
+    ],
+    [
+      "Perdido",
+      "Backlog",
+      "Duke Ellington",
+      "Duke Ellington at Fargo",
+      "1942"
     ],
     [
       "Perfect",
@@ -2458,6 +2878,13 @@
       "Billy Joel",
       "Turnstiles",
       "1976"
+    ],
+    [
+      "Prelude To A Kiss",
+      "Backlog",
+      "Duke Ellington",
+      "Duke Ellington and His Famous Orchestra",
+      "1938"
     ],
     [
       "Pressure",
@@ -2545,7 +2972,7 @@
     ],
     [
       "Return of the Mack",
-      "Rehearsal",
+      "Recent",
       "Mark Morrison",
       "Return of the Mack",
       "1996"
@@ -2642,6 +3069,13 @@
       "1993"
     ],
     [
+      "Round Midnight",
+      "Backlog",
+      "Thelonious Monk",
+      "Genius of Modern Music",
+      "1947"
+    ],
+    [
       "Runaway Train",
       "Backlog",
       "Soul Asylum",
@@ -2668,6 +3102,13 @@
       "Sublime",
       "Sublime",
       "1996"
+    ],
+    [
+      "Satin Doll",
+      "Backlog",
+      "Duke Ellington",
+      "Ellington '55",
+      "1953"
     ],
     [
       "Saturday In The Park",
@@ -2710,6 +3151,13 @@
       "Billy Joel",
       "The Stranger",
       "1977"
+    ],
+    [
+      "Scrapple From The Apple",
+      "Backlog",
+      "Charlie Parker",
+      "Charlie Parker on Dial",
+      "1947"
     ],
     [
       "Semi-Charmed Life",
@@ -2845,6 +3293,13 @@
       "2014"
     ],
     [
+      "Skylark",
+      "Backlog",
+      "Ella Fitzgerald",
+      "Ella Fitzgerald Sings the Johnny Mercer Song Book",
+      "1964"
+    ],
+    [
       "Sledgehammer",
       "Know",
       "Peter Gabriel",
@@ -2864,6 +3319,20 @@
       "P!nk",
       "Funhouse",
       "2008"
+    ],
+    [
+      "Softly, As In A Morning Sunrise",
+      "Backlog",
+      "Sonny Clark",
+      "Sonny Clark Trio",
+      "1957"
+    ],
+    [
+      "Solar",
+      "Backlog",
+      "Miles Davis",
+      "Walkin'",
+      "1954"
     ],
     [
       "Solsbury Hill",
@@ -2894,6 +3363,13 @@
       "1982"
     ],
     [
+      "Someone To Watch Over Me",
+      "Backlog",
+      "Ella Fitzgerald",
+      "Ella Fitzgerald Sings the George and Ira Gershwin Song Book",
+      "1959"
+    ],
+    [
       "Sometimes a Fantasy",
       "Backlog",
       "Billy Joel",
@@ -2915,11 +3391,25 @@
       "1997"
     ],
     [
+      "Song For My Father",
+      "Backlog",
+      "Horace Silver",
+      "Song for My Father",
+      "1964"
+    ],
+    [
       "Songbird",
       "Backlog",
       "Fleetwood Mac",
       "Rumours",
       "1977"
+    ],
+    [
+      "Sophisticated Lady",
+      "Backlog",
+      "Duke Ellington",
+      "Duke Ellington's Greatest Hits",
+      "1933"
     ],
     [
       "Space",
@@ -2943,6 +3433,13 @@
       "1972"
     ],
     [
+      "St. Thomas",
+      "Backlog",
+      "Sonny Rollins",
+      "Saxophone Colossus",
+      "1956"
+    ],
+    [
       "Stand By Me",
       "Backlog",
       "Ben E. King",
@@ -2950,11 +3447,32 @@
       "1960"
     ],
     [
+      "Star Eyes",
+      "Backlog",
+      "Charlie Parker",
+      "Bird and Diz",
+      "1950"
+    ],
+    [
+      "Stardust",
+      "Backlog",
+      "Nat King Cole",
+      "Love Is the Thing",
+      "1957"
+    ],
+    [
       "Starlight",
       "Know",
       "Muse",
       "Black Holes and Revelations",
       "2006"
+    ],
+    [
+      "Stella By Starlight",
+      "Backlog",
+      "Miles Davis",
+      "1958 Miles",
+      "1958"
     ],
     [
       "Stiletto",
@@ -2971,6 +3489,34 @@
       "1994"
     ],
     [
+      "Stolen Moments",
+      "Backlog",
+      "Oliver Nelson",
+      "The Blues and the Abstract Truth",
+      "1961"
+    ],
+    [
+      "Stompin' At The Savoy",
+      "Backlog",
+      "Benny Goodman",
+      "The Famous 1938 Carnegie Hall Jazz Concert",
+      "1936"
+    ],
+    [
+      "Stormy Weather",
+      "Backlog",
+      "Etta James",
+      "At Last!",
+      "1960"
+    ],
+    [
+      "Straight, No Chaser",
+      "Backlog",
+      "Thelonious Monk",
+      "Genius of Modern Music, Vol. 2",
+      "1951"
+    ],
+    [
       "Sugar",
       "Backlog",
       "Maroon 5",
@@ -2983,6 +3529,13 @@
       "Seals & Crofts",
       "Summer Breeze",
       "1972"
+    ],
+    [
+      "Summertime",
+      "Backlog",
+      "Ella Fitzgerald & Louis Armstrong",
+      "Porgy and Bess",
+      "1957"
     ],
     [
       "Sunday Morning",
@@ -3034,6 +3587,13 @@
       "1975"
     ],
     [
+      "Sweet Georgia Brown",
+      "Backlog",
+      "Django Reinhardt",
+      "Djangology",
+      "1938"
+    ],
+    [
       "Sweet Pea",
       "Backlog",
       "Amos Lee",
@@ -3053,6 +3613,13 @@
       "Imelda May",
       "Mayhem",
       "1981"
+    ],
+    [
+      "Take Five",
+      "Backlog",
+      "The Dave Brubeck Quartet",
+      "Time Out",
+      "1959"
     ],
     [
       "Take It Off",
@@ -3090,11 +3657,32 @@
       "1985"
     ],
     [
+      "Take The \"A\" Train",
+      "Backlog",
+      "Duke Ellington",
+      "The Blanton-Webster Band",
+      "1941"
+    ],
+    [
       "Talking In Your Sleep",
       "Recent",
       "The Romantics",
       "In Heat",
       "1983"
+    ],
+    [
+      "Tangerine",
+      "Backlog",
+      "Dexter Gordon",
+      "Our Man in Paris",
+      "1963"
+    ],
+    [
+      "Tea For Two",
+      "Backlog",
+      "Art Tatum",
+      "The Complete Capitol Recordings",
+      "1949"
     ],
     [
       "Tears in Heaven",
@@ -3116,6 +3704,13 @@
       "Rufus",
       "Rags to Rufus",
       "1974"
+    ],
+    [
+      "Tenderly",
+      "Backlog",
+      "Sarah Vaughan",
+      "Sarah Vaughan",
+      "1947"
     ],
     [
       "Tenerife Sea",
@@ -3153,6 +3748,13 @@
       "1996"
     ],
     [
+      "The Girl From Ipanema",
+      "Backlog",
+      "Stan Getz & Astrud Gilberto",
+      "Getz/Gilberto",
+      "1964"
+    ],
+    [
       "The Girl You Think I Am",
       "Backlog",
       "Carrie Underwood",
@@ -3165,6 +3767,13 @@
       "The Mighty Mighty Bosstones",
       "Let's Face It",
       "1997"
+    ],
+    [
+      "The Lady Is A Tramp",
+      "Backlog",
+      "Frank Sinatra",
+      "Pal Joey",
+      "1957"
     ],
     [
       "The Letter",
@@ -3230,6 +3839,20 @@
       "2002"
     ],
     [
+      "The Shadow Of Your Smile",
+      "Backlog",
+      "Astrud Gilberto",
+      "The Shadow of Your Smile",
+      "1965"
+    ],
+    [
+      "The Sidewinder",
+      "Backlog",
+      "Lee Morgan",
+      "The Sidewinder",
+      "1963"
+    ],
+    [
       "The Sound of Silence",
       "Backlog",
       "Simon & Garfunkel",
@@ -3265,6 +3888,13 @@
       "1998"
     ],
     [
+      "The Way You Look Tonight",
+      "Backlog",
+      "Tony Bennett",
+      "The Beat of My Heart",
+      "1957"
+    ],
+    [
       "The Whip",
       "Backlog",
       "Locksley",
@@ -3277,6 +3907,20 @@
       "Collective Soul",
       "Collective Soul",
       "1995"
+    ],
+    [
+      "There Will Never Be Another You",
+      "Backlog",
+      "Chet Baker",
+      "Chet Baker Sings",
+      "1954"
+    ],
+    [
+      "These Foolish Things",
+      "Backlog",
+      "Billie Holiday",
+      "The Quintessential Billie Holiday",
+      "1936"
     ],
     [
       "This Guy's in Love with You",
@@ -3368,6 +4012,13 @@
       "Coldplay",
       "Parachutes",
       "2000"
+    ],
+    [
+      "Tune Up",
+      "Backlog",
+      "Miles Davis",
+      "Cookin' with the Miles Davis Quintet",
+      "1956"
     ],
     [
       "Two Princes",
@@ -3489,6 +4140,13 @@
       "2019"
     ],
     [
+      "Wave",
+      "Backlog",
+      "Antônio Carlos Jobim",
+      "Wave",
+      "1967"
+    ],
+    [
       "We Are The Champions",
       "Backlog",
       "Queen",
@@ -3510,6 +4168,13 @@
       "1973"
     ],
     [
+      "Well, You Needn't",
+      "Backlog",
+      "Thelonious Monk",
+      "Genius of Modern Music",
+      "1947"
+    ],
+    [
       "Werewolves of London",
       "Recent",
       "Warren Zevon",
@@ -3529,6 +4194,13 @@
       "Sublime",
       "Sublime",
       "1996"
+    ],
+    [
+      "What Is This Thing Called Love?",
+      "Backlog",
+      "Clifford Brown & Max Roach",
+      "Clifford Brown and Max Roach at Basin Street",
+      "1956"
     ],
     [
       "What Lovers Do (feat. SZA)",
@@ -3580,6 +4252,13 @@
       "1999"
     ],
     [
+      "When Sunny Gets Blue",
+      "Backlog",
+      "Johnny Mathis",
+      "Wonderful Wonderful",
+      "1956"
+    ],
+    [
       "Where I Stood",
       "Backlog",
       "Missy Higgins",
@@ -3592,6 +4271,13 @@
       "Men At Work",
       "Business as Usual",
       "1981"
+    ],
+    [
+      "Willow Weep For Me",
+      "Backlog",
+      "Billie Holiday",
+      "Lady in Satin",
+      "1958"
     ],
     [
       "Wish I Knew You",
@@ -3622,11 +4308,25 @@
       "1995"
     ],
     [
+      "Work Song",
+      "Backlog",
+      "Nat Adderley",
+      "Work Song",
+      "1960"
+    ],
+    [
       "Ya Gotta Be",
       "Backlog",
       "Des'ree",
       "I Ain't Movin'",
       "2004"
+    ],
+    [
+      "Yardbird Suite",
+      "Backlog",
+      "Charlie Parker",
+      "Charlie Parker on Dial",
+      "1946"
     ],
     [
       "Yellow",

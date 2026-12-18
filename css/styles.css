@@ -3415,20 +3415,22 @@ th[aria-sort="descending"] .lib-sort {
   overflow: hidden;
 }
 
-.tt-stage-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-}
-
+/* Search and Pause float over the web so the canvas gets the whole stage. */
 .tt-tools {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.tt-tools .tt-search,
+.tt-tools .tt-pause-pill {
+  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 .tt-tools .tt-pause-pill {
@@ -3452,15 +3454,9 @@ th[aria-sort="descending"] .lib-sort {
 }
 
 .tt-search:focus-visible,
-.tt-cat-pill:focus-visible,
 .tt-pause-pill:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-.tt-pill-count {
-  color: var(--ink-muted);
-  font-weight: 500;
 }
 
 .tt-graph {
@@ -3470,7 +3466,7 @@ th[aria-sort="descending"] .lib-sort {
 .tt-canvas {
   display: block;
   width: 100%;
-  height: clamp(440px, 64vh, 620px);
+  height: clamp(480px, 70vh, 680px);
   touch-action: none;
   cursor: grab;
 }
@@ -3667,43 +3663,6 @@ th[aria-sort="descending"] .lib-sort {
   color: var(--ink-secondary);
 }
 
-.tt-cat-pills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.tt-cat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-  transition: background-color 0.22s var(--ease), border-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
-}
-
-.tt-cat-pill:hover {
-  border-color: var(--border-strong);
-  color: var(--ink);
-  transform: translateY(-1px);
-}
-
-.tt-cat-pill.is-active {
-  color: var(--ink);
-  border-color: color-mix(in srgb, var(--tt-pill-color, var(--accent)) 55%, var(--border-strong));
-  background: color-mix(in srgb, var(--tt-pill-color, var(--accent)) 12%, var(--bg-elevated));
-  box-shadow: var(--shadow-sm);
-}
-
 .tt-pause-pill {
   display: inline-flex;
   align-items: center;
@@ -3737,12 +3696,10 @@ th[aria-sort="descending"] .lib-sort {
     border-radius: 18px;
   }
 
-  .tt-stage-bar {
-    padding: 12px;
-  }
-
   .tt-tools {
-    width: 100%;
+    top: 10px;
+    left: 10px;
+    right: 10px;
   }
 
   .tt-search {
@@ -3750,11 +3707,6 @@ th[aria-sort="descending"] .lib-sort {
     width: auto;
     min-width: 0;
     font-size: 16px;
-  }
-
-  .tt-cat-pill {
-    padding: 7px 12px;
-    font-size: 0.7rem;
   }
 
   .tt-canvas {

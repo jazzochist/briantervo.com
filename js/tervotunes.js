@@ -4,8 +4,10 @@
  * An Obsidian-style knowledge graph of the repertoire snapshot: every tune links
  * to its category hub (Know, Recent, Shedding, Rehearsal), and tunes that share
  * an artist or an album link to each other.
- * A sixth category, Backlog, sits behind the web as a faint cloud: it has no
- * pill, can't be hovered or dragged, and only comes forward through search.
+ * The web cycles its spotlight through the categories on its own, fading each
+ * one up while the rest dim; clicking a hub jumps the spotlight to that category.
+ * A fifth category, Backlog, sits behind the web as a faint cloud: it is left out
+ * of the cycle, can't be hovered or dragged, and only comes forward through search.
  * Zero dependencies: a small force simulation drawn on a <canvas>.
  *
  * Snapshot rows may be [title, status] or [title, status, artist, album, year]
@@ -25,8 +27,11 @@
     { key: "Rehearsal", colorVar: "--tt-rehearsal", spot: [-0.46, -0.12] },
     { key: "Backlog", colorVar: "--tt-backlog", background: true },
   ];
-  const CATEGORY_CYCLE_MS = 14000;
-  const SPOT_SWAP_MS = 1700;
+  const CATEGORY_CYCLE_MS = 6500;
+  const CATEGORY_FADE_MS = 700;
+  const SPOT_SWAP_MS = 1000;
+  const DRIFT_SPEED = 2.2;
+  const DRIFT_FORCE = 0.05;
   const MAX_MATCH_LABELS = 24;
   const FACTS_URL = "content/tervotunes-facts.json";
   const CLICK_SLOP = 5;
@@ -64,6 +69,7 @@
 
   const state = {
     focus: -1,
+    catW: [],
     paused: false,
     matches: null,
     hover: -1,
@@ -229,8 +235,8 @@
         p.vy += (ty - p.y) * 0.06;
       }
       if (clock && !p.hub) {
-        p.vx += Math.sin(clock * 0.0006 + p.i * 1.7) * 0.012;
-        p.vy += Math.cos(clock * 0.0005 + p.i * 2.3) * 0.012;
+        p.vx += Math.sin(clock * 0.0006 * DRIFT_SPEED + p.i * 1.7) * DRIFT_FORCE;
+        p.vy += Math.cos(clock * 0.0005 * DRIFT_SPEED + p.i * 2.3) * DRIFT_FORCE;
       }
       p.vx *= 0.6;
       p.vy *= 0.6;
@@ -303,13 +309,24 @@
 
   /* ---------- Labels ---------- */
 
-  const isDimmed = (i) => (state.focus >= 0 && tunes[i].cat !== state.focus) || (state.matches && !state.matches.has(i));
+  // How lit a category is (0 dim to 1 full), eased so focus changes cross-fade.
+  const catLit = (c) => (state.catW[c] == null ? 1 : state.catW[c]);
+
+  function tickCategoryFade(dt) {
+    const k = 1 - Math.exp(-dt / (CATEGORY_FADE_MS / 3));
+    for (let c = 0; c < CATEGORIES.length; c++) {
+      const target = state.focus < 0 || c === state.focus ? 1 : 0;
+      state.catW[c] = catLit(c) + (target - catLit(c)) * k;
+    }
+  }
+
+  const lerp = (a, b, t) => a + (b - a) * t;
 
   function tickSpotlight(now) {
     const max = W < 600 ? 4 : 9;
     for (const s of state.spot) {
       if (state.focus >= 0 && tunes[s.i].cat !== state.focus) s.on = false;
-      s.a += ((s.on ? 1 : 0) - s.a) * 0.06;
+      s.a += ((s.on ? 1 : 0) - s.a) * 0.08;
     }
     state.spot = state.spot.filter((s) => s.on || s.a > 0.02);
     if (state.paused) return;
@@ -368,10 +385,12 @@
 
     const hv = state.hover;
     const near = hv >= 0 ? graph.adj[hv] : null;
-    const dimNode = (k) => {
-      if (near) return !(k === hv || near.has(k));
+    // 1 = fully lit, 0 = dimmed. Hover is instant; category focus cross-fades.
+    const litNode = (k) => {
+      if (near) return k === hv || near.has(k) ? 1 : 0;
       const p = N[k];
-      return p.hub ? state.focus >= 0 && p.cat !== state.focus : isDimmed(p.i);
+      if (!p.hub && state.matches && !state.matches.has(p.i)) return 0;
+      return catLit(p.cat);
     };
 
     for (const l of graph.links) {
@@ -382,8 +401,8 @@
         if (l.kind === "hub" && state.matches) continue;
         ctx.globalAlpha = state.matches || near ? 0.02 : 0.045;
       } else {
-        const dim = near ? !lit : dimNode(l.a) || dimNode(l.b);
-        ctx.globalAlpha = lit ? 0.9 : dim ? 0.06 : l.kind === "hub" ? 0.28 : 0.5;
+        const w = near ? 0 : Math.min(litNode(l.a), litNode(l.b));
+        ctx.globalAlpha = lit ? 0.9 : lerp(0.06, l.kind === "hub" ? 0.28 : 0.5, w);
       }
       ctx.strokeStyle = l.kind === "hub" ? colors.cat[B.cat] : colors.muted;
       ctx.lineWidth = lit ? 1.6 : 1;
@@ -412,7 +431,18 @@
       const x = sx(p);
       const y = sy(p);
       const r = Math.max(1.6, p.r * rScale);
-      ctx.globalAlpha = dimNode(k) ? 0.16 : 1;
+      const w = litNode(k);
+      ctx.globalAlpha = lerp(0.16, 1, w);
+      // The spotlit hub breathes a soft halo while the cycle rests on it.
+      if (p.hub && state.focus === p.cat && !near && w > 0.05) {
+        const pulse = 0.5 + 0.5 * Math.sin(state.clock * 0.003);
+        ctx.fillStyle = colors.cat[p.cat];
+        ctx.globalAlpha = w * (0.1 + 0.08 * pulse);
+        ctx.beginPath();
+        ctx.arc(x, y, r * (1.7 + 0.25 * pulse) + 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = lerp(0.16, 1, w);
+      }
       ctx.fillStyle = colors.cat[p.cat];
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -476,7 +506,7 @@
       const x = sx(p);
       const y = sy(p) - p.r * rScale - 9;
       const text = `${CATEGORIES[c].key} · ${counts[c]}`;
-      ctx.globalAlpha = dimNode(c) ? 0.3 : 1;
+      ctx.globalAlpha = lerp(0.3, 1, litNode(c));
       ctx.font = `600 19px ${fonts.serif}`;
       ctx.lineWidth = 5;
       ctx.strokeStyle = colors.bg;
@@ -494,6 +524,7 @@
     const dt = Math.min(50, now - (state.last || now));
     state.last = now;
     if (!state.paused) state.clock += dt;
+    tickCategoryFade(dt);
     if (!state.paused && !state.pointerInside && !state.cardOpen && now - state.lastCycle > CATEGORY_CYCLE_MS) {
       setFocus(state.focus >= MAIN_CATS - 1 ? -1 : state.focus + 1);
     }
@@ -535,27 +566,9 @@
 
   /* ---------- Controls ---------- */
 
-  function renderPills() {
-    const wrap = $("#tt-cat-pills");
-    if (!wrap) return;
-    const items = [{ idx: -1, label: "All", count: mainCount }].concat(
-      CATEGORIES.map((c, idx) => ({ idx, label: c.key, count: counts[idx], colorVar: c.colorVar })).filter((it) => !isBg(it.idx))
-    );
-    wrap.innerHTML = items
-      .map((it) => {
-        const active = it.idx === state.focus;
-        const color = it.colorVar ? `var(${it.colorVar})` : "var(--ink-muted)";
-        return `<button type="button" class="tt-cat-pill ${active ? "is-active" : ""}" data-tt-focus="${it.idx}" aria-pressed="${active}" style="--tt-pill-color: ${color};">
-          <span class="tt-dot" style="background: ${color};"></span><span>${it.label}</span><span class="tt-pill-count">${it.count}</span>
-        </button>`;
-      })
-      .join("");
-  }
-
   function setFocus(idx) {
     state.focus = idx;
     state.lastCycle = performance.now();
-    renderPills();
   }
 
   function updatePauseBtn() {
@@ -629,7 +642,10 @@
       state.downAt = null;
       release();
       // A press that barely moved is a click: open that tune's card.
-      if (d && d.k >= HUBS && Math.hypot(x - d.x, y - d.y) < CLICK_SLOP) openSong(d.k - HUBS);
+      if (!d || Math.hypot(x - d.x, y - d.y) >= CLICK_SLOP) return;
+      if (d.k >= HUBS) openSong(d.k - HUBS);
+      // Clicking a hub spotlights its category; clicking it again returns to All.
+      else if (d.k >= 0) setFocus(state.focus === d.k ? -1 : d.k);
     });
     canvas.addEventListener("pointercancel", release);
     canvas.addEventListener("pointerleave", (e) => {
@@ -800,14 +816,9 @@
 
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) state.paused = true;
 
-    renderPills();
     updatePauseBtn();
     readColors();
 
-    $("#tt-cat-pills")?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-tt-focus]");
-      if (btn) setFocus(Number(btn.dataset.ttFocus));
-    });
     $("#tt-pause-btn")?.addEventListener("click", () => {
       state.paused = !state.paused;
       updatePauseBtn();
