@@ -4,8 +4,8 @@
  * An Obsidian-style knowledge graph of the repertoire snapshot: every tune links
  * to its category hub (Know, Recent, Shedding, Rehearsal), and tunes that share
  * an artist or an album link to each other.
- * The web moves its spotlight between categories at random on its own, fading each
- * one up while the rest dim; clicking a hub jumps the spotlight to that category.
+ * Each category fades up and down on its own slow, out-of-step rhythm, so several
+ * can glow at once; clicking a hub holds the light on that category for a while.
  * A fifth category, Backlog, sits behind the web as a faint cloud: it is left out
  * of the cycle, can't be hovered or dragged, and only comes forward through search.
  * Zero dependencies: a small force simulation drawn on a <canvas>.
@@ -27,8 +27,11 @@
     { key: "Rehearsal", colorVar: "--tt-rehearsal", spot: [-0.46, -0.12] },
     { key: "Backlog", colorVar: "--tt-backlog", background: true },
   ];
-  const CATEGORY_CYCLE_MS = 6500;
-  const CATEGORY_FADE_MS = 700;
+  // Each category breathes on its own period; easing smooths every change.
+  const BREATH_MIN_MS = 14000;
+  const BREATH_MAX_MS = 24000;
+  const CATEGORY_EASE_MS = 1400;
+  const FOCUS_HOLD_MS = 9000;
   const SPOT_SWAP_MS = 1000;
   const DRIFT_SPEED = 2.2;
   const DRIFT_FORCE = 0.05;
@@ -63,7 +66,6 @@
   const hasArtists = tunes.some((t) => t.artist || t.album);
   const HUBS = CATEGORIES.length;
   const BACKLOG = CATEGORIES.findIndex((c) => c.background);
-  const MAIN_CATS = CATEGORIES.length - (BACKLOG >= 0 ? 1 : 0);
   const isBg = (cat) => cat === BACKLOG;
   // A category with no tunes right now (say, nothing on the rehearsal stand) stays off the web.
   const isEmpty = (cat) => !isBg(cat) && counts[cat] === 0;
@@ -311,13 +313,38 @@
 
   /* ---------- Labels ---------- */
 
-  // How lit a category is (0 dim to 1 full), eased so focus changes cross-fade.
+  // How lit a category is (0 dim to 1 full).
   const catLit = (c) => (state.catW[c] == null ? 1 : state.catW[c]);
+  const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-  function tickCategoryFade(dt) {
-    const k = 1 - Math.exp(-dt / (CATEGORY_FADE_MS / 3));
+  // Random, out-of-step rhythms so the categories never fade in lockstep.
+  const breath = CATEGORIES.map(() => ({
+    period: BREATH_MIN_MS + Math.random() * (BREATH_MAX_MS - BREATH_MIN_MS),
+    phase: Math.random() * Math.PI * 2,
+  }));
+
+  function breathTarget(c) {
+    const b = breath[c];
+    const wave = 0.5 + 0.5 * Math.sin((state.clock / b.period) * Math.PI * 2 + b.phase);
+    // Linger near full and near dim, gliding slowly in between; never fully gone.
+    return 0.12 + 0.88 * smooth((wave - 0.2) / 0.6);
+  }
+
+  function tickCategoryFade(dt, now) {
+    if (state.focus >= 0 && now - state.lastCycle > FOCUS_HOLD_MS) state.focus = -1;
+    const k = 1 - Math.exp(-dt / (CATEGORY_EASE_MS / 3));
+    const targets = CATEGORIES.map((_, c) => {
+      if (state.focus >= 0) return c === state.focus ? 1 : 0;
+      return state.paused ? 1 : breathTarget(c);
+    });
+    // Never let the whole web go dark at once: lift everyone until the brightest glows.
+    let top = 0;
+    targets.forEach((t, c) => {
+      if (!isBg(c) && !isEmpty(c)) top = Math.max(top, t);
+    });
+    const lift = top < 0.85 ? 0.85 - top : 0;
     for (let c = 0; c < CATEGORIES.length; c++) {
-      const target = state.focus < 0 || c === state.focus ? 1 : 0;
+      const target = Math.min(1, targets[c] + lift);
       state.catW[c] = catLit(c) + (target - catLit(c)) * k;
     }
   }
@@ -327,7 +354,7 @@
   function tickSpotlight(now) {
     const max = W < 600 ? 4 : 9;
     for (const s of state.spot) {
-      if (state.focus >= 0 && tunes[s.i].cat !== state.focus) s.on = false;
+      if (catLit(tunes[s.i].cat) < 0.45) s.on = false;
       s.a += ((s.on ? 1 : 0) - s.a) * 0.08;
     }
     state.spot = state.spot.filter((s) => s.on || s.a > 0.02);
@@ -339,7 +366,7 @@
     const pool = [];
     for (let i = 0; i < tunes.length; i++) {
       if (isBg(tunes[i].cat)) continue;
-      if ((state.focus < 0 || tunes[i].cat === state.focus) && !state.spot.some((s) => s.i === i)) pool.push(i);
+      if (catLit(tunes[i].cat) > 0.7 && !state.spot.some((s) => s.i === i)) pool.push(i);
     }
     if (pool.length) state.spot.push({ i: pool[(Math.random() * pool.length) | 0], a: 0, on: true });
   }
@@ -435,11 +462,12 @@
       const r = Math.max(1.6, p.r * rScale);
       const w = litNode(k);
       ctx.globalAlpha = lerp(0.16, 1, w);
-      // The spotlit hub breathes a soft halo while the cycle rests on it.
-      if (p.hub && state.focus === p.cat && !near && w > 0.05) {
-        const pulse = 0.5 + 0.5 * Math.sin(state.clock * 0.003);
+      // A glowing hub wears a soft halo that swells as its category lights up.
+      const glow = p.hub && !near ? smooth((w - 0.55) / 0.45) : 0;
+      if (glow > 0.02) {
+        const pulse = 0.5 + 0.5 * Math.sin(state.clock * 0.002 + p.cat * 1.9);
         ctx.fillStyle = colors.cat[p.cat];
-        ctx.globalAlpha = w * (0.1 + 0.08 * pulse);
+        ctx.globalAlpha = glow * (0.1 + 0.08 * pulse);
         ctx.beginPath();
         ctx.arc(x, y, r * (1.7 + 0.25 * pulse) + 6, 0, Math.PI * 2);
         ctx.fill();
@@ -526,14 +554,7 @@
     const dt = Math.min(50, now - (state.last || now));
     state.last = now;
     if (!state.paused) state.clock += dt;
-    tickCategoryFade(dt);
-    if (!state.paused && !state.pointerInside && !state.cardOpen && now - state.lastCycle > CATEGORY_CYCLE_MS) {
-      // Jump to a random other category (or back to All) so the light wanders.
-      const next = [-1];
-      for (let c = 0; c < MAIN_CATS; c++) if (!isEmpty(c)) next.push(c);
-      const pool = next.filter((c) => c !== state.focus);
-      setFocus(pool[(Math.random() * pool.length) | 0]);
-    }
+    tickCategoryFade(dt, now);
     tickSpotlight(now);
     if (W > 0) {
       simulate(state.paused ? 0 : state.clock);
