@@ -4,7 +4,7 @@
  * An Obsidian-style knowledge graph of the repertoire snapshot: every tune links
  * to its category hub (Know, Recent, Shedding, Rehearsal), and tunes that share
  * an artist or an album link to each other.
- * The web cycles its spotlight through the categories on its own, fading each
+ * The web moves its spotlight between categories at random on its own, fading each
  * one up while the rest dim; clicking a hub jumps the spotlight to that category.
  * A fifth category, Backlog, sits behind the web as a faint cloud: it is left out
  * of the cycle, can't be hovered or dragged, and only comes forward through search.
@@ -526,7 +526,11 @@
     if (!state.paused) state.clock += dt;
     tickCategoryFade(dt);
     if (!state.paused && !state.pointerInside && !state.cardOpen && now - state.lastCycle > CATEGORY_CYCLE_MS) {
-      setFocus(state.focus >= MAIN_CATS - 1 ? -1 : state.focus + 1);
+      // Jump to a random other category (or back to All) so the light wanders.
+      const next = [-1];
+      for (let c = 0; c < MAIN_CATS; c++) next.push(c);
+      const pool = next.filter((c) => c !== state.focus);
+      setFocus(pool[(Math.random() * pool.length) | 0]);
     }
     tickSpotlight(now);
     if (W > 0) {
@@ -569,16 +573,6 @@
   function setFocus(idx) {
     state.focus = idx;
     state.lastCycle = performance.now();
-  }
-
-  function updatePauseBtn() {
-    const btn = $("#tt-pause-btn");
-    if (!btn) return;
-    btn.setAttribute("aria-pressed", String(state.paused));
-    const icon = $("#tt-pause-icon");
-    const label = $("#tt-pause-label");
-    if (icon) icon.textContent = state.paused ? "▶" : "❚❚";
-    if (label) label.textContent = state.paused ? "Play" : "Pause";
   }
 
   function runSearch(value) {
@@ -814,15 +808,10 @@
       `Repertoire web of ${mainCount} tunes: ${CATEGORIES.map((c, i) => `${counts[i]} ${c.key}`).join(", ")}.`
     );
 
+    // Visitors who ask for reduced motion get a still web.
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) state.paused = true;
 
-    updatePauseBtn();
     readColors();
-
-    $("#tt-pause-btn")?.addEventListener("click", () => {
-      state.paused = !state.paused;
-      updatePauseBtn();
-    });
 
     new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", readColors);

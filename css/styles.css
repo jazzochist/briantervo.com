@@ -3415,7 +3415,7 @@ th[aria-sort="descending"] .lib-sort {
   overflow: hidden;
 }
 
-/* Search and Pause float over the web so the canvas gets the whole stage. */
+/* Search floats over the web so the canvas gets the whole stage. */
 .tt-tools {
   position: absolute;
   top: 14px;
@@ -3426,15 +3426,10 @@ th[aria-sort="descending"] .lib-sort {
   gap: 10px;
 }
 
-.tt-tools .tt-search,
-.tt-tools .tt-pause-pill {
+.tt-tools .tt-search {
   background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-}
-
-.tt-tools .tt-pause-pill {
-  flex: none;
 }
 
 .tt-search {
@@ -3453,8 +3448,7 @@ th[aria-sort="descending"] .lib-sort {
   color: var(--ink-muted);
 }
 
-.tt-search:focus-visible,
-.tt-pause-pill:focus-visible {
+.tt-search:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -3661,34 +3655,6 @@ th[aria-sort="descending"] .lib-sort {
   right: 16px;
   font-weight: 600;
   color: var(--ink-secondary);
-}
-
-.tt-pause-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 15px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
-}
-
-.tt-pause-pill:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-  background: var(--bg-elevated);
-}
-
-.tt-pause-icon {
-  font-size: 0.65rem;
-  line-height: 1;
 }
 
 @media (max-width: 720px) {
