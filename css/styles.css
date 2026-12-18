@@ -3460,7 +3460,8 @@ th[aria-sort="descending"] .lib-sort {
 .tt-canvas {
   display: block;
   width: 100%;
-  height: clamp(480px, 70vh, 680px);
+  /* Nearly a full screen below the sticky header, capped for very tall monitors. */
+  height: clamp(500px, calc(100vh - 130px), 920px);
   touch-action: none;
   cursor: grab;
 }
@@ -3676,7 +3677,7 @@ th[aria-sort="descending"] .lib-sort {
   }
 
   .tt-canvas {
-    height: 68vh;
+    height: clamp(420px, 76vh, 760px);
   }
 
   .tt-card {
