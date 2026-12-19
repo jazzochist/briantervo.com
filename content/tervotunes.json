@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "source": "TervoTunes (Tunes)",
   "fields": [
     "title",
@@ -74,7 +74,7 @@
     ],
     [
       "A Case of You",
-      "Shedding",
+      "Know",
       "Joni Mitchell",
       "Blue",
       "1971"
@@ -95,21 +95,21 @@
     ],
     [
       "A Night In Tunisia",
-      "Backlog",
+      "Recent",
       "Dizzy Gillespie",
       "Dizzy Gillespie and His Orchestra",
       "1942"
     ],
     [
       "A Song For You",
-      "Shedding",
+      "Backlog",
       "Donny Hathaway",
       "Donny Hathaway",
       "1971"
     ],
     [
       "Adia",
-      "Shedding",
+      "Backlog",
       "Sarah McLachlan",
       "Surfacing",
       "1997"
@@ -277,7 +277,7 @@
     ],
     [
       "Amber",
-      "Shedding",
+      "Know",
       "311",
       "From Chaos",
       "2001"
@@ -354,7 +354,7 @@
     ],
     [
       "Autumn Leaves",
-      "Shedding",
+      "Know",
       "Eva Cassidy",
       "Live at Blues Alley",
       "1996"
@@ -550,7 +550,7 @@
     ],
     [
       "Brian Wilson",
-      "Shedding",
+      "Know",
       "Barenaked Ladies",
       "Gordon",
       "1992"
@@ -781,7 +781,7 @@
     ],
     [
       "Corduroy",
-      "Shedding",
+      "Backlog",
       "Pearl Jam",
       "Vitalogy",
       "1994"
@@ -1054,7 +1054,7 @@
     ],
     [
       "Escapade",
-      "Shedding",
+      "Know",
       "Janet Jackson",
       "Rhythm Nation 1814",
       "1989"
@@ -1096,7 +1096,7 @@
     ],
     [
       "Everybody's Talkin'",
-      "Shedding",
+      "Know",
       "Harry Nilsson",
       "Aerial Ballet",
       "1968"
@@ -1404,7 +1404,7 @@
     ],
     [
       "Here Comes the Sun",
-      "Shedding",
+      "Know",
       "The Beatles",
       "Abbey Road",
       "1969"
@@ -1418,7 +1418,7 @@
     ],
     [
       "Heroes",
-      "Shedding",
+      "Know",
       "David Bowie",
       "\"Heroes\"",
       "1977"
@@ -1558,7 +1558,7 @@
     ],
     [
       "Human Nature",
-      "Shedding",
+      "Know",
       "Michael Jackson",
       "Thriller",
       "1982"
@@ -1663,7 +1663,7 @@
     ],
     [
       "I Guess That's Why They Call It the Blues",
-      "Shedding",
+      "Know",
       "Elton John",
       "Too Low for Zero",
       "1983"
@@ -1810,7 +1810,7 @@
     ],
     [
       "I'm Not In Love",
-      "Shedding",
+      "Know",
       "10cc",
       "The Original Soundtrack",
       "1975"
@@ -1950,7 +1950,7 @@
     ],
     [
       "Is This Love",
-      "Shedding",
+      "Know",
       "Bob Marley",
       "Kaya",
       "1977"
@@ -2237,7 +2237,7 @@
     ],
     [
       "Love Song",
-      "Shedding",
+      "Know",
       "Sara Bareilles",
       "Little Voice",
       "2007"
@@ -2258,7 +2258,7 @@
     ],
     [
       "Lover Lay Down",
-      "Shedding",
+      "Know",
       "Dave Matthews Band",
       "Under the Table and Dreaming",
       "1994"
@@ -2293,7 +2293,7 @@
     ],
     [
       "Lullabye (Goodnight, My Angel)",
-      "Shedding",
+      "Know",
       "Billy Joel",
       "River of Dreams",
       "1993"
@@ -2314,7 +2314,7 @@
     ],
     [
       "Mama He Treats Your Daughter Mean",
-      "Shedding",
+      "Know",
       "Ruth Brown",
       "Ruth Brown",
       "1953"
@@ -2454,7 +2454,7 @@
     ],
     [
       "More Than Words",
-      "Shedding",
+      "Backlog",
       "Extreme",
       "Extreme II: Pornograffitti",
       "1990"
@@ -2524,7 +2524,7 @@
     ],
     [
       "My Hero",
-      "Shedding",
+      "Backlog",
       "Foo Fighters",
       "The Colour And The Shape",
       "1997"
@@ -2727,7 +2727,7 @@
     ],
     [
       "One Headlight",
-      "Shedding",
+      "Know",
       "Wallflowers",
       "Bringing Down the Horse",
       "1996"
@@ -2769,7 +2769,7 @@
     ],
     [
       "Over the Hills and Far Away",
-      "Shedding",
+      "Know",
       "Led Zeppelin",
       "Houses of the Holy",
       "1973"
@@ -2832,7 +2832,7 @@
     ],
     [
       "Piano Man",
-      "Shedding",
+      "Know",
       "Billy Joel",
       "Piano Man",
       "1973"
@@ -3007,7 +3007,7 @@
     ],
     [
       "Right Here Right Now",
-      "Shedding",
+      "Know",
       "Jesus Jones",
       "Doubt",
       "1991"
@@ -3224,7 +3224,7 @@
     ],
     [
       "She's Always A Woman",
-      "Shedding",
+      "Know",
       "Billy Joel",
       "The Stranger",
       "1977"
@@ -3245,7 +3245,7 @@
     ],
     [
       "Shiver",
-      "Shedding",
+      "Know",
       "Coldplay",
       "Parachutes",
       "2000"
@@ -3525,7 +3525,7 @@
     ],
     [
       "Summer Breeze",
-      "Shedding",
+      "Know",
       "Seals & Crofts",
       "Summer Breeze",
       "1972"
@@ -4085,7 +4085,7 @@
     ],
     [
       "Virtual Insanity",
-      "Shedding",
+      "Know",
       "Jamiroquai",
       "Travelling Without Moving",
       "1996"
@@ -4127,7 +4127,7 @@
     ],
     [
       "Warning Sign",
-      "Shedding",
+      "Know",
       "Coldplay",
       "A Rush of Blood to the Head",
       "2002"
@@ -4211,7 +4211,7 @@
     ],
     [
       "What You Know",
-      "Shedding",
+      "Backlog",
       "Two Door Cinema Club",
       "Tourist History",
       "2010"
@@ -4225,7 +4225,7 @@
     ],
     [
       "What's Love Got To Do With It",
-      "Shedding",
+      "Know",
       "Tina Turner",
       "Private Dancer",
       "1984"
@@ -4246,7 +4246,7 @@
     ],
     [
       "When She Loved Me",
-      "Shedding",
+      "Know",
       "Sarah McLachlan",
       "Toy Story 2",
       "1999"
@@ -4281,7 +4281,7 @@
     ],
     [
       "Wish I Knew You",
-      "Shedding",
+      "Backlog",
       "The Revivalists",
       "Men Amongst Mountains",
       "2015"
@@ -4421,7 +4421,7 @@
     ],
     [
       "You've Got a Friend In Me",
-      "Shedding",
+      "Know",
       "Randy Newman",
       "Toy Story",
       "1995"
