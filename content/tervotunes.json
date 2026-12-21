@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-21",
   "source": "TervoTunes (Tunes)",
   "fields": [
     "title",
@@ -242,7 +242,7 @@
     ],
     [
       "All The Things You Are",
-      "Backlog",
+      "Shedding",
       "Ella Fitzgerald",
       "Ella Fitzgerald Sings the Jerome Kern Song Book",
       "1963"
@@ -479,6 +479,13 @@
       "1968"
     ],
     [
+      "Blue Bossa",
+      "Know",
+      "Kenny Dorham",
+      "Page One (Joe Henderson)",
+      "1963"
+    ],
+    [
       "Blue Monk",
       "Backlog",
       "Thelonious Monk",
@@ -487,7 +494,7 @@
     ],
     [
       "Blue Moon",
-      "Backlog",
+      "Know",
       "Billie Holiday",
       "Solitude",
       "1952"
@@ -501,7 +508,7 @@
     ],
     [
       "Body And Soul",
-      "Backlog",
+      "Know",
       "Coleman Hawkins",
       "Body and Soul",
       "1939"
@@ -1543,6 +1550,13 @@
       "1976"
     ],
     [
+      "Hotwax",
+      "Shedding",
+      "Beck",
+      "Odelay",
+      "1996"
+    ],
+    [
       "How High The Moon",
       "Backlog",
       "Ella Fitzgerald",
@@ -2041,7 +2055,7 @@
     ],
     [
       "Just Friends",
-      "Backlog",
+      "Shedding",
       "Charlie Parker",
       "Charlie Parker with Strings",
       "1949"
@@ -2369,6 +2383,13 @@
       "1995"
     ],
     [
+      "Mercy, Mercy, Mercy",
+      "Know",
+      "Joe Zawinul (Cannonball Adderley Quintet)",
+      "Mercy, Mercy, Mercy! Live at \"The Club\"",
+      "1966"
+    ],
+    [
       "Miami 2017 (Seen The Lights Go Out On Broadway)",
       "Backlog",
       "Billy Joel",
@@ -2398,7 +2419,7 @@
     ],
     [
       "Misty",
-      "Backlog",
+      "Know",
       "Erroll Garner",
       "Contrasts",
       "1954"
@@ -2503,7 +2524,7 @@
     ],
     [
       "My Favorite Things",
-      "Backlog",
+      "Know",
       "John Coltrane",
       "My Favorite Things",
       "1961"
@@ -2517,7 +2538,7 @@
     ],
     [
       "My Funny Valentine",
-      "Backlog",
+      "Know",
       "Chet Baker",
       "Chet Baker Sings",
       "1954"
@@ -2762,7 +2783,7 @@
     ],
     [
       "Out Of Nowhere",
-      "Backlog",
+      "Know",
       "Charlie Parker",
       "The Complete Dial Sessions",
       "1947"
@@ -3244,6 +3265,13 @@
       "1993"
     ],
     [
+      "Shiny Happy People",
+      "Know",
+      "R.E.M.",
+      "Out of Time",
+      "1991"
+    ],
+    [
       "Shiver",
       "Know",
       "Coldplay",
@@ -3392,7 +3420,7 @@
     ],
     [
       "Song For My Father",
-      "Backlog",
+      "Know",
       "Horace Silver",
       "Song for My Father",
       "1964"
@@ -3448,7 +3476,7 @@
     ],
     [
       "Star Eyes",
-      "Backlog",
+      "Shedding",
       "Charlie Parker",
       "Bird and Diz",
       "1950"
@@ -3469,7 +3497,7 @@
     ],
     [
       "Stella By Starlight",
-      "Backlog",
+      "Know",
       "Miles Davis",
       "1958 Miles",
       "1958"
@@ -3532,7 +3560,7 @@
     ],
     [
       "Summertime",
-      "Backlog",
+      "Know",
       "Ella Fitzgerald & Louis Armstrong",
       "Porgy and Bess",
       "1957"
@@ -3889,7 +3917,7 @@
     ],
     [
       "The Way You Look Tonight",
-      "Backlog",
+      "Know",
       "Tony Bennett",
       "The Beat of My Heart",
       "1957"
