@@ -2679,7 +2679,7 @@ th[aria-sort="descending"] .lib-sort {
   width: 100%;
   aspect-ratio: 4 / 4.4;
   object-fit: cover;
-  object-position: center 14%;
+  object-position: 8% center;
 }
 
 .profile-card-body {
