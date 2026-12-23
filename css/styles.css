@@ -631,7 +631,36 @@ button {
    ========================================================================== */
 
 .hero {
+  position: relative;
+  overflow: hidden;
   padding: 68px 0 56px;
+}
+
+.hero > .container {
+  position: relative;
+}
+
+/* Ink piano keys hanging from the header. The artwork is used as a mask and
+   filled with --ink, so one file serves both themes. The gradient keeps it
+   faint behind the text and stronger toward the photos, then fades it out
+   above the credentials. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ink);
+  opacity: 0.17;
+  -webkit-mask-image: url("../assets/images/ink-piano-mask.webp"), linear-gradient(100deg, rgba(0, 0, 0, 0.2) 38%, #000 72%), linear-gradient(#000 65%, transparent 88%);
+  mask-image: url("../assets/images/ink-piano-mask.webp"), linear-gradient(100deg, rgba(0, 0, 0, 0.2) 38%, #000 72%), linear-gradient(#000 65%, transparent 88%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% auto, 100% 100%, 100% 100%;
+  mask-size: 100% auto, 100% 100%, 100% 100%;
+  -webkit-mask-position: 0 -8.8vw, 0 0, 0 0;
+  mask-position: 0 -8.8vw, 0 0, 0 0;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 .hero-grid {
@@ -3252,16 +3281,10 @@ th[aria-sort="descending"] .lib-sort {
   width: 100%;
   height: 44px;
   opacity: 0.14;
-  background-image: url("../assets/images/inkpiano.png");
-  background-repeat: repeat-x;
-  background-position: center top;
-  background-size: auto 90px;
+  background: var(--ink);
+  -webkit-mask: url("../assets/images/ink-piano-mask.webp") repeat-x center top / 112px auto;
+  mask: url("../assets/images/ink-piano-mask.webp") repeat-x center top / 112px auto;
   pointer-events: none;
-}
-
-[data-theme="dark"] .ink-motif {
-  background-image: url("../assets/images/inkpianoinverted.png");
-  opacity: 0.12;
 }
 
 /* ==========================================================================
@@ -3269,6 +3292,10 @@ th[aria-sort="descending"] .lib-sort {
    ========================================================================== */
 
 @media (max-width: 980px) {
+  .hero::before {
+    opacity: 0.11;
+  }
+
   .hero-grid,
   .music-layout,
   .ai-intro-grid,
@@ -3334,6 +3361,13 @@ th[aria-sort="descending"] .lib-sort {
 
   .hero {
     padding: 40px 0 36px;
+  }
+
+  .hero::before {
+    -webkit-mask-size: 760px auto, 100% 100%, 100% 100%;
+    mask-size: 760px auto, 100% 100%, 100% 100%;
+    -webkit-mask-position: right -60px, 0 0, 0 0;
+    mask-position: right -60px, 0 0, 0 0;
   }
 
   .hero-pillars,

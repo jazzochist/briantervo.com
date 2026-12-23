@@ -23,6 +23,7 @@ There is no bundler, framework, or `npm install` step. Everything runs directly 
 - `scripts/import-slides.py`: Extracts image-based `.pptx` decks into optimized WebP images under `assets/slides/<slug>/`, writes a `format: "slides"` post, and runs `build-posts.mjs`.
 - `scripts/build-posts.mjs`: Scans `content/posts/*.md` and regenerates `content/posts/index.json` and `js/posts-bundle.js`.
 - `favicon.ico` & `assets/icons/`: Piano-keys favicon: `favicon.svg` swaps dark and light keys with the browser's color scheme, `favicon.ico` is the fallback, plus an Apple touch icon.
+- `assets/images/ink-piano-mask.webp`: Licensed ink piano artwork, used only as a CSS mask filled with `var(--ink)` (faint hero background and the strip above the footer), so one file serves both themes. `assets/images/share-card.jpg` is the 1200x630 `og:image`. Never commit the source vector.
 - `assets/audio/`, `assets/images/`, & `assets/slides/`: Self-hosted MP3 recordings, real photographs of Brian, and self-hosted WebP slide decks (zero Google Drive file links).
 
 ## Standing Rules & Guardrails
