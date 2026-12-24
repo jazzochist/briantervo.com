@@ -1247,6 +1247,148 @@ button {
   margin: 0;
 }
 
+/* Next show, given extra room so a single date still looks intentional */
+.next-show {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  margin-bottom: 6px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.next-show .show-date {
+  align-self: stretch;
+  background: var(--bg-elevated);
+}
+
+.next-show .show-day {
+  font-size: 2.3rem;
+}
+
+.next-show-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+
+.next-show-act {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0 0 4px;
+}
+
+.next-show-btn {
+  margin-top: 12px;
+}
+
+.shows-empty {
+  margin: 4px 0 10px;
+  color: var(--ink-secondary);
+}
+
+.shows-subhead {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 18px 0 4px;
+}
+
+.past-shows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.past-show {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.past-show:last-child {
+  border-bottom: none;
+}
+
+.past-show-date {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--cobalt);
+  white-space: nowrap;
+}
+
+.past-show-act,
+.past-show-venue {
+  display: block;
+}
+
+.past-show-act {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.past-show-venue {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.past-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.past-year-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-secondary);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.past-year-btn[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.past-summary {
+  margin: 12px 0 2px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.past-year {
+  padding: 14px 0 2px;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+}
+
+.shows-more {
+  align-self: flex-start;
+  padding-left: 0;
+  margin-top: 8px;
+}
+
 .shows-actions {
   margin-top: 18px;
   padding-top: 16px;

@@ -19,6 +19,8 @@
     currentTrackIdx: 0,
     isPlaying: false,
     showsTab: "upcoming",
+    pastGroupIdx: 0,
+    pastExpanded: false,
     galleryCategory: "All",
     lightboxIdx: 0,
     visiblePhotos: DATA.photos.slice(),
@@ -472,14 +474,83 @@
     URL.revokeObjectURL(url);
   }
 
-  function renderShows() {
-    const list = $("#shows-list");
-    if (!list) return;
-    const items = state.showsTab === "upcoming" ? DATA.shows.upcoming : DATA.shows.recent;
+  const PAST_SHOWS_PAGE = 6;
+  const PAST_GROUP_MIN = 8;
 
-    list.innerHTML = items
-      .map(
-        (s, idx) => `
+  function showPlace(s) {
+    return [s.venue, s.city].filter(Boolean).map(MD.escapeHtml).join(" · ");
+  }
+
+  function countLabel(n, word) {
+    return `${n} ${word}${n === 1 ? "" : "s"}`;
+  }
+
+  // Groups past shows by year, newest first. Years with few listed shows are
+  // folded together so no group ever looks sparse (for example "2020-23").
+  function pastShowGroups() {
+    const byYear = new Map();
+    DATA.shows.recent.forEach((s) => {
+      if (!byYear.has(s.year)) byYear.set(s.year, []);
+      byYear.get(s.year).push(s);
+    });
+    const groups = [];
+    let open = null;
+    [...byYear.keys()]
+      .sort((a, b) => b - a)
+      .forEach((year) => {
+        if (!open) {
+          open = { years: [], shows: [] };
+          groups.push(open);
+        }
+        open.years.push(year);
+        open.shows.push(...byYear.get(year));
+        if (open.shows.length >= PAST_GROUP_MIN) open = null;
+      });
+    if (open && groups.length > 1) {
+      groups.pop();
+      const last = groups[groups.length - 1];
+      last.years.push(...open.years);
+      last.shows.push(...open.shows);
+    }
+    groups.forEach((g) => {
+      const newest = g.years[0];
+      const oldest = g.years[g.years.length - 1];
+      g.label = newest === oldest ? newest : `${oldest}-${newest.slice(2)}`;
+    });
+    return groups;
+  }
+
+  function pastRowHtml(s) {
+    return `
+      <li class="past-show">
+        <span class="past-show-date">${MD.escapeHtml(s.month)} ${MD.escapeHtml(s.day)}</span>
+        <span class="past-show-body">
+          <span class="past-show-act">${MD.escapeHtml(s.act)}</span>
+          <span class="past-show-venue">${showPlace({ ...s, city: s.city.replace(/, NY$/, "") })}</span>
+        </span>
+      </li>`;
+  }
+
+  function nextShowHtml(s) {
+    return `
+      <div class="next-show">
+        <div class="show-date" aria-label="${s.month} ${s.day}, ${s.year}">
+          <span class="show-month">${MD.escapeHtml(s.month)}</span>
+          <span class="show-day">${MD.escapeHtml(s.day)}</span>
+          <span class="show-year">${MD.escapeHtml(s.year)}</span>
+        </div>
+        <div>
+          <p class="next-show-label">Next Show</p>
+          <div class="next-show-act">${MD.escapeHtml(s.act)}</div>
+          <div class="show-venue">${showPlace(s)}</div>
+          <div class="show-time">${MD.escapeHtml(s.time)}</div>
+          <button type="button" class="btn btn-secondary btn-sm next-show-btn" data-ics-idx="0">Add to Calendar</button>
+        </div>
+      </div>`;
+  }
+
+  function upcomingRowHtml(s, idx) {
+    return `
       <div class="show-item">
         <div class="show-date" aria-label="${s.month} ${s.day}, ${s.year}">
           <span class="show-month">${MD.escapeHtml(s.month)}</span>
@@ -488,34 +559,112 @@
         </div>
         <div>
           <div class="show-act">${MD.escapeHtml(s.act)}</div>
-          <div class="show-venue">${MD.escapeHtml(s.venue)} · ${MD.escapeHtml(s.city)}</div>
+          <div class="show-venue">${showPlace(s)}</div>
           <div class="show-time">${MD.escapeHtml(s.time)}</div>
         </div>
-        ${
-          s.isoStart
-            ? `<button type="button" class="btn btn-secondary btn-sm show-cal-btn" data-ics-idx="${idx}">+ .ics</button>`
-            : `<span class="mono" style="font-size:0.72rem;color:var(--ink-muted);">Played</span>`
-        }
-      </div>
-    `
-      )
-      .join("");
+        <button type="button" class="btn btn-secondary btn-sm show-cal-btn" data-ics-idx="${idx}">+ .ics</button>
+      </div>`;
+  }
+
+  function renderUpcoming(list) {
+    const { upcoming, recent } = DATA.shows;
+    const lead = upcoming.length
+      ? nextShowHtml(upcoming[0]) + upcoming.slice(1).map((s, i) => upcomingRowHtml(s, i + 1)).join("")
+      : `<p class="shows-empty">New dates are being booked now. <a href="#contact" data-book-show>Book Brian for an event</a>.</p>`;
+
+    // The fewer dates ahead, the more recent shows fill the space.
+    const fill = Math.max(0, 5 - upcoming.length);
+    const recentHtml = fill
+      ? `<h4 class="shows-subhead">Recently Played</h4>
+         <ul class="past-shows">${recent.slice(0, fill).map(pastRowHtml).join("")}</ul>`
+      : "";
+
+    list.innerHTML = `${lead}${recentHtml}
+      <button type="button" class="btn btn-ghost btn-sm shows-more" data-see-past>See all ${recent.length} past shows →</button>`;
 
     $$("[data-ics-idx]", list).forEach((btn) => {
+      btn.addEventListener("click", () => downloadShowIcs(upcoming[Number(btn.dataset.icsIdx)]));
+    });
+    const bookLink = $("[data-book-show]", list);
+    if (bookLink) bookLink.addEventListener("click", () => setContactMode("booking", { focus: true }));
+    $("[data-see-past]", list).addEventListener("click", () => {
+      setShowsTab("recent");
+      $('[data-shows-tab="recent"]').focus();
+    });
+  }
+
+  function renderPast(list) {
+    const groups = pastShowGroups();
+    const group = groups[state.pastGroupIdx] || groups[0];
+    if (!group) return;
+    const visible = state.pastExpanded ? group.shows : group.shows.slice(0, PAST_SHOWS_PAGE);
+    const venues = new Set(group.shows.map((s) => s.venue)).size;
+
+    let year = "";
+    const rows = visible
+      .map((s) => {
+        const divider =
+          group.years.length > 1 && s.year !== year ? `<li class="past-year">${MD.escapeHtml(s.year)}</li>` : "";
+        year = s.year;
+        return divider + pastRowHtml(s);
+      })
+      .join("");
+
+    const canToggle = group.shows.length > PAST_SHOWS_PAGE;
+    list.innerHTML = `
+      <div class="past-years" role="group" aria-label="Choose years">
+        ${groups
+          .map(
+            (g, i) =>
+              `<button type="button" class="past-year-btn" data-past-group="${i}" aria-pressed="${g === group}">${g.label}</button>`
+          )
+          .join("")}
+      </div>
+      <p class="past-summary">${countLabel(group.shows.length, "show")} at ${countLabel(venues, "venue")}</p>
+      <ul class="past-shows">${rows}</ul>
+      ${
+        canToggle
+          ? `<button type="button" class="btn btn-ghost btn-sm shows-more" data-past-toggle aria-expanded="${!!state.pastExpanded}">${
+              state.pastExpanded ? "Show fewer" : `Show all ${group.shows.length} from ${group.label}`
+            }</button>`
+          : ""
+      }`;
+
+    $$("[data-past-group]", list).forEach((btn) => {
       btn.addEventListener("click", () => {
-        downloadShowIcs(DATA.shows.upcoming[Number(btn.dataset.icsIdx)]);
+        state.pastGroupIdx = Number(btn.dataset.pastGroup);
+        state.pastExpanded = false;
+        renderPast(list);
+        $(`[data-past-group="${state.pastGroupIdx}"]`, list).focus();
       });
     });
+    const toggle = $("[data-past-toggle]", list);
+    if (toggle) {
+      toggle.addEventListener("click", () => {
+        state.pastExpanded = !state.pastExpanded;
+        renderPast(list);
+        $("[data-past-toggle]", list).focus();
+      });
+    }
+  }
+
+  function renderShows() {
+    const list = $("#shows-list");
+    if (!list) return;
+    if (state.showsTab === "upcoming") renderUpcoming(list);
+    else renderPast(list);
+  }
+
+  function setShowsTab(tab) {
+    state.showsTab = tab;
+    $$("[data-shows-tab]").forEach((b) => b.classList.toggle("is-active", b.dataset.showsTab === tab));
+    renderShows();
   }
 
   function initShows() {
     renderShows();
     $$("[data-shows-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.showsTab = btn.dataset.showsTab;
-        $$("[data-shows-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
-        renderShows();
-      });
+      btn.addEventListener("click", () => setShowsTab(btn.dataset.showsTab));
     });
 
     const toggleCal = $("#toggle-gcal-btn");
