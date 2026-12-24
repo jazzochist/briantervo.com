@@ -84,17 +84,6 @@ window.BT_SITE_DATA = {
   shows: {
     upcoming: [
       {
-        month: "DEC",
-        day: "23",
-        year: "2026",
-        act: "Bryan Dwyer Band",
-        venue: "Faircraft Brauhaus",
-        city: "Fairport, NY",
-        time: "8:00 PM – 10:00 PM EST",
-        isoStart: "20261223T200000",
-        isoEnd: "20261223T220000",
-      },
-      {
         month: "JAN",
         day: "09",
         year: "2027",
@@ -107,6 +96,15 @@ window.BT_SITE_DATA = {
       },
     ],
     recent: [
+      {
+        month: "DEC",
+        day: "23",
+        year: "2026",
+        act: "Bryan Dwyer Band",
+        venue: "Faircraft Brauhaus",
+        city: "Fairport, NY",
+        time: "8:00 PM – 10:00 PM",
+      },
       {
         month: "NOV",
         day: "14",
