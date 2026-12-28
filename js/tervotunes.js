@@ -32,6 +32,12 @@
   const BREATH_MAX_MS = 24000;
   const CATEGORY_EASE_MS = 1400;
   const FOCUS_HOLD_MS = 9000;
+  // How hard a held tune pulls the rest of its artist's tunes, and the smallest ring radius.
+  const MATE_PULL = 0.04;
+  const MATE_LEN = 90;
+  // The "song of the moment" strip under the web changes at most every 90 seconds.
+  const TICKER_MS = 90000;
+  const TICKER_SNIPPET = 230;
   const SPOT_SWAP_MS = 1000;
   const DRIFT_SPEED = 2.2;
   const DRIFT_FORCE = 0.05;
@@ -88,6 +94,7 @@
     last: 0,
     labelBoxes: [],
     selected: -1,
+    ticker: -1,
     cardOpen: false,
     group: null,
     downAt: null,
@@ -159,6 +166,16 @@
     chainLinks(byArtist, { max: 40, len: 46, k: 0.18, kind: "artist" });
     chainLinks(byAlbum, { max: 40, len: 30, k: 0.1, kind: "album" });
 
+    // Every tune by the same artist, whatever the album. The resting web chains them
+    // (so a big catalog doesn't become a hairball); grabbing or hovering a tune
+    // reaches out to all of them at once.
+    graph.mates = N.map(() => null);
+    for (const list of byArtist.values()) {
+      if (list.length < 2) continue;
+      const set = new Set(list.map((i) => i + HUBS));
+      for (const k of set) graph.mates[k] = set;
+    }
+
     graph.adj = N.map(() => new Set());
     for (const l of graph.links) {
       graph.adj[l.a].add(l.b);
@@ -227,6 +244,27 @@
       B.vy -= dy * k * (1 - wa);
       A.vx += dx * k * wa;
       A.vy += dy * k * wa;
+    }
+
+    // While a tune is held, every tune by that artist springs out into a ring around it,
+    // keeping their current order around the circle so the fan opens smoothly.
+    const held = graph.drag >= 0 ? graph.mates[graph.drag] : null;
+    if (held) {
+      const D = N[graph.drag];
+      const ring = [...held]
+        .filter((k) => k !== graph.drag)
+        .map((k) => ({ k, ang: Math.atan2(N[k].y - D.y, N[k].x - D.x) }))
+        .sort((p, q) => p.ang - q.ang);
+      const R = Math.max(MATE_LEN, ring.length * 11);
+      const step = (Math.PI * 2) / ring.length;
+      const start = ring.length ? ring[0].ang : 0;
+      ring.forEach(({ k }, n) => {
+        const M = N[k];
+        const tx = D.x + Math.cos(start + n * step) * R;
+        const ty = D.y + Math.sin(start + n * step) * R;
+        M.vx += (tx - M.x) * MATE_PULL;
+        M.vy += (ty - M.y) * MATE_PULL;
+      });
     }
 
     for (const p of N) {
@@ -413,7 +451,9 @@
     ctx.clearRect(0, 0, W, H);
 
     const hv = state.hover;
-    const near = hv >= 0 ? graph.adj[hv] : null;
+    const mates = hv >= 0 ? graph.mates[hv] : null;
+    let near = hv >= 0 ? graph.adj[hv] : null;
+    if (near && mates) near = new Set([...near, ...mates]);
     // 1 = fully lit, 0 = dimmed. Hover is instant; category focus cross-fades.
     const litNode = (k) => {
       if (near) return k === hv || near.has(k) ? 1 : 0;
@@ -439,6 +479,23 @@
       ctx.moveTo(sx(A), sy(A));
       ctx.lineTo(sx(B), sy(B));
       ctx.stroke();
+    }
+
+    // The hovered or held tune reaches out to every tune by the same artist.
+    if (mates) {
+      const H = N[hv];
+      ctx.strokeStyle = colors.cat[H.cat];
+      ctx.lineWidth = 1.3;
+      ctx.globalAlpha = 0.7;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (const k of mates) {
+        if (k === hv || graph.adj[hv].has(k)) continue;
+        ctx.moveTo(sx(H), sy(H));
+        ctx.lineTo(sx(N[k]), sy(N[k]));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
     // Backlog cloud first and faint; a search match brings a backlog tune forward.
@@ -517,6 +574,8 @@
       for (const sp of state.spot) labels.set(sp.i, sp.a);
     }
     if (state.selected >= 0) labels.set(state.selected, 1);
+    // Name the song of the moment on the web too (backlog tunes stay in the background).
+    if (state.ticker >= 0 && !state.matches && hv < 0 && !isBg(tunes[state.ticker].cat)) labels.set(state.ticker, 1);
     if (hv >= HUBS) {
       labels.set(hv - HUBS, 1);
       for (const k of near) if (k >= HUBS) labels.set(k - HUBS, Math.max(labels.get(k - HUBS) || 0, 0.95));
@@ -525,7 +584,7 @@
       const p = N[i + HUBS];
       const isHover = i + HUBS === hv;
       const faded = hv >= 0 && !(isHover || near.has(i + HUBS));
-      const sub = isHover ? subtitle(tunes[i]) : isBg(tunes[i].cat) ? "Backlog" : "";
+      const sub = isHover ? subtitle(tunes[i]) : isBg(tunes[i].cat) && state.matches ? "Backlog" : "";
       drawLabel(sx(p), sy(p), p.r * rScale, tunes[i].title, sub, a * (faded ? 0.15 : 1), isHover || i === state.selected, i);
     }
 
@@ -814,6 +873,86 @@
     });
   }
 
+  /* ---------- Song of the moment ---------- */
+
+  const factKey = (t) => `${t.title}|${t.artist}`.toLowerCase();
+
+  // First paragraph of a tune's facts, trimmed to a teaser.
+  function snippet(t, text) {
+    const paras = String(text || "").split(/\n\s*\n/).map((x) => x.replace(/\*/g, "").trim()).filter(Boolean);
+    if (paras.length > 1 && paras[0].length < t.title.length + t.artist.length + 12 && paras[0].toLowerCase().startsWith(t.title.slice(0, 6).toLowerCase())) {
+      paras.shift();
+    }
+    const first = (paras[0] || "").replace(/^Billboard Milestone:\s*/i, "").replace(/\s+/g, " ");
+    if (first.length <= TICKER_SNIPPET) return first;
+    return first.slice(0, first.lastIndexOf(" ", TICKER_SNIPPET)).replace(/[,;:.\s]+$/, "") + "…";
+  }
+
+  function initTicker() {
+    const box = $("#tt-ticker");
+    const body = $("#tt-ticker-body");
+    if (!box || !body) return;
+    let facts = null;
+    let hovering = false;
+    const recent = [];
+
+    function pick() {
+      // Prefer tunes with a story to tell; any category (status is never shown).
+      const withFacts = facts ? tunes.map((t, i) => i).filter((i) => facts[factKey(tunes[i])]) : [];
+      const pool = (withFacts.length ? withFacts : tunes.map((_, i) => i)).filter((i) => !recent.includes(i));
+      const i = pool[(Math.random() * pool.length) | 0];
+      recent.push(i);
+      if (recent.length > 30) recent.shift();
+      return i;
+    }
+
+    function render(i) {
+      const t = tunes[i];
+      state.ticker = i;
+      const meta = [t.artist, t.album, t.year].filter(Boolean).map(esc).join(" · ");
+      const lore = facts ? snippet(t, facts[factKey(t)]) : "";
+      body.innerHTML = `
+        <button type="button" class="tt-ticker-title" data-tt-ticker-open>${esc(t.title)}</button>
+        ${meta ? `<span class="tt-ticker-meta">${meta}</span>` : ""}
+        ${lore ? `<p class="tt-ticker-lore">${esc(lore)} <button type="button" class="tt-ticker-more" data-tt-ticker-open>Read the full story →</button></p>` : ""}`;
+    }
+
+    function next() {
+      if (hovering || !state.visible) return;
+      const i = pick();
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return render(i);
+      box.classList.add("is-fading");
+      setTimeout(() => {
+        render(i);
+        box.classList.remove("is-fading");
+      }, 450);
+    }
+
+    box.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-tt-ticker-open]") || state.ticker < 0) return;
+      openSong(state.ticker);
+      $("#tt-graph")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    box.addEventListener("pointerenter", () => (hovering = true));
+    box.addEventListener("pointerleave", () => (hovering = false));
+    box.addEventListener("focusin", () => (hovering = true));
+    box.addEventListener("focusout", () => (hovering = false));
+
+    render(pick());
+    box.hidden = false;
+    // Fetch the stories only once the strip scrolls into view.
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      io.disconnect();
+      loadFacts().then((f) => {
+        facts = f || {};
+        render(pick());
+        setInterval(next, TICKER_MS);
+      });
+    });
+    io.observe(box);
+  }
+
   function init() {
     canvas = $("#tt-canvas");
     if (!canvas || !tunes.length) return;
@@ -858,6 +997,7 @@
 
     bindPointer();
     bindCard();
+    initTicker();
     buildGraph();
     state.lastCycle = performance.now();
     start();
