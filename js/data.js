@@ -62,15 +62,6 @@ window.BT_SITE_DATA = {
       src: "assets/audio/Teen_Town.mp3",
     },
     {
-      id: "i-want-it-that-way",
-      title: "I Want It That Way",
-      composer: "arr. Brian Tervo",
-      context: "Contemporary Instrumental Arrangement",
-      category: "Arrangement",
-      duration: "2:52",
-      src: "assets/audio/I_Want_It_That_Way.mp3",
-    },
-    {
       id: "tale-of-the-taut-torus",
       title: "Tale of the Taut Torus",
       composer: "Brian Tervo",
