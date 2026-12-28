@@ -20,12 +20,12 @@
   </script>
   <meta
     name="description"
-    content="Official website of Brian Tervo: Rochester, NY saxophonist, keyboardist, composer, educator, and AI Engineer. Listen to recordings, view upcoming shows, explore AI engineering capabilities, and read Music &amp; Tech research notes."
+    content="Official website of Brian Tervo: Rochester, NY saxophonist, keyboardist, composer, educator, and AI Engineer. Listen to recordings, view upcoming shows, browse the repertoire, and get in touch about booking."
   />
   <meta property="og:title" content="Brian Tervo | Musician &amp; A.I. Engineer" />
   <meta
     property="og:description"
-    content="Award-winning saxophonist, keyboardist, composer, and AI Engineer based in Rochester, New York. Recordings, live calendar, AI consulting, and Music &amp; Tech research."
+    content="Award-winning saxophonist, keyboardist, composer, and AI Engineer based in Rochester, New York. Recordings, live calendar, and AI consulting."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.briantervo.com/" />
@@ -44,7 +44,7 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=20261223a" />
+  <link rel="stylesheet" href="css/styles.css?v=20261228a" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -62,7 +62,6 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a class="nav-link" href="#music">Music</a>
         <a class="nav-link" href="#tervotunes">TervoTunes</a>
-        <a class="nav-link" href="#research">Research</a>
         <a class="nav-link" href="#photos">Photos</a>
         <a class="nav-link" href="#about">About</a>
       </nav>
@@ -177,7 +176,6 @@
   <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
     <a href="#music">Music &amp; Shows</a>
     <a href="#tervotunes">TervoTunes Repertoire</a>
-    <a href="#research">Research Notebooks</a>
     <a href="#photos">Photos</a>
     <a href="#about">About</a>
     <a href="#contact" data-open-contact="booking">Book / Contact</a>
@@ -201,7 +199,6 @@
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#music">Listen &amp; Upcoming Shows</a>
-              <a class="btn btn-secondary" href="#research">Explore Research Notebooks</a>
               <a class="btn btn-ghost" href="#contact" data-open-contact="booking">Book / Contact →</a>
             </div>
 
@@ -437,69 +434,6 @@
           <div class="tt-ticker" id="tt-ticker" hidden>
             <span class="tt-ticker-label"><span class="tt-ticker-pulse" aria-hidden="true"></span>Song of the moment</span>
             <div class="tt-ticker-body" id="tt-ticker-body"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         Deep Research, Guides & Media (Scalable Multi-Domain Library)
-         ==================================================================== -->
-    <section class="section" id="research">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-heading-group">
-            <p class="kicker">Library · Research, Guides &amp; Media</p>
-            <h2 class="section-title">Deep Research, Guides &amp; Essays</h2>
-            <p class="section-lead">
-              A versatile library of source-grounded research notebooks, technical guides, music gear notes, slide decks, and multimedia across music and technology.
-            </p>
-          </div>
-        </div>
-
-        <div class="nb-shelf" id="blog-controls" aria-label="Knowledge and media library">
-          <!-- Top-Level Category Tabs (Music, Tech & AI, More Ideas, All) -->
-          <div class="nb-tabbar" id="domain-tabs" role="tablist" aria-label="Library categories"></div>
-
-          <div class="nb-panel" role="tabpanel" aria-live="polite">
-            <!-- Toolbar: Search + Grid/List -->
-            <div class="nb-panel-head">
-              <div class="nb-panel-meta">
-                <h3 class="nb-panel-title" id="nb-active-title">Music</h3>
-                <span class="nb-panel-stats" id="nb-active-stats"></span>
-              </div>
-
-              <div class="nb-panel-tools">
-
-                <div class="blog-search-wrap nb-search-wrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                  <input
-                    type="search"
-                    id="blog-search"
-                    class="blog-search nb-search"
-                    placeholder="Search library…"
-                    aria-label="Search library"
-                  />
-                  <button type="button" class="blog-search-clear" id="blog-search-clear" aria-label="Clear search">
-                    ✕
-                  </button>
-                </div>
-
-                <div class="segmented nb-view-toggle" role="group" aria-label="Layout view">
-                  <button type="button" class="is-active" data-blog-view="grid" title="Compact card grid">Grid</button>
-                  <button type="button" data-blog-view="list" title="Sortable table with notebook, format and genre">List</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="nb-cross-hint" id="nb-cross-hint" hidden></div>
-
-            <div class="posts-grid posts-grid--compact" id="posts-grid"></div>
-
-            <div class="nb-pagination" id="nb-pagination" hidden></div>
           </div>
         </div>
       </div>
@@ -773,7 +707,6 @@
         <div class="footer-links" aria-label="Footer navigation">
           <a href="#music">Music</a>
           <a href="#tervotunes">TervoTunes</a>
-          <a href="#research">Research</a>
           <a href="#photos">Photos</a>
           <a href="#about">About</a>
           <a href="#contact" data-open-contact="booking">Book Me</a>
@@ -787,35 +720,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- ======================================================================
-       Article Reader Modal
-       ====================================================================== -->
-  <div class="modal-backdrop" id="article-modal" role="dialog" aria-modal="true" aria-labelledby="article-title">
-    <div class="modal-dialog">
-      <div class="modal-topbar">
-        <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);" id="article-cat">Research Note</span>
-        <button type="button" class="modal-close" id="article-close-btn" aria-label="Close article">✕</button>
-      </div>
-
-      <div class="article-layout">
-        <article>
-          <header class="article-header">
-            <h1 id="article-title"></h1>
-            <div class="article-byline" id="article-byline"></div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;" id="article-tags"></div>
-          </header>
-          <div class="article-media-stage" id="article-media-stage" hidden></div>
-          <div class="prose" id="article-prose"></div>
-        </article>
-
-        <aside class="article-toc" id="article-toc" aria-label="Table of contents">
-          <h4>On This Page</h4>
-          <ul id="article-toc-list"></ul>
-        </aside>
-      </div>
-    </div>
-  </div>
 
   <!-- ======================================================================
        Photo Lightbox Modal
@@ -839,10 +743,8 @@
 
   <!-- Scripts (Zero External JS Dependencies) -->
   <script src="js/data.js?v=20261217l"></script>
-  <script src="js/markdown.js?v=20261217i"></script>
-  <script src="js/posts-bundle.js?v=20261217i"></script>
   <script src="js/tervotunes-data.js?v=20261217i"></script>
-  <script src="js/app.js?v=20261217n"></script>
+  <script src="js/app.js?v=20261228a"></script>
   <script src="js/tervotunes.js?v=20261217o"></script>
 </body>
 </html>
