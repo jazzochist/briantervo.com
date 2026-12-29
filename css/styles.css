@@ -2028,6 +2028,17 @@ button {
    Responsive Breakpoints
    ========================================================================== */
 
+/* The full menu leaves no room for the tagline here, and the name would wrap. */
+@media (max-width: 900px) {
+  .site-header .brand-sub {
+    display: none;
+  }
+
+  .nav-links {
+    gap: 2px;
+  }
+}
+
 @media (max-width: 980px) {
   .hero::before {
     opacity: 0.11;
