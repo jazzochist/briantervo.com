@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "source": "TervoTunes (Tunes)",
   "fields": [
     "title",
@@ -32,7 +32,7 @@
     ],
     [
       "1901",
-      "Shedding",
+      "Recent",
       "Phoenix",
       "Wolfgang Amadeus Phoenix",
       "2009"
@@ -46,7 +46,7 @@
     ],
     [
       "1999",
-      "Shedding",
+      "Know",
       "Prince",
       "1999",
       "1982"
@@ -3375,6 +3375,13 @@
       "Peter Gabriel",
       "Peter Gabriel",
       "1977"
+    ],
+    [
+      "Some Skunk Funk",
+      "Shedding",
+      "The Brecker Brothers",
+      "The Brecker Bros.",
+      "1975"
     ],
     [
       "Somebody To Love",
