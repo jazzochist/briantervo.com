@@ -11,6 +11,7 @@ There is no bundler, framework, or `npm install` step. Everything runs directly 
 ## Repository Map
 
 - `index.html`: Single-page layout with sticky header, Auto/Light/Dark FOUC-prevention `<head>` script, and sections: `#top` (Hero), `#music` (Audio Deck + Shows), `#tervotunes` (Repertoire Knowledge Web), `#photos` (Gallery + Lightbox), `#about` (Bio + `#contact` Google Forms hub), plus a Photo Lightbox modal.
+- `storyville/index.html`: Forwards `/storyville` to Storyville, Brian's jazz history site at `https://storyville.briantervo.com/`, which has its own repository (`jazzochist/jazzhistory`). The header, phone menu and footer link straight to it.
 - `css/styles.css`: Design tokens (`--bg`, `--ink`, `--accent`, `--slate`) for Editorial Daylight (`[data-theme="light"]`) and Studio Dark (`[data-theme="dark"]`), plus component styles.
 - `js/app.js`: Main UI controller (Auto/Light/Dark theme switcher, scrollspy, HTML5 audio player, Live Shows panel (featured next show, recently played, past shows grouped by year) + `.ics` export, gallery + keyboard lightbox, Google Forms tabs/embeds).
 - `js/data.js`: Static site data (recordings, shows: `upcoming` plus `recent`, which holds every past show newest first, one line each, public performances only, photo gallery metadata, Google Forms & Google Calendar URLs).
