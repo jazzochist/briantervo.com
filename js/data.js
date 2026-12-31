@@ -85,6 +85,17 @@ window.BT_SITE_DATA = {
         isoStart: "20270109T210000",
         isoEnd: "20270110T000000",
       },
+      {
+        month: "JAN",
+        day: "30",
+        year: "2027",
+        act: "Bryan Dwyer Band",
+        venue: "Peacemaker Brewing Company",
+        city: "Canandaigua, NY",
+        time: "6:00 PM – 9:00 PM EST",
+        isoStart: "20270130T180000",
+        isoEnd: "20270130T210000",
+      },
     ],
     // Past shows, newest first. Year groups and counts on the site are computed from this list.
     // city is optional: leave it "" when the town is not confirmed.
