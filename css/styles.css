@@ -2037,6 +2037,10 @@ button {
   .nav-links {
     gap: 2px;
   }
+
+  .nav-link {
+    padding: 8px;
+  }
 }
 
 @media (max-width: 980px) {
